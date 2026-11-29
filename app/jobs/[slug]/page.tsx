@@ -62,11 +62,34 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
     ...(job.expiresAt ? { validThrough: job.expiresAt.toISOString() } : {}),
     employmentType: job.employmentType,
     hiringOrganization: { "@type": "Organization", name: employerName },
+    ...(job.locationType === "REMOTE" ? { jobLocationType: "TELECOMMUTE" } : {}),
     jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.city || undefined, addressRegion: job.region || undefined, addressCountry: job.country } },
+    ...(job.salaryMin != null || job.salaryMax != null ? {
+      baseSalary: {
+        "@type": "MonetaryAmount",
+        currency: job.salaryCurrency,
+        value: {
+          "@type": "QuantitativeValue",
+          ...(job.salaryMin != null ? { minValue: job.salaryMin / 100 } : {}),
+          ...(job.salaryMax != null ? { maxValue: job.salaryMax / 100 } : {}),
+          ...(job.salaryType !== "UNSPECIFIED" ? { unitText: job.salaryType === "HOURLY" ? "HOUR" : job.salaryType === "DAILY" ? "DAY" : "YEAR" } : {}),
+        },
+      },
+    } : {}),
+  };
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: brand.url },
+      { "@type": "ListItem", position: 2, name: "Jobs", item: `${brand.url}/jobs` },
+      { "@type": "ListItem", position: 3, name: job.title, item: `${brand.url}/jobs/${job.slug}` },
+    ],
   };
   return (
     <div className="shell page">
       {schema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /> : null}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <p className="kicker">{job.trade?.name || "Trade role"}</p>
       <h1 className="page-title">{job.title}</h1>
       <p className="meta">
