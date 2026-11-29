@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!result.ok || !result.data) {
     return pageMeta({
       title: "Skilled Trade Job | ZibaHub",
-      description: "Explore skilled-trade job opportunities across the United States, United Kingdom and Canada.",
+      description: "Explore skilled-trade job opportunities across the United States, United Kingdom, Canada and Europe.",
       path: `/jobs/${slug}`,
     });
   }
