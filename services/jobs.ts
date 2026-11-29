@@ -16,7 +16,10 @@ function activeWhere(): Prisma.JobWhereInput {
     status: "ACTIVE",
     isSeed: false,
     OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-    AND: [{ OR: [{ companyId: null }, { company: { status: "PUBLISHED" } }] }],
+    AND: [
+      { OR: [{ companyId: null }, { company: { status: "PUBLISHED" } }] },
+      { OR: [{ source: null }, { source: { not: "ARBEITNOW" } }] },
+    ],
   };
 }
 
