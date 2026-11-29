@@ -20,7 +20,7 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
       <p>A certificate or course title does not automatically mean that a licence is recognised in every country. Check the relevant regulator, apprenticeship authority or industry body for your intended workplace. For reference, see <a href="https://www.citb.co.uk/funding-support" target="_blank" rel="noopener noreferrer">CITB training and funding information</a> in the UK and <a href="https://red-seal.ca/eng/resources/related-sites.shtml" target="_blank" rel="noopener noreferrer">Canadian Red Seal trade resources</a>.</p>
       <form className="filters glass" action="/training">
         <label>Trade slug<input name="trade" defaultValue={query.trade || ""} /></label>
-        <label>Country<input name="country" defaultValue={query.country || ""} /></label>
+        <label>Country<select name="country" defaultValue={query.country || ""}><option value="">Any</option>{SUPPORTED_JOB_COUNTRIES.map((country) => <option key={country}>{country}</option>)}</select></label>
         <label>Delivery<select name="delivery" defaultValue={query.delivery || ""}><option value="">Any</option><option value="Online">Online</option><option value="In person">In person</option><option value="Hybrid">Hybrid</option></select></label>
         <button className="btn" type="submit">Filter</button>
       </form>
