@@ -21,7 +21,8 @@ export function SiteFooter() {
         <div className="zh-flags" aria-label="United States, United Kingdom, Canada, and Europe">
           <span><FlagUS /> US</span>
           <span><FlagUK /> UK</span>
-          <span><FlagCA /> Canada</span>\n          <Link href="/jobs-in-europe">Europe</Link>
+          <span><FlagCA /> Canada</span>
+          <Link href="/jobs-in-europe">Europe</Link>
         </div>
         <small>© {new Date().getFullYear()} ZibaHub. All rights reserved.</small>
       </div>
