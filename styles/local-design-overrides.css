@@ -533,3 +533,11 @@ body.zh-app :where(a,button,input,select,textarea):focus-visible {
     max-width: 100% !important;
   }
 }
+
+
+/* Accessible mobile drawer: respect the hidden state despite drawer display rules. */
+body.zh-app .zh-drawer[hidden] { display: none !important; }
+
+@media (max-width: 600px) {
+  body.zh-app .zh-nav-actions > .zh-tool { display: none !important; }
+}
