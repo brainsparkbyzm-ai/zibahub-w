@@ -203,7 +203,7 @@ export default async function HomePage() {
         <div className="zh-hire">
           <div>
             <h2>Hire Skilled Talent Faster.</h2>
-            <p>Reach qualified tradespeople across the US, UK and Canada.</p>
+            <p>Reach qualified tradespeople across the US, UK, Canada and Europe.</p>
             <div className="zh-hire-actions">
               <Link className="zh-gold" href="/employer/jobs/new">Post a Job</Link>
               <Link className="zh-ghost" href="/employers">Explore Employers</Link>
