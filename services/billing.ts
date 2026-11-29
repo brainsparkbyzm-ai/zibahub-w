@@ -6,7 +6,7 @@ import { brand } from "@/config/brand";
 
 export async function requestJobUpgrade(userId: string, jobId: string, tier: "FEATURED" | "PREMIUM") {
   const job = await db.job.findFirst({
-    where: { id: jobId, company: { ownerId: userId, status: "PUBLISHED" } },
+    where: { id: jobId, status: "ACTIVE", OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }], company: { ownerId: userId, status: "PUBLISHED" } },
   });
   if (!job) throw new AppError(404, "not_found", "Job not found or company is not approved.");
 
@@ -87,6 +87,8 @@ export async function markPayment(actorId: string, paymentId: string, status: "S
       const job = await tx.job.findFirst({
         where: {
           id: existing.referenceId,
+          status: "ACTIVE",
+          OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
           company: { ownerId: existing.userId, status: "PUBLISHED" },
         },
       });
