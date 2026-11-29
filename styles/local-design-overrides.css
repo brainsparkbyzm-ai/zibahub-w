@@ -1031,3 +1031,25 @@ body.zh-app .zh-header .zh-account-link[href="/admin"] {
   align-items: center !important;
   justify-content: center !important;
 }
+
+
+/* Compact mobile header: Search and Saved remain available in the drawer. */
+@media (max-width: 600px) {
+  body.zh-app .zh-nav-actions .zh-tool {
+    display: none !important;
+  }
+  body.zh-app .zh-nav-actions {
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+  }
+  body.zh-app .zh-brand {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  body.zh-app .zh-nav-actions .zh-signin,
+  body.zh-app .zh-nav-actions .zh-account-link,
+  body.zh-app .zh-nav-actions .zh-post,
+  body.zh-app .zh-nav-actions .zh-menu {
+    flex: 0 0 auto !important;
+  }
+}
