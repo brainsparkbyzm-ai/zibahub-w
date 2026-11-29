@@ -11,7 +11,7 @@ export default async function EditJobPage({ params }: { params: Promise<{ id: st
   if (!job) notFound();
   const trades = await publishedTrades();
   return (
-    <div>
+    <div className="shell page">
       <h1 className="page-title">Edit job</h1>
       <JobForm action={`/api/employer/jobs/${job.id}`} trades={trades} defaults={{
         title: job.title, description: job.description, tradeId: job.tradeId || "", country: job.country, region: job.region || "", city: job.city || "",
