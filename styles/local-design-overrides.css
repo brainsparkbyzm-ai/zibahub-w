@@ -846,7 +846,7 @@ body.zh-app ::selection { background: #dcefeb; color: #172b32; }
 /* Navigation drawer and job-card finishing details */
 body.zh-app .zh-drawer {
   position: fixed !important;
-  top: 78px !important;
+  top: 86px !important;
   right: max(12px, calc((100vw - 1500px) / 2)) !important;
   z-index: 1200 !important;
   display: grid !important;
@@ -902,7 +902,7 @@ body.zh-app main .job-row .salary-tag {
     justify-items: start !important;
     text-align: left !important;
   }
-  body.zh-app .zh-drawer { top: 68px !important; }
+  body.zh-app .zh-drawer { top: 76px !important; max-height: calc(100dvh - 88px) !important; }
 }
 
 
