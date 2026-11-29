@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const links = [
@@ -29,11 +30,15 @@ export function MobileNav({
   postJobHref: string;
 }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!open) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     drawerRef.current?.querySelector<HTMLElement>("a[href]")?.focus();
 
     const onKey = (event: KeyboardEvent) => {
@@ -72,10 +77,15 @@ export function MobileNav({
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointerDown);
     return () => {
+      document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointerDown);
     };
   }, [open]);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   return (
     <>
@@ -92,10 +102,17 @@ export function MobileNav({
       </button>
       <nav ref={drawerRef} id="zh-mobile-nav" className="zh-drawer" aria-label="Mobile navigation" hidden={!open}>
         {links.map(([href, label]) => (
-          <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>
+          <Link
+            key={href}
+            href={href}
+            aria-current={pathname === href ? "page" : undefined}
+            onClick={() => setOpen(false)}
+          >
+            {label}
+          </Link>
         ))}
-        {signedIn ? <Link href={accountHref} onClick={() => setOpen(false)}>{accountLabel}</Link> : null}
-        {!signedIn ? <Link href="/sign-in" onClick={() => setOpen(false)}>Sign In</Link> : null}
+        {signedIn ? <Link href={accountHref} aria-current={pathname === accountHref ? "page" : undefined} onClick={() => setOpen(false)}>{accountLabel}</Link> : null}
+        {!signedIn ? <Link href="/sign-in" aria-current={pathname === "/sign-in" ? "page" : undefined} onClick={() => setOpen(false)}>Sign In</Link> : null}
         <Link href={postJobHref} onClick={() => setOpen(false)}>Post a Job</Link>
       </nav>
     </>
