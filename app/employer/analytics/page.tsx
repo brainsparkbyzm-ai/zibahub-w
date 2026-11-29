@@ -1,8 +1,8 @@
-import { getCurrentUser } from "@/lib/session";
+import { requirePageRole } from "@/lib/page-auth";
 import { db } from "@/lib/db";
 
 export default async function AnalyticsPage() {
-  const user = await getCurrentUser();
+  const user = await requirePageRole(["EMPLOYER", "ADMIN"], "/employer");
   const jobs = user ? await db.job.findMany({ where: { company: { ownerId: user.id } }, include: { _count: { select: { applications: true } } } }) : [];
   const max = Math.max(1, ...jobs.map((job) => job.viewCount));
   return (
