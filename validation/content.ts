@@ -3,7 +3,7 @@ import { SUPPORTED_JOB_COUNTRIES } from "@/config/markets";
 
 const optionalAmount = z.preprocess(
   (value) => value === "" || value === null ? undefined : value,
-  z.coerce.number().finite().nonnegative().optional(),
+  z.coerce.number().finite().min(0).max(20_000_000).optional(),
 );
 
 export const jobSchema = z.object({
@@ -15,7 +15,7 @@ export const jobSchema = z.object({
   city: z.string().max(80).optional(),
   salaryMin: optionalAmount,
   salaryMax: optionalAmount,
-  salaryCurrency: z.string().length(3).default("USD"),
+  salaryCurrency: z.string().regex(/^[A-Z]{3}$/, "Use a valid three-letter currency code.").default("USD"),
   salaryType: z.enum(["HOURLY", "ANNUAL", "DAILY", "UNSPECIFIED"]).default("ANNUAL"),
   employmentType: z.enum(["FULL_TIME", "PART_TIME", "CONTRACT", "APPRENTICESHIP", "TEMPORARY", "SEASONAL"]),
   experience: z.string().max(40).optional(),
@@ -25,9 +25,12 @@ export const jobSchema = z.object({
   locationType: z.enum(["ON_SITE", "REMOTE", "HYBRID"]),
   applicationMethod: z.enum(["ONSITE", "URL", "EMAIL"]),
   applicationTarget: z.string().trim().max(240).optional(),
-  expiresAt: z.string().optional(),
+  expiresAt: z.string().max(40).optional().refine((value) => !value || Number.isFinite(Date.parse(value)), "Enter a valid expiry date."),
   tier: z.enum(["FREE", "FEATURED", "PREMIUM"]).default("FREE"),
-  isApprenticeship: z.coerce.boolean().optional(),
+  isApprenticeship: z.preprocess(
+    (value) => value === true || value === 1 || value === "1" || value === "true",
+    z.boolean(),
+  ).optional(),
 }).superRefine((job, context) => {
   if (job.salaryMin != null && job.salaryMax != null && job.salaryMax < job.salaryMin) {
     context.addIssue({
