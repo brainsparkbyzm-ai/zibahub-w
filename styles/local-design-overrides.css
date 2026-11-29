@@ -1023,3 +1023,11 @@ body.zh-app main form.card > button[type="submit"] {
   body.zh-app main form.card { padding: 16px !important; }
   body.zh-app main form.card > button[type="submit"] { width: 100%; }
 }
+
+
+/* Keep the authenticated admin account entry visible; it is the only header route to the admin workspace. */
+body.zh-app .zh-header .zh-account-link[href="/admin"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
