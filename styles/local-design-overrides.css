@@ -991,3 +991,35 @@ body.zh-app main .admin-section-content > form {
 body.zh-app main .admin-section-content article.card {
   min-width: 0;
 }
+
+
+/* Consistent form hierarchy across account, employer and publishing flows. */
+body.zh-app main form.card > label,
+body.zh-app main .filters > label,
+body.zh-app main .jobs-filter-form > label {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  color: #263b40;
+  font-weight: 700;
+}
+body.zh-app main form.card > label input,
+body.zh-app main form.card > label select,
+body.zh-app main form.card > label textarea {
+  margin-top: 1px;
+}
+body.zh-app main form.card > label small,
+body.zh-app main .filters > label small {
+  color: #65757a;
+  font-size: 12px;
+  font-weight: 400;
+}
+body.zh-app main form.card > button[type="submit"] {
+  justify-self: start;
+  min-width: 150px;
+}
+@media (max-width: 600px) {
+  body.zh-app main form.card { padding: 16px !important; }
+  body.zh-app main form.card > button[type="submit"] { width: 100%; }
+}
