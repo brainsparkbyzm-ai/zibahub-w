@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: brand.description,
   applicationName: "ZibaHub",
   keywords: ["skilled trades jobs", "trade careers", "HVAC jobs", "electrician jobs", "plumber jobs", "construction jobs", "apprenticeships", "trade salaries", "ZibaHub"],
-  openGraph: { siteName: "ZibaHub", type: "website", title: "ZibaHub — Skilled Trades Jobs, Careers & Tools", description: brand.description },
+  openGraph: { siteName: "ZibaHub Skilled Trades", type: "website", title: "ZibaHub — Skilled Trades Jobs, Careers & Tools", description: brand.description },
   twitter: { card: "summary_large_image", title: "ZibaHub — Skilled Trades Jobs, Careers & Tools", description: brand.description },
   robots: { index: true, follow: true },
   verification: { google: "KGyhVM7j0iFJnhoDV1CK1_LOQXvd2oOYHQXJn-g3uPE" },
@@ -23,6 +23,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "ZibaHub",
+    alternateName: "ZibaHub Skilled Trades",
+    slogan: brand.tagline,
     url: brand.url,
     description: brand.description,
   };
