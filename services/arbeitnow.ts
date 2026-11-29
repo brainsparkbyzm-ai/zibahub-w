@@ -122,6 +122,27 @@ export async function importArbeitnowJobs(options: { dryRun?: boolean } = {}) {
           const link = (item.url || "").trim();
           const description = cleanText(item.description || "");
           const createdAt = item.created_at ? new Date(item.created_at * 1000) : null;
+          if (!link || !/^https:\/\//i.test(link)) {
+            skipped++;
+            continue;
+          }
+          let country = source.fallbackCountry;
+          try {
+            const host = new URL(link).hostname.replace(/^www\./i, "");
+            country = COUNTRY_BY_HOST[host] || (host === "arbeitnow.com" ? "Germany" : country);
+          } catch {
+            skipped++;
+            continue;
+          }
+          const locationTail = cleanText(item.location || "").split(",").map((part) => part.trim()).at(-1) || "";
+          const countryAliases: Record<string, string> = {
+            Deutschland: "Germany", Germany: "Germany", Nederland: "Netherlands", Netherlands: "Netherlands",
+            "United Kingdom": "United Kingdom", UK: "United Kingdom", France: "France", España: "Spain",
+            Italia: "Italy", Polska: "Poland", Sverige: "Sweden", Ireland: "Ireland", België: "Belgium",
+            Österreich: "Austria", Schweiz: "Switzerland", Danmark: "Denmark", Norge: "Norway",
+            Suomi: "Finland", Portugal: "Portugal",
+          };
+          if (countryAliases[locationTail]) country = countryAliases[locationTail];
           if (!title || !tradeSlug || !link || !/^https:\/\//i.test(link) || description.length < 80 ||
               !createdAt || Number.isNaN(createdAt.getTime()) ||
               createdAt.getTime() > Date.now() + 86400000 ||
