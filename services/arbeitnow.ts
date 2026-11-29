@@ -129,6 +129,10 @@ export async function importArbeitnowJobs(options: { dryRun?: boolean } = {}) {
           let country = source.fallbackCountry;
           try {
             const host = new URL(link).hostname.replace(/^www\./i, "");
+            if (host !== "arbeitnow.com" && !Object.hasOwn(COUNTRY_BY_HOST, host)) {
+              skipped++;
+              continue;
+            }
             country = COUNTRY_BY_HOST[host] || (host === "arbeitnow.com" ? "Germany" : country);
           } catch {
             skipped++;
