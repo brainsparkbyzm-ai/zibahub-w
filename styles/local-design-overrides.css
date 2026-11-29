@@ -904,3 +904,51 @@ body.zh-app main .job-row .salary-tag {
   }
   body.zh-app .zh-drawer { top: 68px !important; }
 }
+
+
+/* Form-control exceptions: preserve native compact controls inside filters and settings. */
+body.zh-app input[type="checkbox"],
+body.zh-app input[type="radio"],
+body.zh-app input[type="range"],
+body.zh-app input[type="color"],
+body.zh-app input[type="file"],
+body.zh-app input[type="submit"],
+body.zh-app input[type="button"],
+body.zh-app input[type="reset"] {
+  width: auto !important;
+  max-width: 100%;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+body.zh-app input[type="checkbox"],
+body.zh-app input[type="radio"] {
+  width: 18px !important;
+  height: 18px !important;
+  accent-color: #176b70;
+  vertical-align: middle;
+}
+body.zh-app input[type="range"] { accent-color: #176b70; }
+body.zh-app input[type="file"] { min-height: 40px !important; padding: 7px !important; }
+body.zh-app button:disabled,
+body.zh-app input:disabled,
+body.zh-app select:disabled,
+body.zh-app textarea:disabled {
+  cursor: not-allowed;
+  opacity: .62;
+}
+body.zh-app main { min-width: 0; }
+body.zh-app main :where(section,article,aside,form,fieldset,figure) { min-width: 0; }
+body.zh-app main :where(.table-wrap,.overflow-x-auto,[data-table-scroll]) {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+body.zh-app main :where(img,video,iframe) { max-width: 100%; }
+@media (max-width: 420px) {
+  body.zh-app .zh-nav-actions .zh-tool { min-width: 30px !important; padding-inline: 4px !important; }
+  body.zh-app .zh-nav-actions .zh-signin { padding-inline: 7px !important; }
+  body.zh-app .zh-nav-actions .zh-post { padding-inline: 8px !important; }
+  body.zh-app .zh-brand { min-width: 0; }
+}
