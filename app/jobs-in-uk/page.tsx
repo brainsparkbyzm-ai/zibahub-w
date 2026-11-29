@@ -30,7 +30,7 @@ export default async function UKJobsPage() {
   const total = result.ok ? result.data.total : 0;
 
   return (
-    <main className="shell page">
+    <div className="shell page">
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <p className="kicker jobs-kicker">ZibaHub · United Kingdom</p>
@@ -83,6 +83,6 @@ export default async function UKJobsPage() {
           <li><Link href="/jobs">Search jobs across the USA, UK, Canada and Europe</Link></li>
         </ul>
       </section>
-    </main>
+    </div>
   );
 }
