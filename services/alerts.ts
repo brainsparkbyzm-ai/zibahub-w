@@ -88,7 +88,7 @@ export async function runDigest(frequency: "DAILY" | "WEEKLY") {
       sendTransactionalEmail({
         to: alert.user.email,
         subject: `ZibaHub ${frequency.toLowerCase()} job alert`,
-        text: hits.map((job) => `${job.title} — ${brand.url}/jobs/${job.slug}`).join("\\n"),
+        text: hits.map((job) => `${job.title} — ${brand.url}/jobs/${job.slug}`).join("\n"),
       }),
     ]);
     if (results.some((result) => result.status === "fulfilled")) {
