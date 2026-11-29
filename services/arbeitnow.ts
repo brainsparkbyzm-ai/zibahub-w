@@ -26,6 +26,25 @@ const COUNTRY_BY_HOST: Record<string, string> = {
   "arbeitnow.pt": "Portugal",
 };
 
+const CURRENCY_BY_COUNTRY: Record<string, string> = {
+  Germany: "EUR",
+  "United Kingdom": "GBP",
+  Netherlands: "EUR",
+  France: "EUR",
+  Spain: "EUR",
+  Italy: "EUR",
+  Poland: "PLN",
+  Sweden: "SEK",
+  Ireland: "EUR",
+  Belgium: "EUR",
+  Austria: "EUR",
+  Switzerland: "CHF",
+  Denmark: "DKK",
+  Norway: "NOK",
+  Finland: "EUR",
+  Portugal: "EUR",
+};
+
 const TRADE_RULES: Record<string, RegExp> = {
   electrician: /\b(electrician|electrical technician|electrical fitter|elektriker|elektroinstallateur|elektrotechniker)\b/i,
   hvac: /\b(hvac|heating|ventilation|air conditioning|refrigeration|klimatechniker|kältetechniker|anlagenmechaniker shk)\b/i,
@@ -179,7 +198,7 @@ export async function importArbeitnowJobs(options: { dryRun?: boolean } = {}) {
               region: locationParts.length > 1 ? locationParts.slice(1).join(", ") : null,
               salaryMin: null,
               salaryMax: null,
-              salaryCurrency: country === "United Kingdom" ? "GBP" : "EUR",
+              salaryCurrency: CURRENCY_BY_COUNTRY[country] || "EUR",
               salaryType: "UNSPECIFIED" as const,
               employmentType: type,
               experience: null,
