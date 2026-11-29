@@ -46,7 +46,7 @@ export function MobileNav({
             <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>
           ))}
           {signedIn ? <Link href={accountHref} onClick={() => setOpen(false)}>{accountLabel}</Link> : null}
-          <Link href="/sign-in" onClick={() => setOpen(false)}>Sign In</Link>
+          {!signedIn ? <Link href="/sign-in" onClick={() => setOpen(false)}>Sign In</Link> : null}
           <Link href="/employer/jobs/new" onClick={() => setOpen(false)}>Post a Job</Link>
         </nav>
       ) : null}
