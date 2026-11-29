@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const employerName = job.externalCompanyName || job.company?.name || "Employer";
   const location = [job.city, job.region, job.country].filter(Boolean).join(", ");
   const description = (job.description || `Explore the ${job.title} opportunity at ${employerName}.`)
-    .replace(/[#*_`>\[\]()]/g, " ")
+    .replace(/[#*_\x60>\[\]()]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 160);
@@ -121,7 +121,15 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
       </div>
       {job.requirements ? <section className="card"><h2>Requirements</h2><div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(job.requirements) }} /></section> : null}
       {job.benefits ? <section className="card"><h2>Benefits</h2><div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(job.benefits) }} /></section> : null}
-      {job.skills.length ? <p className="chips">{job.skills.map((skill) => <span className="chip" key={skill}>{skill}</span>)}</p> : null}
+      {job.skills.length ? <section className="card"><h2>Skills for this role</h2><p className="chips">{job.skills.map((skill) => <span className="chip" key={skill}>{skill}</span>)}</p></section> : null}
+      {job.trade ? (
+        <section className="card">
+          <h2>Explore {job.trade.name} careers</h2>
+          <p>{job.trade.summary}</p>
+          <p>Explore the trade profile for more information about this occupation, related opportunities and career pathways.</p>
+          <Link href={`/trades/${job.trade.slug}`}>Explore {job.trade.name} careers</Link>
+        </section>
+      ) : null}
     </div>
   );
 }
