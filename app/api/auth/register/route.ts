@@ -14,6 +14,6 @@ export async function POST(request: Request) {
       : process.env.NODE_ENV === "development"
         ? "Account created. Email is not configured. Development verification link: " + result.email.devLink
         : "Account created. Email delivery is unavailable. Please contact support to verify your account.";
-    return ok(request, { message }, result.email.sent ? "/dashboard" : undefined);
+    return ok(request, { message }, result.email.sent ? (result.role === "EMPLOYER" ? "/employer/profile" : "/dashboard") : undefined);
   } catch (error) { return fail(error); }
 }
