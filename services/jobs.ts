@@ -43,23 +43,34 @@ export async function listJobs(query: Record<string, string | undefined>) {
     ]) });
   }
   if (query.company) filters.push({ company: { slug: query.company } });
-  if (query.employment) filters.push({ employmentType: query.employment as Prisma.EnumEmploymentTypeFilter["equals"] });
-  if (query.location) filters.push({ locationType: query.location as Prisma.EnumLocationTypeFilter["equals"] });
-  if (query.experience) filters.push({ experience: query.experience });
+  const employmentTypes = new Set(["FULL_TIME", "PART_TIME", "CONTRACT", "APPRENTICESHIP", "TEMPORARY", "SEASONAL"]);
+  const locationTypes = new Set(["ON_SITE", "REMOTE", "HYBRID"]);
+  if (query.employment && employmentTypes.has(query.employment)) {
+    filters.push({ employmentType: query.employment as Prisma.EnumEmploymentTypeFilter["equals"] });
+  }
+  if (query.location && locationTypes.has(query.location)) {
+    filters.push({ locationType: query.location as Prisma.EnumLocationTypeFilter["equals"] });
+  }
+  if (query.experience?.trim()) filters.push({ experience: query.experience.trim().slice(0, 40) });
   if (query.apprenticeship === "1") filters.push({ isApprenticeship: true });
   if (query.featured === "1") filters.push({ tier: { in: ["FEATURED", "PREMIUM"] } });
-  if (query.salary) filters.push({ salaryMin: { gte: Number(query.salary) * 100 } });
-  if (query.posted) {
-    const days = Number(query.posted);
-    if (Number.isFinite(days)) filters.push({ postedAt: { gte: new Date(Date.now() - days * 86400000) } });
+
+  const minimumSalary = query.salary?.trim() ? Number(query.salary) : NaN;
+  if (Number.isFinite(minimumSalary) && minimumSalary >= 0 && minimumSalary <= 10_000_000) {
+    filters.push({ salaryMin: { gte: Math.round(minimumSalary * 100) } });
   }
-  if (query.q) {
+  const postedDays = query.posted?.trim() ? Number(query.posted) : NaN;
+  if (Number.isFinite(postedDays) && postedDays > 0 && postedDays <= 3650) {
+    filters.push({ postedAt: { gte: new Date(Date.now() - postedDays * 86400000) } });
+  }
+  const searchTerm = query.q?.trim().slice(0, 100);
+  if (searchTerm) {
     filters.push({
       OR: [
-        { title: { contains: query.q, mode: "insensitive" } },
-        { city: { contains: query.q, mode: "insensitive" } },
-      { externalCompanyName: { contains: query.q, mode: "insensitive" } },
-        { company: { name: { contains: query.q, mode: "insensitive" } } },
+        { title: { contains: searchTerm, mode: "insensitive" } },
+        { city: { contains: searchTerm, mode: "insensitive" } },
+        { externalCompanyName: { contains: searchTerm, mode: "insensitive" } },
+        { company: { name: { contains: searchTerm, mode: "insensitive" } } },
       ],
     });
   }
