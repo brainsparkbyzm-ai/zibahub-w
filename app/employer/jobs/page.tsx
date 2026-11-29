@@ -11,9 +11,9 @@ export default async function EmployerJobs() {
     <div className="shell page">
       <h1 className="page-title">My jobs</h1>
       {jobs.length === 0 ? <EmptyState title="No jobs posted" body="A new job is pending until an admin publishes it." href="/employer/jobs/new" action="Post a job" /> : (
-        <table><thead><tr><th>Title</th><th>Status</th><th>Tier</th><th></th></tr></thead><tbody>
+        <div className="table-wrap"><table><thead><tr><th>Title</th><th>Status</th><th>Tier</th><th></th></tr></thead><tbody>
           {jobs.map((job) => <tr key={job.id}><td>{job.title}</td><td>{titleCaseEnum(job.status)}</td><td>{job.tier}</td><td><Link href={`/employer/jobs/${job.id}/edit`}>Edit</Link></td></tr>)}
-        </tbody></table>
+        </tbody></table></div>
       )}
     </div>
   );
