@@ -533,3 +533,93 @@ body.zh-app :where(a,button,input,select,textarea):focus-visible {
     max-width: 100% !important;
   }
 }
+
+
+/* ===== FINAL SITE-WIDE CALIBRI + PROFESSIONAL CONSISTENCY PASS ===== */
+:root {
+  --font-sans: Calibri, Arial, sans-serif;
+  --font-display: Calibri, Arial, sans-serif;
+  --zh-ink: #172b3a;
+  --zh-muted: #53636c;
+  --zh-border: #e4e7e5;
+  --zh-surface: #ffffff;
+}
+html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body.zh-app,
+body.zh-app :where(*:not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon)) {
+  font-family: Calibri, Arial, sans-serif !important;
+}
+body.zh-app { font-size: 16px; font-weight: 500; line-height: 1.5; color: #172b3a !important; }
+body.zh-app :where(p,li,dd,dt,figcaption,td,small,label,summary) {
+  font-weight: 500;
+  line-height: 1.55;
+}
+body.zh-app :where(h1,h2,h3,h4,h5,h6,.page-title,.zh-head h2,.zh-feature-heading h2) {
+  font-family: Calibri, Arial, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  color: #172b3a;
+}
+body.zh-app :where(strong,b,th,legend,form label,.zh-nav-links a,.zh-nav-actions a,.zh-footer strong) {
+  font-weight: 700 !important;
+}
+body.zh-app :where(button,.btn,.btn-amber,.btn-arc,.zh-post,.zh-gold,.zh-signin,.zh-account-link) {
+  font-family: Calibri, Arial, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0;
+}
+body.zh-app :where(input,select,textarea) {
+  font-family: Calibri, Arial, sans-serif !important;
+  font-weight: 500 !important;
+  min-height: 44px;
+  border-radius: 10px;
+}
+body.zh-app :where(textarea) { min-height: 112px; }
+body.zh-app :where(input,select,textarea):focus {
+  border-color: #6b9aa2 !important;
+  box-shadow: 0 0 0 3px rgba(34, 105, 117, .12) !important;
+}
+body.zh-app main :where(.shell.page,.page,.zh-directory-page,.jobs-page) {
+  box-sizing: border-box;
+  width: min(1320px, calc(100% - 56px));
+  max-width: 1320px;
+  margin-inline: auto;
+}
+body.zh-app main :where(.card,.panel,.surface,.zh-panel,.zh-job,.zh-trade,.zh-stat,.zh-news,.table-wrap,.filters,.search-panel,.results-panel) {
+  border-color: #e5e7e4;
+  border-radius: 18px;
+}
+body.zh-app main :where(.card,.panel,.surface,.zh-panel,.zh-job,.zh-trade,.zh-stat,.zh-news) {
+  box-shadow: 0 8px 24px rgba(24, 43, 53, .055);
+}
+body.zh-app main :where(a:not(.btn):not(.btn-amber):not(.btn-arc):not(.zh-post):not(.zh-gold)) {
+  text-underline-offset: 3px;
+}
+body.zh-app .zh-header { padding-block: 8px !important; }
+body.zh-app .zh-nav {
+  min-height: 66px !important;
+  border-radius: 16px !important;
+  box-shadow: 0 5px 20px rgba(25, 35, 45, .055) !important;
+}
+body.zh-app .zh-nav-links a { font-size: 13px !important; font-weight: 700 !important; }
+body.zh-app .zh-footer {
+  width: min(1440px, calc(100% - 56px));
+  margin-inline: auto;
+}
+body.zh-app .zh-foot-col > strong { font-size: 15px; font-weight: 700 !important; }
+body.zh-app .zh-foot-col > a { font-weight: 500; line-height: 1.5; }
+body.zh-app :where(button,a,input,select,textarea):focus-visible {
+  outline: 2px solid #397a91 !important;
+  outline-offset: 3px !important;
+}
+@media (max-width: 760px) {
+  body.zh-app { font-size: 15px; }
+  body.zh-app main :where(.shell.page,.page,.zh-directory-page,.jobs-page) {
+    width: calc(100% - 28px);
+  }
+  body.zh-app main :where(.card,.panel,.surface,.zh-panel,.zh-job,.zh-trade,.zh-stat,.zh-news) {
+    border-radius: 15px;
+  }
+  body.zh-app .zh-footer { width: calc(100% - 28px); }
+}
