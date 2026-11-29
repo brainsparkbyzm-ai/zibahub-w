@@ -207,7 +207,7 @@ export async function publishJob(actorId: string, jobId: string) {
     return tx.job.findUniqueOrThrow({ where: { id: jobId } });
   });
   await audit(actorId, "job.publish", "Job", job.id);
-  await dispatchInstantAlerts(job.id);
+  await Promise.allSettled([dispatchInstantAlerts(job.id)]);
   return job;
 }
 
