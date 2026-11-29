@@ -78,6 +78,8 @@ export async function POST(request: Request) {
     const updatedJob = await tx.job.updateMany({
       where: {
         id: jobId,
+        status: "ACTIVE",
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
         company: { ownerId: payment.userId, status: "PUBLISHED" },
       },
       data: { tier },
