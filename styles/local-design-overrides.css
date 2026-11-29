@@ -1053,3 +1053,9 @@ body.zh-app .zh-header .zh-account-link[href="/admin"] {
     flex: 0 0 auto !important;
   }
 }
+
+
+/* Honour the hidden state while keeping aria-controls target mounted. */
+body.zh-app .zh-drawer[hidden] {
+  display: none !important;
+}
