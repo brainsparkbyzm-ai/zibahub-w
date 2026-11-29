@@ -4,6 +4,7 @@ import { load } from "@/lib/safe";
 import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { money } from "@/lib/format";
 import { pageMeta } from "@/lib/seo";
+import { SUPPORTED_JOB_COUNTRIES } from "@/config/markets";
 
 export const metadata = pageMeta({ title: "Salaries", description: "Compare skilled-trade pay estimates by occupation, country, region and experience. Check each source, currency, unit and reference period.", path: "/salaries" });
 
