@@ -5,6 +5,8 @@ import { JobList } from "@/components/jobs/JobList";
 import { EmptyState, DatabaseNotice } from "@/components/ui/States";
 import { load } from "@/lib/safe";
 
+export const metadata = { robots: { index: false, follow: false } };
+
 export default async function SavedJobsPage() {
   const user = await getCurrentUser().catch(() => null);
   if (!user) redirect("/sign-in?next=/jobs/saved");
