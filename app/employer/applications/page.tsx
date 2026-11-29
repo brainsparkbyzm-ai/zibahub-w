@@ -11,7 +11,7 @@ export default async function EmployerApplications() {
       <h1 className="page-title">Applications</h1>
       {rows.length === 0 ? <EmptyState title="No applicants yet" body="Applications appear after a verified candidate applies on ZibaHub." /> : (
         <div className="table-wrap"><table><thead><tr><th>Candidate</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
-          {rows.map((row) => <tr key={row.id}><td>{row.user.name}<br />{row.user.email}</td><td>{row.job.title}</td><td>{titleCaseEnum(row.status)}</td><td>
+          {rows.map((row) => <tr key={row.id}><td>{row.user.name}<br />{row.user.email}{row.user.resumeUrl?.startsWith("https://") ? <><br /><a href={row.user.resumeUrl} target="_blank" rel="noopener noreferrer">View resume</a></> : null}{row.coverLetter ? <details><summary>Cover letter</summary><p>{row.coverLetter}</p></details> : null}</td><td>{row.job.title}</td><td>{titleCaseEnum(row.status)}</td><td>
             <form action={`/api/employer/applications/${row.id}`} method="post">
               <select name="status" defaultValue={row.status}>
                 {["SUBMITTED","REVIEWING","SHORTLISTED","REJECTED","HIRED"].map((status) => <option key={status}>{status}</option>)}
