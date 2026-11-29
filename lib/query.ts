@@ -4,6 +4,6 @@ export function one(value: string | string[] | undefined) {
 
 export function pageNumber(value: string | undefined) {
   const page = Number(value || 1);
-  if (!Number.isFinite(page) || page < 1) return 1;
-  return Math.floor(page);
+  if (!Number.isSafeInteger(page) || page < 1 || page > 100_000) return 1;
+  return page;
 }
