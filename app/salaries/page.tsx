@@ -18,7 +18,7 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
       <p>Bands stored in the database are estimates. They are not official government wage claims. Use the calculators for arithmetic you control.</p>
       <form className="filters glass" action="/salaries">
         <label>Trade<select name="trade" defaultValue={query.trade || ""}><option value="">Any</option>{result.ok ? result.data[1].map((trade) => <option key={trade.id} value={trade.slug}>{trade.name}</option>) : null}</select></label>
-        <label>Country<select name="country" defaultValue={query.country || ""}><option value="">Any</option><option>United States</option><option>United Kingdom</option><option>Canada</option></select></label>
+        <label>Country<select name="country" defaultValue={query.country || ""}><option value="">Any</option>{SUPPORTED_JOB_COUNTRIES.map((country) => <option key={country}>{country}</option>)}</select></label>
         <label>Region<input name="region" defaultValue={query.region || ""} /></label>
         <label>Experience<select name="experience" defaultValue={query.experience || ""}><option value="">Any</option><option>Entry</option><option>Journeyman</option><option>Senior</option></select></label>
         <button className="btn" type="submit">Show bands</button>
