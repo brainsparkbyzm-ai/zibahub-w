@@ -6,7 +6,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Industry Jobs",
-  description: "Explore hospitality, grocery retail and fitness trainer opportunities alongside skilled-trade careers.",
+  description: "Explore hospitality, grocery retail and fitness trainer opportunities alongside skilled-trade careers across the USA, UK, Canada and Europe.",
   path: "/industries",
 });
 
