@@ -66,10 +66,13 @@ export const jobSchema = z.object({
 
 export const alertSchema = z.object({
   name: z.string().trim().min(2).max(80),
-  keywords: z.string().max(80).optional(),
-  country: z.string().max(40).optional(),
-  tradeId: z.string().optional(),
-  salaryMin: z.coerce.number().int().optional(),
+  keywords: z.string().trim().max(80).optional(),
+  country: z.enum(SUPPORTED_JOB_COUNTRIES).optional(),
+  tradeId: z.string().trim().min(1).max(100).optional(),
+  salaryMin: z.preprocess(
+    (value) => value === "" || value === null ? undefined : value,
+    z.coerce.number().finite().int().min(0).max(20_000_000).optional(),
+  ),
   frequency: z.enum(["INSTANT", "DAILY", "WEEKLY"]).default("DAILY"),
 });
 
