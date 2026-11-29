@@ -49,6 +49,8 @@ const COUNTRY_NAMES: Record<string, string> = {
 type JobPosting = Record<string, any>;
 
 function text(value: unknown): string {
+  if (Array.isArray(value)) return value.map(text).filter(Boolean).join(", ");
+  if (value && typeof value === "object") return text((value as any).name || (value as any).value);
   if (typeof value === "string") return value
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
@@ -172,12 +174,14 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
         const applyUrl = text(job.url || job.sameAs || job.applicationUrl || job.applyUrl);
         const identifier = job.identifier?.value || job.identifier || job["@id"] || applyUrl;
         const postedAt = job.datePosted ? new Date(job.datePosted) : job.postedAt ? new Date(job.postedAt) : null;
+        const sourceExpiry = job.validThrough ? new Date(job.validThrough) : null;
         const category = text(job.occupationalCategory || job.category || feed.slug).toLowerCase().replace(/\s+/g, "-");
         const match = matchCategory(title, description, category);
         const place = locationData(job, "country" in feed ? feed.country : undefined);
         if (!title || !description || description.length < 80 || !/^https?:\/\//i.test(applyUrl) ||
             !postedAt || Number.isNaN(postedAt.getTime()) || postedAt.getTime() > Date.now() + 86400000 ||
-            Date.now() - postedAt.getTime() > 60 * 86400000 || !match) {
+            Date.now() - postedAt.getTime() > 60 * 86400000 ||
+            (sourceExpiry && (Number.isNaN(sourceExpiry.getTime()) || sourceExpiry.getTime() <= Date.now())) || !match) {
           skipped++;
           continue;
         }
