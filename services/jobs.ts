@@ -104,6 +104,16 @@ export function dollarsToCents(value?: number) {
   return Math.round(value * 100);
 }
 
+async function validatePublishedTrade(tradeId?: string) {
+  if (!tradeId) return null;
+  const trade = await db.trade.findFirst({
+    where: { id: tradeId, status: "PUBLISHED" },
+    select: { id: true },
+  });
+  if (!trade) throw new AppError(400, "trade_unavailable", "Choose an available published trade.");
+  return trade.id;
+}
+
 export async function createEmployerJob(ownerId: string, input: z.infer<typeof jobSchema>) {
   const company = await db.company.findUnique({ where: { ownerId } });
   if (!company) throw new AppError(400, "company_required", "Create a company profile before posting a job.");
@@ -116,7 +126,7 @@ export async function createEmployerJob(ownerId: string, input: z.infer<typeof j
       title: input.title,
       description: input.description,
       companyId: company.id,
-      tradeId: input.tradeId || null,
+      tradeId: await validatePublishedTrade(input.tradeId),
       country: input.country,
       region: input.region || null,
       city: input.city || null,
@@ -151,7 +161,7 @@ export async function updateEmployerJob(ownerId: string, jobId: string, input: z
     data: {
       title: input.title,
       description: input.description,
-      tradeId: input.tradeId || null,
+      tradeId: await validatePublishedTrade(input.tradeId),
       country: input.country,
       region: input.region || null,
       city: input.city || null,
