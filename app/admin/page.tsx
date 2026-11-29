@@ -1,9 +1,11 @@
+import { requirePageRole } from "@/lib/page-auth";
 import { metrics } from "@/services/content";
 import { money } from "@/lib/format";
 import { DatabaseNotice } from "@/components/ui/States";
 import { load } from "@/lib/safe";
 
 export default async function AdminHome() {
+  await requirePageRole(["ADMIN"], "/admin");
   const result = await load(metrics);
   if (!result.ok) return <div className="shell page"><DatabaseNotice /></div>;
   const cards = [
