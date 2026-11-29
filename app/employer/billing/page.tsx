@@ -1,11 +1,11 @@
-import { getCurrentUser } from "@/lib/session";
+import { requirePageRole } from "@/lib/page-auth";
 import { db } from "@/lib/db";
 import { getJobPricing, paymentsConfigured } from "@/lib/payments";
 import { money } from "@/lib/format";
 import { ApiForm } from "@/components/forms/ApiForm";
 
 export default async function BillingPage() {
-  const user = await getCurrentUser();
+  const user = await requirePageRole(["EMPLOYER", "ADMIN"], "/employer");
   const pricing = await getJobPricing().catch(() => null);
   const jobs = user ? await db.job.findMany({ where: { company: { ownerId: user.id } } }) : [];
   const payments = user ? await db.payment.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" } }) : [];
