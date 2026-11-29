@@ -26,7 +26,7 @@ export default async function AlertsPage() {
             <label>Frequency<select name="frequency" defaultValue="DAILY"><option value="INSTANT">Instant</option><option value="DAILY">Daily</option><option value="WEEKLY">Weekly</option></select></label>
           </ApiForm>
           <div className="list" style={{ marginTop: 16 }}>
-            {result.data[0].map((alert) => <article key={alert.id} className="card"><strong>{alert.name}</strong><p>{alert.frequency} · {alert.active ? "Active" : "Paused"}</p></article>)}
+            {result.data[0].map((alert) => <article key={alert.id} className="card"><strong>{alert.name}</strong><p>{alert.frequency} · {alert.active ? "Active" : "Paused"}</p><form action="/api/alerts" method="post"><input type="hidden" name="id" value={alert.id} /><input type="hidden" name="active" value={alert.active ? "false" : "true"} /><button className="btn-line" type="submit">{alert.active ? "Pause alert" : "Resume alert"}</button></form></article>)}
           </div>
         </>
       )}
