@@ -47,10 +47,10 @@ export async function dispatchInstantAlerts(jobId: string) {
       sendTransactionalEmail({
         to: alert.user.email,
         subject: `ZibaHub alert: ${job.title}`,
-        text: `${job.title} at ${(job.externalCompanyName || job.company?.name || "Employer")} matches "${alert.name}".\\n${brand.url}/jobs/${job.slug}`,
+        text: `${job.title} at ${(job.externalCompanyName || job.company?.name || "Employer")} matches "${alert.name}".\n${brand.url}/jobs/${job.slug}`,
       }),
     ]);
-    if (results.some((result) => result.status === "fulfilled")) {
+    if (results[0]?.status === "fulfilled" || (results[1]?.status === "fulfilled" && results[1].value.sent)) {
       await db.jobAlert.update({ where: { id: alert.id }, data: { lastSentAt: now } });
       notified += 1;
     }
@@ -109,7 +109,7 @@ export async function runDigest(frequency: "DAILY" | "WEEKLY") {
         text: hits.map((job) => `${job.title} — ${brand.url}/jobs/${job.slug}`).join("\n"),
       }),
     ]);
-    if (results.some((result) => result.status === "fulfilled")) {
+    if (results[0]?.status === "fulfilled" || (results[1]?.status === "fulfilled" && results[1].value.sent)) {
       await db.jobAlert.update({ where: { id: alert.id }, data: { lastSentAt: now } });
       notified += 1;
     }
