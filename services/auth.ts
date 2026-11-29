@@ -50,7 +50,7 @@ export async function registerUser(input: z.infer<typeof registerSchema>, meta: 
   await audit(user.id, "user.register", "User", user.id, { role: user.role });
   const verification = await issueVerification(user.id, user.email);
   await createSession(user, meta);
-  return { userId: user.id, email: verification };
+  return { userId: user.id, role: user.role, email: verification };
 }
 
 export async function loginUser(input: z.infer<typeof loginSchema>, meta: { ip: string; userAgent: string | null }) {
