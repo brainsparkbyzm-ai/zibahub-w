@@ -14,6 +14,8 @@ export const EUROPEAN_COUNTRIES = [
   "Switzerland",
   "Austria",
   "Portugal",
+  "Australia",
+  "New Zealand",
   "Greece",
   "Czechia",
   "Romania",
