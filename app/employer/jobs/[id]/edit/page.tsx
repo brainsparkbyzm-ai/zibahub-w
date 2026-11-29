@@ -6,8 +6,8 @@ import { JobForm } from "@/features/jobs/JobForm";
 
 export default async function EditJobPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const user = await requirePageRole(["EMPLOYER", "ADMIN"], "/employer");
-  const job = await db.job.findFirst({ where: { id, company: { ownerId: user?.id || "" } } });
+  const user = await requirePageRole(["EMPLOYER", "ADMIN"], `/employer/jobs/${id}/edit`);
+  const job = await db.job.findFirst({ where: { id, company: { ownerId: user.id } } });
   if (!job) notFound();
   const trades = await publishedTrades();
   return (
