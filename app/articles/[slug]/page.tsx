@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const article = await db.article.findFirst({ where: { slug, status: "PUBLISHED" } });
   return pageMeta({
     title: article ? `${article.title}${article.sponsored ? " | Sponsored" : ""}` : "Article | ZibaHub",
-    description: (article?.excerpt || "Skilled-trades and career insights from ZibaHub.").replace(/\\s+/g, " ").trim().slice(0, 160),
+    description: (article?.excerpt || "Skilled-trades and career insights from ZibaHub.").replace(/\s+/g, " ").trim().slice(0, 160),
     path: `/articles/${slug}`,
   });
 }
