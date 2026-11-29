@@ -27,7 +27,7 @@ const tradeCards = [
 
 const guideCards = [
   { kicker: "Career advice", title: "How to Become an Electrician (Complete Guide)", image: "/brand/guide-electrician.jpg", href: "/guides" },
-  { kicker: "Industry insights", title: "Top 10 High-Paying Trades in 2025", image: "/brand/guide-tools.jpg", href: "/guides" },
+  { kicker: "Industry insights", title: "High-Paying Skilled Trades: Salary & Career Guide", image: "/brand/guide-tools.jpg", href: "/guides" },
   { kicker: "Skills & training", title: "Resume Tips for Skilled Trades Professionals", image: "/brand/guide-resume.jpg", href: "/guides" },
 ];
 
