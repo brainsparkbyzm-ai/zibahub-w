@@ -4,7 +4,7 @@ import type { Role } from "@/types/domain";
 
 export async function requirePageRole(roles: Role[], nextPath: string) {
   const user = await getCurrentUser();
-  if (!user) redirect(`/sign-in?next=${encodeURIComponent(nextPath)}`);
+  if (!user) redirect("/sign-in");
   if (!roles.includes(user.role)) {
     redirect(user.role === "ADMIN" ? "/admin" : user.role === "EMPLOYER" ? "/employer" : "/dashboard");
   }
