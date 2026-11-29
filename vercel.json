@@ -12,6 +12,10 @@
     {
       "path": "/api/cron/arbeitnow",
       "schedule": "30 3 * * *"
+    },
+    {
+      "path": "/api/cron/yubhub",
+      "schedule": "55 3 * * *"
     }
   ]
 }
