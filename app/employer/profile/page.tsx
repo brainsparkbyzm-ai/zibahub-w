@@ -1,9 +1,9 @@
-import { getCurrentUser } from "@/lib/session";
+import { requirePageRole } from "@/lib/page-auth";
 import { db } from "@/lib/db";
 import { ApiForm } from "@/components/forms/ApiForm";
 
 export default async function CompanyProfilePage() {
-  const user = await getCurrentUser();
+  const user = await requirePageRole(["EMPLOYER", "ADMIN"], "/employer");
   const company = user ? await db.company.findUnique({ where: { ownerId: user.id } }) : null;
   return (
     <div className="shell page">
