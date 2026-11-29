@@ -6,6 +6,7 @@ import { load } from "@/lib/safe";
 import { money, titleCaseEnum } from "@/lib/format";
 import { homeData } from "@/services/content";
 import { pageMeta } from "@/lib/seo";
+import { MARKET_LINKS, SUPPORTED_JOB_COUNTRIES } from "@/config/markets";
 
 export const metadata = pageMeta({
   title: "Build Your Career in the Skilled Trades",
