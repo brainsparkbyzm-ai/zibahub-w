@@ -154,7 +154,7 @@ export async function importArbeitnowJobs(options: { dryRun?: boolean } = {}) {
               region: locationParts.length > 1 ? locationParts.slice(1).join(", ") : null,
               salaryMin: null,
               salaryMax: null,
-              salaryCurrency: country === "United Kingdom" ? "GBP" : country === "Germany" || country === "Netherlands" || country === "France" || country === "Spain" || country === "Italy" || country === "Ireland" || country === "Belgium" || country === "Austria" || country === "Portugal" || country === "Finland" ? "EUR" : "EUR",
+              salaryCurrency: country === "United Kingdom" ? "GBP" : "EUR",
               salaryType: "UNSPECIFIED" as const,
               employmentType: type,
               experience: null,
