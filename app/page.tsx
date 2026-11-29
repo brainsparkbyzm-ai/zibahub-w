@@ -61,7 +61,7 @@ export default async function HomePage() {
           <div className="zh-popular">
             <span>Popular trades:</span>
             {popular.map((item) => <Link key={item} href={`/jobs?q=${encodeURIComponent(item)}`}>{item}</Link>)}
-            <Link href="/jobs-in-uk">Jobs in UK</Link>
+            {MARKET_LINKS.map((market) => <Link key={market.href} href={market.href}>Jobs in {market.short}</Link>)}
           </div>
         </div>
         <HeroVisual />
