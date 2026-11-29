@@ -28,7 +28,8 @@ export async function requestJobUpgrade(userId: string, jobId: string, tier: "FE
     },
   });
 
-  const stripe = getStripe();
+  // Never send a customer to checkout unless the webhook is configured to confirm payment.
+  const stripe = paymentsConfigured() ? getStripe() : null;
   if (!stripe) {
     await audit(userId, "billing.requested_manual", "Payment", payment.id, { tier });
     return { configured: false as const, paymentId: payment.id };
