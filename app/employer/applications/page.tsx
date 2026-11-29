@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { titleCaseEnum } from "@/lib/format";
 import { EmptyState } from "@/components/ui/States";
 
+const nextApplicationStatuses: Record<string, string[]> = { SUBMITTED: ["REVIEWING", "REJECTED"], REVIEWING: ["SHORTLISTED", "REJECTED"], SHORTLISTED: ["HIRED", "REJECTED"], REJECTED: [], HIRED: [], WITHDRAWN: [] };
+
 export default async function EmployerApplications() {
   const user = await requirePageRole(["EMPLOYER", "ADMIN"], "/employer");
   const rows = user ? await db.application.findMany({ where: { job: { company: { ownerId: user.id } } }, include: { job: true, user: true }, orderBy: { createdAt: "desc" } }) : [];
@@ -14,7 +16,7 @@ export default async function EmployerApplications() {
           {rows.map((row) => <tr key={row.id}><td>{row.user.name}<br />{row.user.email}{row.user.resumeUrl?.startsWith("https://") ? <><br /><a href={row.user.resumeUrl} target="_blank" rel="noopener noreferrer">View resume</a></> : null}{row.coverLetter ? <details><summary>Cover letter</summary><p>{row.coverLetter}</p></details> : null}</td><td>{row.job.title}</td><td>{titleCaseEnum(row.status)}</td><td>
             <form action={`/api/employer/applications/${row.id}`} method="post">
               <select name="status" defaultValue={row.status}>
-                {["SUBMITTED","REVIEWING","SHORTLISTED","REJECTED","HIRED"].map((status) => <option key={status}>{status}</option>)}
+                {[row.status, ...(nextApplicationStatuses[row.status] || [])].map((status) => <option key={status} value={status}>{titleCaseEnum(status)}</option>)}
               </select>
               <button className="btn-line" type="submit">Update</button>
             </form>
