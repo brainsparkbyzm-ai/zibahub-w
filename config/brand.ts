@@ -3,7 +3,7 @@ export const brand = {
   legalName: "ZibaHub",
   tagline: "Careers for the skilled trades.",
   description:
-    "ZibaHub is a marketplace for skilled-trade jobs, apprenticeships, training, salaries, and employer hiring across the United States, the United Kingdom, and Canada, with European markets expanding.",
+    "ZibaHub connects skilled-trade professionals with jobs, apprenticeships, training, salary insights and employers across the USA, UK, Canada and Europe.",
   url: process.env.APP_URL || "http://localhost:3000",
   colors: {
     paper: "#f4f0e8",
