@@ -16,22 +16,22 @@ const FEEDS = [
 ] as const;
 
 const TRADE_RULES: Record<string, RegExp> = {
-  electrician: /\\b(electrician|electrical technician|electrical fitter|journeyman electrician|wireman|electrician apprentice|electrical maintenance)\\b/i,
-  hvac: /\\b(hvac|heating and cooling|refrigeration technician|air conditioning technician|hvac installer|hvac mechanic)\\b/i,
-  plumber: /\\b(plumber|plumbing|pipefitter|pipe fitter|plumbing technician)\\b/i,
-  welder: /\\b(welder|welding technician|fabricator|fabrication welder|welding apprentice)\\b/i,
-  construction: /\\b(construction worker|construction laborer|general laborer|building laborer|construction supervisor|site supervisor|concrete finisher|mason|bricklayer)\\b/i,
-  carpenter: /\\b(carpenter|carpentry|finish carpenter|framing carpenter|cabinet maker|joiner)\\b/i,
-  mechanic: /\\b(mechanic|automotive technician|diesel technician|auto technician|vehicle technician|fleet mechanic)\\b/i,
-  roofer: /\\b(roofer|roofing technician|roofing installer)\\b/i,
-  "heavy-equipment": /\\b(heavy equipment operator|excavator operator|bulldozer operator|crane operator|loader operator)\\b/i,
-  "industrial-maintenance": /\\b(industrial maintenance|maintenance mechanic|maintenance technician|millwright|plant mechanic|maintenance engineer)\\b/i,
+  electrician: /\b(electrician|electrical technician|electrical fitter|journeyman electrician|wireman|electrician apprentice|electrical maintenance)\b/i,
+  hvac: /\b(hvac|heating and cooling|refrigeration technician|air conditioning technician|hvac installer|hvac mechanic)\b/i,
+  plumber: /\b(plumber|plumbing|pipefitter|pipe fitter|plumbing technician)\b/i,
+  welder: /\b(welder|welding technician|fabricator|fabrication welder|welding apprentice)\b/i,
+  construction: /\b(construction worker|construction laborer|general laborer|building laborer|construction supervisor|site supervisor|concrete finisher|mason|bricklayer)\b/i,
+  carpenter: /\b(carpenter|carpentry|finish carpenter|framing carpenter|cabinet maker|joiner)\b/i,
+  mechanic: /\b(mechanic|automotive technician|diesel technician|auto technician|vehicle technician|fleet mechanic)\b/i,
+  roofer: /\b(roofer|roofing technician|roofing installer)\b/i,
+  "heavy-equipment": /\b(heavy equipment operator|excavator operator|bulldozer operator|crane operator|loader operator)\b/i,
+  "industrial-maintenance": /\b(industrial maintenance|maintenance mechanic|maintenance technician|millwright|plant mechanic|maintenance engineer)\b/i,
 };
 
 const INDUSTRY_RULES: Record<string, RegExp> = {
-  hotels: /\\b(hotel|hospitality|front desk|housekeeping|guest services|hotel maintenance|room attendant)\\b/i,
-  grocery: /\\b(grocery|supermarket|cashier|stocker|produce clerk|deli clerk|bakery assistant|store associate)\\b/i,
-  trainers: /\\b(personal trainer|fitness trainer|gym instructor|fitness coach|strength coach)\\b/i,
+  hotels: /\b(hotel|hospitality|front desk|housekeeping|guest services|hotel maintenance|room attendant)\b/i,
+  grocery: /\b(grocery|supermarket|cashier|stocker|produce clerk|deli clerk|bakery assistant|store associate)\b/i,
+  trainers: /\b(personal trainer|fitness trainer|gym instructor|fitness coach|strength coach)\b/i,
 };
 
 const COUNTRY_NAMES: Record<string, string> = {
@@ -45,8 +45,8 @@ type JobPosting = Record<string, any>;
 
 function text(value: unknown): string {
   if (typeof value === "string") return value
-    .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, " ")
-    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, " ")
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;|&#160;/gi, " ")
     .replace(/&amp;/gi, "&")
@@ -54,7 +54,7 @@ function text(value: unknown): string {
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
   if (typeof value === "number") return String(value);
   return "";
@@ -125,7 +125,7 @@ function matchCategory(title: string, description: string, category: string) {
   const tradeMatches = Object.entries(TRADE_RULES).filter(([, rule]) => rule.test(title));
   if (tradeMatches.length === 1) return { tradeSlug: tradeMatches[0][0], industry: null };
   if (tradeMatches.length > 1) return null;
-  const haystack = title + " " + description.slice(0, 1200);
+  const haystack = title;
   const industryMatches = Object.entries(INDUSTRY_RULES).filter(([, rule]) => rule.test(haystack));
   if (industryMatches.length === 1) return { tradeSlug: null, industry: industryMatches[0][0] };
   if (category === "skilled-trades" || category === "facilities-maintenance" || category === "manufacturing") return null;
@@ -167,10 +167,10 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
         const applyUrl = text(job.url || job.sameAs || job.applicationUrl || job.applyUrl);
         const identifier = job.identifier?.value || job.identifier || job["@id"] || applyUrl;
         const postedAt = job.datePosted ? new Date(job.datePosted) : job.postedAt ? new Date(job.postedAt) : null;
-        const category = text(job.occupationalCategory || job.category || feed.slug).toLowerCase().replace(/\\s+/g, "-");
+        const category = text(job.occupationalCategory || job.category || feed.slug).toLowerCase().replace(/\s+/g, "-");
         const match = matchCategory(title, description, category);
         const place = locationData(job, "country" in feed ? feed.country : undefined);
-        if (!title || !description || description.length < 80 || !/^https?:\\/\\//i.test(applyUrl) ||
+        if (!title || !description || description.length < 80 || !/^https?:\/\//i.test(applyUrl) ||
             !postedAt || Number.isNaN(postedAt.getTime()) || postedAt.getTime() > Date.now() + 86400000 ||
             Date.now() - postedAt.getTime() > 60 * 86400000 || !match) {
           skipped++;
