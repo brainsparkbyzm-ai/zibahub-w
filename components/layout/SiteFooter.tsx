@@ -13,9 +13,9 @@ export function SiteFooter() {
       </div>
       <FooterCol title="Global Markets" links={MARKET_LINKS.map((market) => [market.label, market.href])} />
       <FooterCol title="Trade Directory" links={[["Electrician", "/jobs?q=Electrician"], ["HVAC Technician", "/jobs?q=HVAC"], ["Plumber", "/jobs?q=Plumber"], ["Welder", "/jobs?q=Welder"], ["Carpenter", "/jobs?q=Carpenter"], ["Construction", "/jobs?q=Construction"]]} split />
-      <FooterCol title="Employers & Industries" links={[["Industry Jobs", "/industries"], ["Hotels & Hospitality", "/jobs?sector=hotels"], ["Grocery Jobs", "/jobs?sector=grocery"], ["Fitness & Trainers", "/jobs?sector=trainers"], ["Post a Job", "/employer/jobs/new"], ["Employer Solutions", "/employers"], ["Pricing", "/employer/billing"], ["Training Finder", "/training"], ["Success Stories", "/guides"], ["FAQ", "/guides"]]} />
-      <FooterCol title="Career Tools" links={[["Salary Calculator", "/calculators"], ["Career Path Finder", "/trades"], ["Training Finder", "/training"], ["Resume Builder", "/dashboard/profile"]]} />
-      <FooterCol title="Guides" links={[["Articles and Guest Posts", "/articles"], ["Career Guides", "/guides?category=Career%20Guides"], ["Industry Insights", "/guides"], ["Help Center", "/guides"]]} />
+      <FooterCol title="Employers & Industries" links={[["Industry Jobs", "/industries"], ["Hotels & Hospitality", "/jobs?sector=hotels"], ["Grocery Jobs", "/jobs?sector=grocery"], ["Fitness & Trainers", "/jobs?sector=trainers"], ["Post a Job", "/employer/jobs/new"], ["Employer profiles", "/employers"], ["Hiring information", "/for-employers"], ["Training Finder", "/training"]]} />
+      <FooterCol title="Career Tools" links={[["Salary Calculator", "/calculators"], ["Trade directory", "/trades"], ["Training Finder", "/training"], ["Career profile", "/dashboard/profile"]]} />
+      <FooterCol title="Guides" links={[["Articles and Guest Posts", "/articles"], ["Career Guides", "/guides?category=Career%20Guides"], ["Industry Insights", "/guides"]]} />
       <FooterCol title="Explore ZibaHub" links={[["Global markets", "/markets"], ["Find employers", "/employers"], ["Hire skilled workers", "/for-employers"], ["Articles", "/articles"], ["Submit a story", "/sponsored"]]} />
       <div className="zh-footer-meta">
         <div className="zh-flags" aria-label="United States, United Kingdom, Canada, and Europe">
