@@ -83,7 +83,7 @@ function locationData(job: JobPosting, fallback?: string) {
   const address = place.address || place;
   const country = countryName(address.addressCountry || address.country, fallback);
   return {
-    country: country || fallback || "United States",
+    country,
     city: text(address.addressLocality || address.city || address.name) || null,
     region: text(address.addressRegion || address.region) || null,
   };
@@ -179,7 +179,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
         const category = text(job.occupationalCategory || job.category || feed.slug).toLowerCase().replace(/\s+/g, "-");
         const match = matchCategory(title, description, category);
         const place = locationData(job, "country" in feed ? feed.country : undefined);
-        if (!title || !description || description.length < 80 || !/^https?:\/\//i.test(applyUrl) ||
+        if (!title || !description || description.length < 80 || !place.country || !/^https?:\/\//i.test(applyUrl) ||
             !postedAt || Number.isNaN(postedAt.getTime()) || postedAt.getTime() > Date.now() + 86400000 ||
             Date.now() - postedAt.getTime() > 60 * 86400000 ||
             (sourceExpiry && (Number.isNaN(sourceExpiry.getTime()) || sourceExpiry.getTime() <= Date.now())) || !match) {
