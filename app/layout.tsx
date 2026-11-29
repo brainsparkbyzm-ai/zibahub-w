@@ -28,10 +28,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     url: brand.url,
     description: brand.description,
   };
+  const website = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "ZibaHub Skilled Trades",
+    alternateName: "ZibaHub",
+    url: brand.url,
+    publisher: { "@type": "Organization", name: organization.name, url: organization.url },
+  };
   return (
     <html lang="en">
       <body className="zh-app">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(website) }} />
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter />
