@@ -18,7 +18,7 @@ export function SiteFooter() {
       <FooterCol title="Guides" links={[["Articles and Guest Posts", "/articles"], ["Career Guides", "/guides?category=Career%20Guides"], ["Industry Insights", "/guides"], ["Help Center", "/guides"]]} />
       <FooterCol title="Company" links={[["About Us", "/"], ["Careers", "/jobs"], ["Write for ZibaHub", "/sponsored"], ["Privacy Policy", "/guides"], ["Terms", "/guides"]]} />
       <div className="zh-footer-meta">
-        <div className="zh-flags" aria-label="United States, United Kingdom, and Canada">
+        <div className="zh-flags" aria-label="United States, United Kingdom, Canada, and Europe">
           <span><FlagUS /> US</span>
           <span><FlagUK /> UK</span>
           <span><FlagCA /> Canada</span>\n          <Link href="/jobs-in-europe">Europe</Link>
