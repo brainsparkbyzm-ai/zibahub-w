@@ -66,13 +66,11 @@ export function JobList({ jobs }: { jobs: JobCard[] }) {
                 <span style={{ fontSize: 12, color: "var(--muted)" }}>
                   Posted {formatDate(job.postedAt)}
                 </span>
-                {job.source === "YUBHUB" ? <a href="https://yubhub.co" target="_blank" rel="nofollow noopener noreferrer" style={{ fontSize: 12, color: "var(--muted)" }}>Data by YubHub</a> : null}
-                {job.source === "ARBEITNOW" ? <a href="https://www.arbeitnow.com" target="_blank" rel="nofollow noopener noreferrer" style={{ fontSize: 12, color: "var(--muted)" }}>Source: Arbeitnow</a> : null}
               </div>
 
               {/* Title & Employer */}
               <div>
-                <h3 style={{ fontSize: 22, margin: "2px 0 6px", fontWeight: 600, letterSpacing: "-0.03em" }}>
+                <h3 style={{ fontSize: 22, margin: "2px 0 6px", fontWeight: 700, letterSpacing: "-0.02em" }}>
                   <Link
                     href={`/jobs/${job.slug}`}
                     style={{ color: "var(--ink)" }}
