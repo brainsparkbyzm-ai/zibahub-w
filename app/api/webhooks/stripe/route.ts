@@ -73,7 +73,7 @@ export async function POST(request: Request) {
         stripePaymentId: typeof session.payment_intent === "string" ? session.payment_intent : null,
       },
     });
-    if (updatedPayment.count !== 1) return false;
+    if (updatedPayment.count !== 1) return "state_changed" as const;
 
     const updatedJob = await tx.job.updateMany({
       where: {
@@ -84,10 +84,10 @@ export async function POST(request: Request) {
       },
       data: { tier },
     });
-    return updatedJob.count === 1;
+    return updatedJob.count === 1 ? "applied" as const : "ineligible" as const;
   });
 
-  if (applied === false) {
+  if (applied === "state_changed") {
     const latest = await db.payment.findUnique({ where: { id: payment.id } });
     if (latest?.status === "SUCCEEDED" && latest.stripeSessionId === session.id) {
       return Response.json({ ok: true, duplicate: true });
@@ -96,7 +96,7 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, ignored: true });
   }
 
-  if (!applied) {
+  if (applied === "ineligible") {
     await audit(null, "billing.paid_job_ineligible", "Payment", payment.id, {
       tier,
       jobId,
@@ -106,5 +106,5 @@ export async function POST(request: Request) {
   }
 
   await audit(null, "billing.webhook_paid", "Payment", payment.id, { tier, jobId });
-  return Response.json({ ok: true, upgradeApplied: true });
+  return Response.json({ ok: true, upgradeApplied: applied === "applied" });
 }
