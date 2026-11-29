@@ -7,7 +7,7 @@ export default async function EmployerApplications() {
   const user = await getCurrentUser();
   const rows = user ? await db.application.findMany({ where: { job: { company: { ownerId: user.id } } }, include: { job: true, user: true }, orderBy: { createdAt: "desc" } }) : [];
   return (
-    <div>
+    <div className="shell page">
       <h1 className="page-title">Applications</h1>
       {rows.length === 0 ? <EmptyState title="No applicants yet" body="Applications appear after a verified candidate applies on ZibaHub." /> : (
         <table><thead><tr><th>Candidate</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
