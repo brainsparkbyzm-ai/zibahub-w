@@ -6,7 +6,7 @@ export default async function CompanyProfilePage() {
   const user = await getCurrentUser();
   const company = user ? await db.company.findUnique({ where: { ownerId: user.id } }) : null;
   return (
-    <div>
+    <div className="shell page">
       <h1 className="page-title">Company profile</h1>
       <ApiForm action="/api/employer/company" submitLabel="Save company">
         <label>Name<input name="name" required defaultValue={company?.name || ""} /></label>
