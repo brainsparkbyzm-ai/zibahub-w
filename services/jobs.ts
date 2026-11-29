@@ -165,7 +165,7 @@ export async function updateEmployerJob(ownerId: string, jobId: string, input: z
   const job = await db.job.findFirst({ where: { id: jobId, company: { ownerId } } });
   if (!job) throw new AppError(404, "not_found", "Job not found.");
   if (job.status === "CLOSED") throw new AppError(400, "closed", "Closed jobs cannot be edited. Post a new listing.");
-  return db.job.update({
+  const updated = await db.job.update({
     where: { id: job.id },
     data: {
       title: input.title,
@@ -191,6 +191,8 @@ export async function updateEmployerJob(ownerId: string, jobId: string, input: z
       status: job.status === "REJECTED" ? "PENDING" : job.status,
     },
   });
+  await audit(ownerId, "job.update", "Job", updated.id, { previousStatus: job.status, status: updated.status });
+  return updated;
 }
 
 export async function setEmployerJobStatus(ownerId: string, jobId: string, status: "ACTIVE" | "PAUSED" | "CLOSED") {
