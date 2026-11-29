@@ -7,7 +7,7 @@ export default async function CandidatesPage() {
   const applicants = user ? await db.application.findMany({ where: { job: { company: { ownerId: user.id } }, status: { in: ["SHORTLISTED", "REVIEWING"] } }, include: { user: true, job: true } }) : [];
   const saved = user ? await db.savedCandidate.findMany({ where: { employerId: user.id }, include: { candidate: true } }) : [];
   return (
-    <div>
+    <div className="shell page">
       <h1 className="page-title">Candidates</h1>
       <h2>In review</h2>
       {applicants.length === 0 ? <EmptyState title="No shortlisted candidates" body="Update an application status to reviewing or shortlisted." /> : applicants.map((row) => (
