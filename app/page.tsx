@@ -150,7 +150,7 @@ export default async function HomePage() {
               <span>Compare available salary ranges and review the source notes.</span>
               <form action="/salaries">
                 <select name="trade" aria-label="Trade" defaultValue="electrician"><option value="electrician">Electrician</option>{popular.map((item) => <option key={item} value={item.toLowerCase()}>{item}</option>)}</select>
-                <select name="country" aria-label="Country" defaultValue="United States"><option>United States</option><option>United Kingdom</option><option>Canada</option></select>
+                <select name="country" aria-label="Country" defaultValue="United States">{SUPPORTED_JOB_COUNTRIES.map((country) => <option key={country}>{country}</option>)}</select>
                 <button type="submit">Explore Salaries</button>
               </form>
             </div>
