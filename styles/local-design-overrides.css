@@ -541,3 +541,22 @@ body.zh-app .zh-drawer[hidden] { display: none !important; }
 @media (max-width: 600px) {
   body.zh-app .zh-nav-actions > .zh-tool { display: none !important; }
 }
+
+
+/* Keep the sign-in/account action visible on compact screens.
+   Post a Job remains available inside the mobile navigation drawer. */
+@media (max-width: 720px) {
+  body.zh-app .zh-header-actions > .zh-signin,
+  body.zh-app .zh-header-actions > .zh-account-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 36px !important;
+    padding: 0 9px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+  body.zh-app .zh-header-actions > .zh-post {
+    display: none !important;
+  }
+}
