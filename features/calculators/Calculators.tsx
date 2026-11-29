@@ -33,7 +33,7 @@ export function Calculators() {
     <div className="calc-grid">
       <section className="card">
         <h2>Hourly and annual</h2>
-        <label>Currency<select value={currency} onChange={(event) => setCurrency(event.target.value)}><option>USD</option><option>GBP</option><option>CAD</option></select></label>
+        <label>Currency<select value={currency} onChange={(event) => setCurrency(event.target.value)}><option>USD</option><option>GBP</option><option>CAD</option><option>EUR</option></select></label>
         <label>Hourly rate<input type="number" value={hourly} min="0" onChange={(event) => setHourly(Number(event.target.value))} /></label>
         <label>Hours per week<input type="number" value={hours} min="1" onChange={(event) => setHours(Number(event.target.value))} /></label>
         <label>Weeks per year<input type="number" value={weeks} min="1" max="52" onChange={(event) => setWeeks(Number(event.target.value))} /></label>
@@ -44,13 +44,13 @@ export function Calculators() {
         <h2>Overtime</h2>
         <label>Country
           <select value={country} onChange={(event) => { const next = event.target.value; setCountry(next); setPremium(next === "United States" ? 1.5 : 1); }}>
-            <option>United States</option><option>United Kingdom</option><option>Canada</option>
+            <option>United States</option><option>United Kingdom</option><option>Canada</option><option>Europe (set local rules)</option>
           </select>
         </label>
         <label>Overtime hours / week<input type="number" value={overtimeHours} min="0" onChange={(event) => setOvertimeHours(Number(event.target.value))} /></label>
         <label>Premium multiplier<input type="number" step="0.1" value={premium} min="1" onChange={(event) => setPremium(Number(event.target.value))} /></label>
         <p className="result">{money(weekly, currency)}<span style={{ fontSize: 16 }}>/week</span></p>
-        <p>{country === "United States" ? "US default uses 1.5× after 40 hours. Exemptions and state rules differ." : country === "United Kingdom" ? "The UK has no single statutory overtime premium. Set the multiplier from the contract." : "Canadian overtime rules vary by province. Use the premium in the contract or local rule you are estimating."} Not payroll or legal advice.</p>
+        <p>{country === "United States" ? "US default uses 1.5× after 40 hours. Exemptions and state rules differ." : country === "United Kingdom" ? "The UK has no single statutory overtime premium. Set the multiplier from the contract." : country === "Canada" ? "Canadian overtime rules vary by province. Use the premium in the contract or local rule you are estimating." : "European overtime and working-time rules vary by country and agreement. Set the multiplier using the applicable local rule."} Not payroll or legal advice.</p>
       </section>
       <section className="card">
         <h2>Take-home estimate</h2>
