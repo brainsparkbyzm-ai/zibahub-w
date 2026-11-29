@@ -17,6 +17,7 @@ const FEEDS = [
   { type: "category", slug: "manufacturing" },
   { type: "category", slug: "construction" },
   { type: "category", slug: "engineering" },
+  { type: "category", slug: "sports-coaching" },
   { type: "industry", slug: "automotive" },
 ] as const;
 
