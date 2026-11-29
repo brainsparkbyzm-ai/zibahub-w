@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPublicJob, recordJobView } from "@/services/jobs";
+import { getPublicJob, getRelatedJobs, recordJobView } from "@/services/jobs";
 import { load } from "@/lib/safe";
 import { DatabaseNotice, SampleBadge } from "@/components/ui/States";
 import { renderMarkdown } from "@/lib/markdown";
 import { salaryRange, titleCaseEnum, formatDate } from "@/lib/format";
 import { brand } from "@/config/brand";
 import { ShareBar } from "@/features/jobs/ShareBar";
+import { JobList } from "@/components/jobs/JobList";
 import { pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -54,6 +55,7 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
   const job = result.data;
   const employerName = job.externalCompanyName || job.company?.name || "Employer";
   await recordJobView(job.id).catch(() => undefined);
+  const relatedJobs = job.trade ? await getRelatedJobs(job.id, job.trade.id) : [];
   const schema = job.isSeed ? null : {
     "@context": "https://schema.org",
     "@type": "JobPosting",
@@ -128,6 +130,13 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
           <p>{job.trade.summary}</p>
           <p>Explore the trade profile for more information about this occupation, related opportunities and career pathways.</p>
           <Link href={`/trades/${job.trade.slug}`}>Explore {job.trade.name} careers</Link>
+        </section>
+      ) : null}
+      {relatedJobs.length ? (
+        <section className="card">
+          <h2>More {job.trade?.name || "skilled trade"} jobs</h2>
+          <p>Explore other active opportunities in the same trade.</p>
+          <JobList jobs={relatedJobs} />
         </section>
       ) : null}
     </div>
