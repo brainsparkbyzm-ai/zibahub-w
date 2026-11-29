@@ -8,11 +8,16 @@ const FEEDS = [
   { type: "country", slug: "canada", country: "Canada" },
   { type: "country", slug: "germany", country: "Germany" },
   { type: "country", slug: "france", country: "France" },
+  { type: "country", slug: "australia", country: "Australia" },
+  { type: "country", slug: "new-zealand", country: "New Zealand" },
   { type: "category", slug: "skilled-trades" },
   { type: "category", slug: "facilities-maintenance" },
   { type: "category", slug: "hospitality" },
   { type: "category", slug: "retail" },
   { type: "category", slug: "manufacturing" },
+  { type: "category", slug: "construction" },
+  { type: "category", slug: "engineering" },
+  { type: "industry", slug: "automotive" },
 ] as const;
 
 const TRADE_RULES: Record<string, RegExp> = {
