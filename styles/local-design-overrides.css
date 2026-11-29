@@ -952,3 +952,19 @@ body.zh-app main :where(img,video,iframe) { max-width: 100%; }
   body.zh-app .zh-nav-actions .zh-post { padding-inline: 8px !important; }
   body.zh-app .zh-brand { min-width: 0; }
 }
+
+
+@media (max-width: 900px) {
+  body.zh-app .zh-nav-actions { gap: 6px !important; }
+  body.zh-app .zh-nav-actions .zh-tool {
+    min-width: 34px;
+    justify-content: center;
+    padding-inline: 7px;
+  }
+  body.zh-app .zh-nav-actions .zh-tool span { display: none !important; }
+  body.zh-app .zh-nav-actions .zh-signin,
+  body.zh-app .zh-nav-actions .zh-post,
+  body.zh-app .zh-nav-actions .zh-account-link {
+    white-space: nowrap;
+  }
+}
