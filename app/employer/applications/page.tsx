@@ -10,7 +10,7 @@ export default async function EmployerApplications() {
     <div className="shell page">
       <h1 className="page-title">Applications</h1>
       {rows.length === 0 ? <EmptyState title="No applicants yet" body="Applications appear after a verified candidate applies on ZibaHub." /> : (
-        <table><thead><tr><th>Candidate</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
+        <div className="table-wrap"><table><thead><tr><th>Candidate</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
           {rows.map((row) => <tr key={row.id}><td>{row.user.name}<br />{row.user.email}</td><td>{row.job.title}</td><td>{titleCaseEnum(row.status)}</td><td>
             <form action={`/api/employer/applications/${row.id}`} method="post">
               <select name="status" defaultValue={row.status}>
@@ -19,7 +19,7 @@ export default async function EmployerApplications() {
               <button className="btn-line" type="submit">Update</button>
             </form>
           </td></tr>)}
-        </tbody></table>
+        </tbody></table></div>
       )}
     </div>
   );
