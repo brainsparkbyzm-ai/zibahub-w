@@ -59,6 +59,7 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
     title: job.title,
     description: job.description,
     datePosted: job.postedAt.toISOString(),
+    ...(job.expiresAt ? { validThrough: job.expiresAt.toISOString() } : {}),
     employmentType: job.employmentType,
     hiringOrganization: { "@type": "Organization", name: employerName },
     jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.city || undefined, addressRegion: job.region || undefined, addressCountry: job.country } },
