@@ -19,6 +19,8 @@ const FEEDS = [
   { type: "category", slug: "engineering" },
   { type: "category", slug: "sports-coaching" },
   { type: "industry", slug: "automotive" },
+  { type: "industry", slug: "hospitality" },
+  { type: "industry", slug: "retail" },
 ] as const;
 
 const TRADE_RULES: Record<string, RegExp> = {
