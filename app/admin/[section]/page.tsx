@@ -1,3 +1,4 @@
+import { requirePageRole } from "@/lib/page-auth";
 import { db } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { AdminActions } from "@/components/admin/AdminActions";
@@ -9,6 +10,7 @@ const contentStatuses = ["DRAFT", "PENDING", "PUBLISHED", "ARCHIVED", "REJECTED"
 
 export default async function AdminSection({ params }: { params: Promise<{ section: string }> }) {
   const { section } = await params;
+  await requirePageRole(["ADMIN"], `/admin/${section}`);
   if (section === "users") {
     const rows = await db.user.findMany({ orderBy: { createdAt: "desc" }, take: 100, select: { id: true, name: true, email: true, role: true, status: true, emailVerifiedAt: true, createdAt: true } });
     return <Section title="Users"><table><tbody>{rows.map((row) => <tr key={row.id}><td>{row.name}<br />{row.email}</td><td>{row.role} · {row.status}<br />{row.emailVerifiedAt ? "Verified" : "Unverified"}</td><td><AdminActions id={row.id} entity="user" statuses={["ACTIVE", "SUSPENDED", "USER", "EMPLOYER", "ADMIN", "VERIFY"]} /></td></tr>)}</tbody></table></Section>;
