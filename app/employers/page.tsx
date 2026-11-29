@@ -16,14 +16,18 @@ export default async function EmployersPage() {
       {!result.ok ? <DatabaseNotice /> : result.data.length === 0 ? <EmptyState title="No published employers yet" body="Published company profiles will appear here when employers complete registration and their profiles are approved. Employers can get started by creating an account." href="/for-employers" action="Recruit on ZibaHub" /> : (
         <>
           <div className="grid-3">{result.data.map((company) => <article key={company.id} className="card"><h3><Link href={`/employers/${company.slug}`}>{company.name}</Link></h3><p>{[company.city, company.country].filter(Boolean).join(", ")} · {company._count.jobs} jobs {company.isSeed ? <SampleBadge /> : null}</p></article>)}</div>
-          <section className="prose">
-            <h2>What to look for in an employer profile</h2>
-            <p>Before applying, check the company's operating location, the specific trade and experience requested, any required licences or safety credentials, the stated employment type and how applications are handled. Contact details and external application links should match the employer's official recruitment information.</p>
-            <h2>Recruit skilled trade candidates</h2>
-            <p>ZibaHub connects employer visibility with trade-focused job discovery and career resources. <Link href="/for-employers">Explore employer plans and posting options</Link>, or <Link href="/jobs">browse current skilled trade vacancies</Link> to see how listings are presented to candidates.</p>
-          </section>
         </>
       )}
+      <section className="prose">
+        <h2>Find employers by trade and location</h2>
+        <p>Skilled-trade hiring varies by region. Employers may recruit electricians, HVAC and refrigeration technicians, plumbers, welders, carpenters, mechanics, roofers, equipment operators and construction teams. Compare the location and duties in each vacancy rather than relying on a broad job title alone. Candidates should check whether a role is on-site, hybrid or remote and whether travel between worksites is expected.</p>
+        <p>ZibaHub serves job discovery across the United States, the United Kingdom, Canada and European markets. Licensing, apprenticeship routes, safety cards and qualification recognition differ between countries and sometimes between states or regions. Read the vacancy carefully and confirm any required local certification with the employer or relevant authority before accepting work.</p>
+        <h2>What candidates should check before applying</h2>
+        <p>Review the employer profile, work location, responsibilities, experience level, employment type, pay currency and pay period. A salary may be hourly, daily or annual; compare like with like and account for local taxes, benefits and living costs. Check whether the application is handled on ZibaHub or on the employer's own recruitment website. Never pay a recruiter to secure a job and be cautious if a listing requests sensitive financial information before a legitimate hiring process.</p>
+        <h2>How employers can recruit on ZibaHub</h2>
+        <p>Hiring teams can <Link href="/for-employers">create an employer account</Link>, complete a company profile and submit relevant vacancies for review. Clear listings should identify the actual work location, trade or occupation, day-to-day duties, required licences, experience, employment arrangement, realistic compensation and application steps. Keep vacancies current, close roles that have been filled and use an official company contact so candidates can verify the opportunity.</p>
+        <p>Explore <Link href="/jobs">current skilled-trade vacancies</Link>, compare <Link href="/salaries">trade salary information</Link> and browse <Link href="/apprenticeships">apprenticeship opportunities</Link> to plan the next step in a skilled career.</p>
+      </section>
     </div>
   );
 }
