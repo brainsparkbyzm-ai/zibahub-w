@@ -560,3 +560,36 @@ body.zh-app .zh-drawer[hidden] { display: none !important; }
     display: none !important;
   }
 }
+
+
+/* Render the mobile navigation as an overlay, not as a flex-row item. */
+@media (max-width: 1180px) {
+  body.zh-app .zh-nav {
+    position: relative !important;
+  }
+  body.zh-app .zh-header .zh-drawer:not([hidden]) {
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    right: 0 !important;
+    z-index: 1001 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    width: min(340px, calc(100vw - 24px)) !important;
+    max-height: calc(100vh - 110px) !important;
+    max-height: calc(100dvh - 110px) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    padding: 8px !important;
+    border-radius: 14px !important;
+  }
+  body.zh-app .zh-header .zh-drawer a {
+    flex: 0 0 auto !important;
+    border-radius: 8px !important;
+    text-decoration: none !important;
+  }
+  body.zh-app .zh-header .zh-drawer a:hover,
+  body.zh-app .zh-header .zh-drawer a[aria-current="page"] {
+    background: #f1f5f7 !important;
+  }
+}
