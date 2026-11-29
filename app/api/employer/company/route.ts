@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     if (logoUrl && !logoUrl.startsWith("https://")) throw new AppError(400, "logo", "Logo must be an https URL.");
     const data = { name: parsed.data.name, website: parsed.data.website || null, description: parsed.data.description || null, country: parsed.data.country || null, region: parsed.data.region || null, city: parsed.data.city || null, size: parsed.data.size || null, logoUrl: logoUrl || null };
     const existing = await db.company.findUnique({ where: { ownerId: user.id } });
-    if (existing) await db.company.update({ where: { id: existing.id }, data });
+    if (existing) await db.company.update({ where: { id: existing.id }, data: { ...data, ...(existing.status === "REJECTED" ? { status: "PENDING" as const } : {}) } });
     else await db.company.create({ data: { ...data, ownerId: user.id, slug: uniqueSlug(parsed.data.name), status: "PENDING" } });
     return ok(request, { message: "Company saved. Publishing still requires admin approval." }, "/employer/profile");
   } catch (error) { return fail(error); }
