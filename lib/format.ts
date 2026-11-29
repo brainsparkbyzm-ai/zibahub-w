@@ -1,4 +1,4 @@
-const currencySymbols: Record<string, string> = { USD: "$", GBP: "£", CAD: "CA$" };
+const currencySymbols: Record<string, string> = { USD: "$", GBP: "£", CAD: "CA$", EUR: "€" };
 
 export function money(cents: number | null | undefined, currency = "USD") {
   if (cents == null) return "Not listed";
