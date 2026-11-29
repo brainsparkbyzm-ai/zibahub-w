@@ -98,6 +98,7 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
         <span>{titleCaseEnum(job.employmentType)}</span>
         <span>Posted {formatDate(job.postedAt)}</span>
         {job.source === "ARBEITNOW" && job.sourceUrl ? <span>Source: <a href={job.sourceUrl} rel="nofollow noopener noreferrer">Arbeitnow</a></span> : null}
+        {job.source === "YUBHUB" ? <span><a href="https://yubhub.co" rel="nofollow noopener noreferrer">Data by YubHub</a></span> : null}
       </p>
       <p><strong>{salaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryType)}</strong></p>
       {job.isSeed ? <div className="notice">Sample listing for development. Do not treat the employer, pay, or requirements as a verified opening.</div> : null}
