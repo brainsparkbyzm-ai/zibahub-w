@@ -14,11 +14,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const result = await load(() => getPublicJob(slug));
 
   if (!result.ok || !result.data) {
-    return pageMeta({
-      title: "Skilled Trade Job | ZibaHub",
-      description: "Explore skilled-trade job opportunities across the United States, United Kingdom, Canada and Europe.",
-      path: `/jobs/${slug}`,
-    });
+    return {
+      ...pageMeta({
+        title: "Skilled Trade Job | ZibaHub",
+        description: "Explore skilled-trade job opportunities across the United States, United Kingdom, Canada and Europe.",
+        path: `/jobs/${slug}`,
+      }),
+      robots: { index: false, follow: true },
+    };
   }
 
   const job = result.data;
