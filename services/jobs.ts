@@ -95,6 +95,15 @@ export async function getPublicJob(slug: string) {
   return db.job.findFirst({ where: { slug, ...activeWhere() }, include: jobInclude });
 }
 
+export async function getRelatedJobs(jobId: string, tradeId: string) {
+  return db.job.findMany({
+    where: { ...activeWhere(), id: { not: jobId }, tradeId },
+    include: jobInclude,
+    orderBy: [{ tier: "desc" }, { postedAt: "desc" }],
+    take: 3,
+  });
+}
+
 export async function recordJobView(id: string) {
   await db.job.update({ where: { id }, data: { viewCount: { increment: 1 } } });
 }
