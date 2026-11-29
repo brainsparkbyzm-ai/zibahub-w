@@ -47,7 +47,7 @@ export default async function HomePage() {
         <div className="zh-hero-copy">
           <p className="zh-region"><span className="zh-bolt">ϟ</span> Build Your Skilled Career with ZibaHub</p>
           <h1>Skilled Trades Jobs<br/>for a <em>Better Tomorrow</em></h1>
-          <p className="zh-lede">Discover top job opportunities, grow your skills, and build a rewarding career in skilled trades worldwide.</p>
+          <p className="zh-lede">Discover skilled-trade jobs, grow your skills, and build your career across the USA, UK, Canada and Europe.</p>
           <form className="zh-search" action="/jobs">
             <label>
               <Briefcase />
