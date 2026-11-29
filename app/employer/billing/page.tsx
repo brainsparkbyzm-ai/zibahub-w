@@ -10,7 +10,7 @@ export default async function BillingPage() {
   const jobs = user ? await db.job.findMany({ where: { company: { ownerId: user.id } } }) : [];
   const payments = user ? await db.payment.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" } }) : [];
   return (
-    <div>
+    <div className="shell page">
       <h1 className="page-title">Billing</h1>
       {!paymentsConfigured() ? <div className="notice">Stripe is not configured. A feature request is recorded for manual review. No payment is marked successful.</div> : <p>Stripe checkout is configured.</p>}
       {pricing ? <p>Free {money(pricing.FREE, pricing.currency)} · Featured {money(pricing.FEATURED, pricing.currency)} · Premium {money(pricing.PREMIUM, pricing.currency)}. Prices come from site settings.</p> : null}
