@@ -10,7 +10,7 @@ import { MARKET_LINKS, SUPPORTED_JOB_COUNTRIES } from "@/config/markets";
 
 export const metadata = pageMeta({
   title: "Build Your Career in the Skilled Trades",
-  description: "Find skilled trade jobs in the USA, UK and Canada. Explore electrician, plumber, HVAC, construction, welding and mechanic jobs, compare salaries and discover apprenticeships.",
+  description: "Find skilled trade jobs across the USA, UK, Canada and Europe. Explore electrician, plumber, HVAC, construction, welding and mechanic jobs, compare salaries and discover apprenticeships.",
   path: "/",
 });
 
