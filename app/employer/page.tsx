@@ -1,9 +1,9 @@
-import { getCurrentUser } from "@/lib/session";
+import { requirePageRole } from "@/lib/page-auth";
 import { db } from "@/lib/db";
 import Link from "next/link";
 
 export default async function EmployerHome() {
-  const user = await getCurrentUser();
+  const user = await requirePageRole(["EMPLOYER", "ADMIN"], "/employer");
   const company = user ? await db.company.findUnique({ where: { ownerId: user.id }, include: { _count: { select: { jobs: true } } } }) : null;
   const applications = company ? await db.application.count({ where: { job: { companyId: company.id } } }) : 0;
   return (
