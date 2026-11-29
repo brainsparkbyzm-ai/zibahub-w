@@ -42,16 +42,14 @@ export function MobileNav({
       <button className="zh-menu" type="button" aria-expanded={open} aria-controls="zh-mobile-nav" aria-label={open ? "Close navigation menu" : "Open navigation menu"} onClick={() => setOpen((value) => !value)}>
         Menu
       </button>
-      {open ? (
-        <nav id="zh-mobile-nav" className="zh-drawer" aria-label="Mobile navigation">
+      <nav id="zh-mobile-nav" className="zh-drawer" aria-label="Mobile navigation" hidden={!open}>
           {links.map(([href, label]) => (
             <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>
           ))}
           {signedIn ? <Link href={accountHref} onClick={() => setOpen(false)}>{accountLabel}</Link> : null}
           {!signedIn ? <Link href="/sign-in" onClick={() => setOpen(false)}>Sign In</Link> : null}
           <Link href={postJobHref} onClick={() => setOpen(false)}>Post a Job</Link>
-        </nav>
-      ) : null}
+      </nav>
     </>
   );
 }
