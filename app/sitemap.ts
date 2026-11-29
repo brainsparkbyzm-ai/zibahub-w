@@ -50,7 +50,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           isSeed: false,
           AND: [
             { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
-            { OR: [{ companyId: null }, { company: { status: "PUBLISHED" } }] },
+            {
+              OR: [{ companyId: null }, { company: { status: "PUBLISHED" } }],
+            },
+            { OR: [{ source: null }, { source: { not: "ARBEITNOW" } }] },
           ],
         },
         select: { slug: true, updatedAt: true },
