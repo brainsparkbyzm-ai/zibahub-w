@@ -5,6 +5,7 @@ import { load } from "@/lib/safe";
 import { DatabaseNotice, EmptyState, SampleBadge } from "@/components/ui/States";
 import { money } from "@/lib/format";
 import { pageMeta } from "@/lib/seo";
+import { SUPPORTED_JOB_COUNTRIES } from "@/config/markets";
 
 export const metadata = pageMeta({ title: "Training", description: "Compare skilled-trade courses and certifications by trade, country and delivery format. Check provider details, fees and qualification outcomes.", path: "/training" });
 
