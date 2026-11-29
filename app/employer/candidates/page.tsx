@@ -1,9 +1,9 @@
-import { getCurrentUser } from "@/lib/session";
+import { requirePageRole } from "@/lib/page-auth";
 import { db } from "@/lib/db";
 import { EmptyState } from "@/components/ui/States";
 
 export default async function CandidatesPage() {
-  const user = await getCurrentUser();
+  const user = await requirePageRole(["EMPLOYER", "ADMIN"], "/employer");
   const applicants = user ? await db.application.findMany({ where: { job: { company: { ownerId: user.id } }, status: { in: ["SHORTLISTED", "REVIEWING"] } }, include: { user: true, job: true } }) : [];
   const saved = user ? await db.savedCandidate.findMany({ where: { employerId: user.id }, include: { candidate: true } }) : [];
   return (
