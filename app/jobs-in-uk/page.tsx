@@ -80,7 +80,7 @@ export default async function UKJobsPage() {
           <li><Link href="/apprenticeships">Find apprenticeship opportunities</Link></li>
           <li><Link href="/salaries">Explore trade salary information</Link></li>
           <li><Link href="/training">Browse training and upskilling resources</Link></li>
-          <li><Link href="/jobs">Search jobs across the USA, UK and Canada</Link></li>
+          <li><Link href="/jobs">Search jobs across the USA, UK, Canada and Europe</Link></li>
         </ul>
       </section>
     </main>
