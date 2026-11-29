@@ -48,7 +48,7 @@ export async function SiteHeader() {
           </Link>
           {user ? <Link className="zh-account-link" href={accountHref}>{accountLabel}</Link> : null}
           {!user ? <Link className="zh-signin" href="/sign-in">Sign In</Link> : null}
-          <Link className="zh-post" href="/employer/jobs/new">Post a Job</Link>
+          <Link className="zh-post" href={user?.role === "EMPLOYER" || user?.role === "ADMIN" ? "/employer/jobs/new" : "/for-employers"}>Post a Job</Link>
           <MobileNav signedIn={Boolean(user)} accountHref={accountHref} accountLabel={accountLabel} />
         </div>
       </div>
