@@ -193,10 +193,21 @@ export async function updateEmployerJob(ownerId: string, jobId: string, input: z
   });
 }
 
-export async function setEmployerJobStatus(ownerId: string, jobId: string, status: "PAUSED" | "CLOSED" | "PENDING") {
-  const job = await db.job.findFirst({ where: { id: jobId, company: { ownerId } } });
+export async function setEmployerJobStatus(ownerId: string, jobId: string, status: "ACTIVE" | "PAUSED" | "CLOSED") {
+  const job = await db.job.findFirst({ where: { id: jobId, company: { ownerId }, companyId: { not: null } }, include: { company: true } });
   if (!job) throw new AppError(404, "not_found", "Job not found.");
-  return db.job.update({ where: { id: job.id }, data: { status } });
+  const allowed: Record<string, string[]> = { ACTIVE: ["PAUSED", "CLOSED"], PAUSED: ["ACTIVE", "CLOSED"] };
+  if (!(allowed[job.status] || []).includes(status)) {
+    throw new AppError(409, "invalid_transition", "This job status change is not allowed. Refresh the jobs page and try again.");
+  }
+  if (status === "ACTIVE") {
+    if (job.company?.status !== "PUBLISHED") throw new AppError(403, "company_not_approved", "Your company profile must be approved before reopening this job.");
+    if (job.expiresAt && job.expiresAt <= new Date()) throw new AppError(400, "job_expired", "This job has expired. Edit the expiry date before reopening it.");
+  }
+  const updated = await db.job.updateMany({ where: { id: job.id, status: job.status, company: { ownerId } }, data: { status, ...(status === "ACTIVE" ? { postedAt: new Date() } : {}) } });
+  if (updated.count !== 1) throw new AppError(409, "job_changed", "This job was updated by another request. Refresh and try again.");
+  await audit(ownerId, "job.status_changed", "Job", job.id, { from: job.status, to: status });
+  return db.job.findUniqueOrThrow({ where: { id: job.id } });
 }
 
 export async function publishJob(actorId: string, jobId: string) {
