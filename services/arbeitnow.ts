@@ -133,7 +133,7 @@ export async function importArbeitnowJobs(options: { dryRun?: boolean } = {}) {
               skipped++;
               continue;
             }
-            country = COUNTRY_BY_HOST[host] || (host === "arbeitnow.com" ? "Germany" : country);
+            country = COUNTRY_BY_HOST[host] || country;
           } catch {
             skipped++;
             continue;
