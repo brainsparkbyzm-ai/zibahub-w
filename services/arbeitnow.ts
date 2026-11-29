@@ -3,9 +3,28 @@ import { db } from "@/lib/db";
 import { uniqueSlug } from "@/lib/format";
 
 const SOURCES = [
-  { country: "Germany", url: "https://www.arbeitnow.com/api/job-board-api" },
-  { country: "United Kingdom", url: "https://www.arbeitnow.co.uk/api/job-board-api" },
+  { fallbackCountry: "Germany", url: "https://www.arbeitnow.com/api/job-board-api" },
+  { fallbackCountry: "United Kingdom", url: "https://www.arbeitnow.co.uk/api/job-board-api" },
 ] as const;
+
+const COUNTRY_BY_HOST: Record<string, string> = {
+  "arbeitnow.co.uk": "United Kingdom",
+  "arbeitnow.nl": "Netherlands",
+  "arbeitnow.de": "Germany",
+  "arbeitnow.fr": "France",
+  "arbeitnow.es": "Spain",
+  "arbeitnow.it": "Italy",
+  "arbeitnow.pl": "Poland",
+  "arbeitnow.se": "Sweden",
+  "arbeitnow.ie": "Ireland",
+  "arbeitnow.be": "Belgium",
+  "arbeitnow.at": "Austria",
+  "arbeitnow.ch": "Switzerland",
+  "arbeitnow.dk": "Denmark",
+  "arbeitnow.no": "Norway",
+  "arbeitnow.fi": "Finland",
+  "arbeitnow.pt": "Portugal",
+};
 
 const TRADE_RULES: Record<string, RegExp> = {
   electrician: /\b(electrician|electrical technician|electrical fitter|electrical engineer|elektriker|elektroinstallateur|elektrotechniker)\b/i,
@@ -87,7 +106,7 @@ export async function importArbeitnowJobs(options: { dryRun?: boolean } = {}) {
           cache: "no-store",
         });
         if (!response.ok) {
-          errors.push(`${source.country}: HTTP ${response.status}`);
+          errors.push(`${source.fallbackCountry}: HTTP ${response.status}`);
           break;
         }
         const payload = await response.json() as { data?: FeedJob[]; links?: { next?: string | null } };
@@ -130,12 +149,12 @@ export async function importArbeitnowJobs(options: { dryRun?: boolean } = {}) {
               externalId,
               sourceUrl: link,
               tradeId: tradeMap.get(tradeSlug) || null,
-              country: source.country,
+              country,
               city: locationParts[0] || null,
               region: locationParts.length > 1 ? locationParts.slice(1).join(", ") : null,
               salaryMin: null,
               salaryMax: null,
-              salaryCurrency: source.country === "United Kingdom" ? "GBP" : "EUR",
+              salaryCurrency: country === "United Kingdom" ? "GBP" : country === "Germany" || country === "Netherlands" || country === "France" || country === "Spain" || country === "Italy" || country === "Ireland" || country === "Belgium" || country === "Austria" || country === "Portugal" || country === "Finland" ? "EUR" : "EUR",
               salaryType: "UNSPECIFIED" as const,
               employmentType: type,
               experience: null,
@@ -183,7 +202,7 @@ export async function importArbeitnowJobs(options: { dryRun?: boolean } = {}) {
 
         if (!payload.links?.next) break;
       } catch (error) {
-        errors.push(`${source.country}: ${error instanceof Error ? error.message : "Unknown error"}`);
+        errors.push(`${source.fallbackCountry}: ${error instanceof Error ? error.message : "Unknown error"}`);
         break;
       }
     }
