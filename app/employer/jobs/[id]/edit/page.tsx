@@ -10,6 +10,7 @@ export default async function EditJobPage({ params }: { params: Promise<{ id: st
   const job = await db.job.findFirst({ where: { id, company: { ownerId: user.id } } });
   if (!job) notFound();
   const trades = await publishedTrades();
+  const canReopen = job.status === "PAUSED" && (!job.expiresAt || job.expiresAt > new Date()) && (await db.company.findFirst({ where: { ownerId: user.id, status: "PUBLISHED" }, select: { id: true } })) !== null;
   return (
     <div className="shell page">
       <h1 className="page-title">Edit job</h1>
@@ -21,7 +22,7 @@ export default async function EditJobPage({ params }: { params: Promise<{ id: st
         applicationTarget: job.applicationTarget || "", expiresAt: job.expiresAt?.toISOString().slice(0, 10) || "", tier: job.tier,
       }} />
       {job.status === "ACTIVE" || job.status === "PAUSED" ? <form action={`/api/employer/jobs/${job.id}/status`} method="post" style={{ display: "flex", gap: 8, marginTop: 12 }}>
-        {job.status === "ACTIVE" ? <button className="btn-line" name="status" value="PAUSED" type="submit">Pause job</button> : <button className="btn-line" name="status" value="ACTIVE" type="submit">Reopen job</button>}
+        {job.status === "ACTIVE" ? <button className="btn-line" name="status" value="PAUSED" type="submit">Pause job</button> : canReopen ? <button className="btn-line" name="status" value="ACTIVE" type="submit">Reopen job</button> : <span className="muted">Update expiry date and get company approval before reopening.</span>}
         <button className="btn-line" name="status" value="CLOSED" type="submit">Close job</button>
       </form> : job.status === "REJECTED" ? <p className="notice">Update and save this listing to resubmit it for admin review.</p> : job.status === "PENDING" ? <p className="notice">This job is awaiting admin review.</p> : job.status === "CLOSED" ? <p className="notice">This job is closed. Create a new listing if you want to advertise it again.</p> : null}
     </div>
