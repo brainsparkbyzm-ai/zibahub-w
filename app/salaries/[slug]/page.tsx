@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: "Salary Guide Not Found | ZibaHub",
       description: "Explore skilled-trade salary guides and pay estimates on ZibaHub.",
       path: `/salaries/${slug}`,
+      robots: { index: false, follow: true },
     });
   }
 
@@ -27,6 +28,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${trade.name} Salary Guide | Pay Ranges | ZibaHub`,
     description: description.slice(0, 160),
     path: `/salaries/${slug}`,
+    robots: trade.salaryBands.some((band) => !band.isSeed)
+      ? { index: true, follow: true }
+      : { index: false, follow: true },
   });
 }
 export default async function TradeSalaryPage({ params }: { params: Promise<{ slug: string }> }) {
