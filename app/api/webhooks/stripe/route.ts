@@ -84,11 +84,10 @@ export async function POST(request: Request) {
       },
       data: { tier },
     });
-    if (updatedJob.count !== 1) throw new Error("Paid job upgrade could not be linked to an approved company job.");
-    return true;
+    return updatedJob.count === 1;
   });
 
-  if (!applied) {
+  if (applied === false) {
     const latest = await db.payment.findUnique({ where: { id: payment.id } });
     if (latest?.status === "SUCCEEDED" && latest.stripeSessionId === session.id) {
       return Response.json({ ok: true, duplicate: true });
@@ -97,6 +96,15 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, ignored: true });
   }
 
+  if (!applied) {
+    await audit(null, "billing.paid_job_ineligible", "Payment", payment.id, {
+      tier,
+      jobId,
+      actionRequired: "manual_review_or_refund",
+    });
+    return Response.json({ ok: true, paid: true, upgradeApplied: false, reviewRequired: true });
+  }
+
   await audit(null, "billing.webhook_paid", "Payment", payment.id, { tier, jobId });
-  return Response.json({ ok: true });
+  return Response.json({ ok: true, upgradeApplied: true });
 }
