@@ -25,7 +25,7 @@ export const jobSchema = z.object({
   locationType: z.enum(["ON_SITE", "REMOTE", "HYBRID"]),
   applicationMethod: z.enum(["ONSITE", "URL", "EMAIL"]),
   applicationTarget: z.string().trim().max(240).optional(),
-  expiresAt: z.string().max(40).optional().refine((value) => !value || Number.isFinite(Date.parse(value)), "Enter a valid expiry date."),
+  expiresAt: z.string().max(40).optional().refine((value) => !value || (Number.isFinite(Date.parse(value)) && Date.parse(value) > Date.now()), "Enter a future expiry date."),
   tier: z.enum(["FREE", "FEATURED", "PREMIUM"]).default("FREE"),
   isApprenticeship: z.preprocess(
     (value) => value === true || value === 1 || value === "1" || value === "true" || value === "on",
