@@ -5,7 +5,16 @@ import { fail, ok, readBody } from "@/lib/http";
 export async function POST(request: Request) {
   try {
     const user = await requireUser();
-    const parsed = alertSchema.safeParse(await readBody(request));
+    const body = await readBody(request);
+    if (typeof body.id === "string" && (body.active === "true" || body.active === "false" || body.active === true || body.active === false)) {
+      const changed = await db.jobAlert.updateMany({
+        where: { id: body.id.trim(), userId: user.id },
+        data: { active: body.active === true || body.active === "true" },
+      });
+      if (changed.count !== 1) return Response.json({ ok: false, error: { message: "Alert not found." } }, { status: 404 });
+      return ok(request, { message: "Alert updated." }, "/jobs/alerts");
+    }
+    const parsed = alertSchema.safeParse(body);
     if (!parsed.success) return Response.json({ ok: false, error: { message: parsed.error.issues[0]?.message || "Check the alert." } }, { status: 400 });
     if (parsed.data.tradeId) {
       const trade = await db.trade.findFirst({
