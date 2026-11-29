@@ -22,10 +22,12 @@ export function MobileNav({
   signedIn,
   accountHref,
   accountLabel,
+  postJobHref,
 }: {
   signedIn: boolean;
   accountHref: string;
   accountLabel: string;
+  postJobHref: string;
 }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -47,7 +49,7 @@ export function MobileNav({
           ))}
           {signedIn ? <Link href={accountHref} onClick={() => setOpen(false)}>{accountLabel}</Link> : null}
           {!signedIn ? <Link href="/sign-in" onClick={() => setOpen(false)}>Sign In</Link> : null}
-          <Link href="/employer/jobs/new" onClick={() => setOpen(false)}>Post a Job</Link>
+          <Link href={postJobHref} onClick={() => setOpen(false)}>Post a Job</Link>
         </nav>
       ) : null}
     </>
