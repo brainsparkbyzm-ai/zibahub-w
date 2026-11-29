@@ -41,34 +41,62 @@ export async function dispatchInstantAlerts(jobId: string) {
 }
 
 export async function runDigest(frequency: "DAILY" | "WEEKLY") {
-  const since = new Date(Date.now() - (frequency === "DAILY" ? 1 : 7) * 86400000);
-  const jobs = await db.job.findMany({
-    where: { status: "ACTIVE", postedAt: { gte: since } },
-    include: { company: true },
-    take: 100,
-  });
+  const now = new Date();
   const alerts = await db.jobAlert.findMany({ where: { active: true, frequency }, include: { user: true } });
   let notified = 0;
+  let scanned = 0;
+
   for (const alert of alerts) {
     const filters = alert.filters as AlertFilters;
-    const hits = jobs.filter((job) => matches(job, filters));
+    const since = new Date(Math.max(
+      now.getTime() - (frequency === "DAILY" ? 1 : 7) * 86400000,
+      alert.lastSentAt?.getTime() ?? 0,
+    ));
+    const where: Prisma.JobWhereInput = {
+      status: "ACTIVE",
+      isSeed: false,
+      postedAt: { gte: since },
+      AND: [
+        { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+        { OR: [{ companyId: null }, { company: { status: "PUBLISHED" } }] },
+        { OR: [{ source: null }, { source: { not: "ARBEITNOW" } }] },
+      ],
+      ...(filters.country ? { country: filters.country } : {}),
+      ...(filters.tradeId ? { tradeId: filters.tradeId } : {}),
+      ...(filters.salaryMin != null ? { salaryMin: { gte: filters.salaryMin * 100 } } : {}),
+      ...(filters.keywords?.trim() ? {
+        title: { contains: filters.keywords.trim().slice(0, 80), mode: "insensitive" },
+      } : {}),
+    };
+    const hits = await db.job.findMany({
+      where,
+      include: { company: true },
+      orderBy: { postedAt: "desc" },
+      take: 100,
+    });
+    scanned += hits.length;
     if (!hits.length) continue;
-    await notify({
-      userId: alert.userId,
-      type: "JOB_ALERT",
-      title: `${hits.length} new match${hits.length === 1 ? "" : "es"}`,
-      body: hits.slice(0, 3).map((job) => job.title).join(", "),
-      href: "/jobs",
-    });
-    await sendTransactionalEmail({
-      to: alert.user.email,
-      subject: `ZibaHub ${frequency.toLowerCase()} job alert`,
-      text: hits.map((job) => `${job.title} â€” ${brand.url}/jobs/${job.slug}`).join("\n"),
-    });
-    await db.jobAlert.update({ where: { id: alert.id }, data: { lastSentAt: new Date() } });
-    notified += 1;
+
+    const results = await Promise.allSettled([
+      notify({
+        userId: alert.userId,
+        type: "JOB_ALERT",
+        title: `${hits.length} new match${hits.length === 1 ? "" : "es"}`,
+        body: hits.slice(0, 3).map((job) => job.title).join(", "),
+        href: "/jobs",
+      }),
+      sendTransactionalEmail({
+        to: alert.user.email,
+        subject: `ZibaHub ${frequency.toLowerCase()} job alert`,
+        text: hits.map((job) => `${job.title} — ${brand.url}/jobs/${job.slug}`).join("\\n"),
+      }),
+    ]);
+    if (results.some((result) => result.status === "fulfilled")) {
+      await db.jobAlert.update({ where: { id: alert.id }, data: { lastSentAt: now } });
+      notified += 1;
+    }
   }
-  return { notified, scanned: jobs.length, email: emailConfig() };
+  return { notified, scanned, email: emailConfig() };
 }
 
 export type { Prisma };
