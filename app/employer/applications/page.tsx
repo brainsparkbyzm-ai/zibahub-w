@@ -1,10 +1,10 @@
-import { getCurrentUser } from "@/lib/session";
+import { requirePageRole } from "@/lib/page-auth";
 import { db } from "@/lib/db";
 import { titleCaseEnum } from "@/lib/format";
 import { EmptyState } from "@/components/ui/States";
 
 export default async function EmployerApplications() {
-  const user = await getCurrentUser();
+  const user = await requirePageRole(["EMPLOYER", "ADMIN"], "/employer");
   const rows = user ? await db.application.findMany({ where: { job: { company: { ownerId: user.id } } }, include: { job: true, user: true }, orderBy: { createdAt: "desc" } }) : [];
   return (
     <div className="shell page">
