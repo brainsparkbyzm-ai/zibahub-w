@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { SUPPORTED_JOB_COUNTRIES } from "@/config/markets";
 import { getCurrentUser } from "@/lib/session";
 import { db } from "@/lib/db";
 import { publishedTrades } from "@/services/content";
@@ -19,7 +20,7 @@ export default async function AlertsPage() {
           <ApiForm action="/api/alerts" submitLabel="Create alert">
             <label>Name<input name="name" required placeholder="Texas electrical" /></label>
             <label>Keywords<input name="keywords" /></label>
-            <label>Country<select name="country" defaultValue=""><option value="">Any</option><option>United States</option><option>United Kingdom</option><option>Canada</option></select></label>
+            <label>Country<select name="country" defaultValue=""><option value="">Any</option>{SUPPORTED_JOB_COUNTRIES.map((country) => <option key={country}>{country}</option>)}</select></label>
             <label>Trade<select name="tradeId" defaultValue=""><option value="">Any</option>{result.data[1].map((trade) => <option key={trade.id} value={trade.id}>{trade.name}</option>)}</select></label>
             <label>Minimum annual pay<input name="salaryMin" type="number" /></label>
             <label>Frequency<select name="frequency" defaultValue="DAILY"><option value="INSTANT">Instant</option><option value="DAILY">Daily</option><option value="WEEKLY">Weekly</option></select></label>
