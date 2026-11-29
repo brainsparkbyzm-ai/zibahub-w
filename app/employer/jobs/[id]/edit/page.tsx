@@ -20,11 +20,10 @@ export default async function EditJobPage({ params }: { params: Promise<{ id: st
         requirements: job.requirements || "", benefits: job.benefits || "", locationType: job.locationType, applicationMethod: job.applicationMethod,
         applicationTarget: job.applicationTarget || "", expiresAt: job.expiresAt?.toISOString().slice(0, 10) || "", tier: job.tier,
       }} />
-      <form action={`/api/employer/jobs/${job.id}/status`} method="post" style={{ display: "flex", gap: 8, marginTop: 12 }}>
-        <button className="btn-line" name="status" value="PAUSED" type="submit">Pause</button>
-        <button className="btn-line" name="status" value="CLOSED" type="submit">Close</button>
-        <button className="btn-line" name="status" value="PENDING" type="submit">Resubmit</button>
-      </form>
+      {job.status === "ACTIVE" || job.status === "PAUSED" ? <form action={`/api/employer/jobs/${job.id}/status`} method="post" style={{ display: "flex", gap: 8, marginTop: 12 }}>
+        {job.status === "ACTIVE" ? <button className="btn-line" name="status" value="PAUSED" type="submit">Pause job</button> : <button className="btn-line" name="status" value="ACTIVE" type="submit">Reopen job</button>}
+        <button className="btn-line" name="status" value="CLOSED" type="submit">Close job</button>
+      </form> : job.status === "REJECTED" ? <p className="notice">Update and save this listing to resubmit it for admin review.</p> : job.status === "PENDING" ? <p className="notice">This job is awaiting admin review.</p> : job.status === "CLOSED" ? <p className="notice">This job is closed. Create a new listing if you want to advertise it again.</p> : null}
     </div>
   );
 }
