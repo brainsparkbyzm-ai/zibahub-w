@@ -27,13 +27,13 @@ const COUNTRY_BY_HOST: Record<string, string> = {
 };
 
 const TRADE_RULES: Record<string, RegExp> = {
-  electrician: /\b(electrician|electrical technician|electrical fitter|electrical engineer|elektriker|elektroinstallateur|elektrotechniker)\b/i,
+  electrician: /\b(electrician|electrical technician|electrical fitter|elektriker|elektroinstallateur|elektrotechniker)\b/i,
   hvac: /\b(hvac|heating|ventilation|air conditioning|refrigeration|klimatechniker|kältetechniker|anlagenmechaniker shk)\b/i,
   plumber: /\b(plumber|plumbing|pipefitter|sanitärinstallateur|sanitärtechniker|rohrleitungsbauer)\b/i,
   welder: /\b(welder|welding|schweißer|schweisser|schweißfachkraft|schweissfachkraft)\b/i,
   construction: /\b(construction worker|construction operative|site supervisor|bauleiter|bauarbeiter|hochbau|tiefbau|maurer)\b/i,
   carpenter: /\b(carpenter|carpentry|joiner|zimmerer|tischler|schreiner)\b/i,
-  mechanic: /\b(mechanic|automotive technician|vehicle technician|kfz-mechatroniker|kfz-mechaniker|industriemechaniker)\b/i,
+  mechanic: /\b(mechanic|automotive technician|vehicle technician|kfz-mechatroniker|kfz-mechaniker|kfz-techniker|industriemechaniker)\b/i,
   roofer: /\b(roofer|roofing|dachdecker|dachklempner)\b/i,
   "heavy-equipment": /\b(heavy equipment operator|excavator operator|crane operator|baggerfahrer|kranführer|kranfuehrer|maschinenführer|maschinenfuehrer)\b/i,
   "industrial-maintenance": /\b(industrial maintenance|maintenance mechanic|maintenance technician|millwright|instandhalter|instandhaltungstechniker|mechatroniker)\b/i,
