@@ -24,7 +24,7 @@ function activeWhere(): Prisma.JobWhereInput {
 }
 
 export async function listJobs(query: Record<string, string | undefined>) {
-  const page = pageNumber(query.page);
+  const requestedPage = pageNumber(query.page);
   const take = 12;
   const filters: Prisma.JobWhereInput[] = [activeWhere()];
   if (query.country) filters.push({ country: query.country });
@@ -78,17 +78,17 @@ export async function listJobs(query: Record<string, string | undefined>) {
     });
   }
   const where = { AND: filters };
-  const [total, jobs] = await Promise.all([
-    db.job.count({ where }),
-    db.job.findMany({
-      where,
-      include: jobInclude,
-      orderBy: [{ tier: "desc" }, { postedAt: "desc" }],
-      skip: (page - 1) * take,
-      take,
-    }),
-  ]);
-  return { jobs, total, page, pages: Math.max(1, Math.ceil(total / take)) };
+  const total = await db.job.count({ where });
+  const pages = Math.max(1, Math.ceil(total / take));
+  const page = Math.min(requestedPage, pages);
+  const jobs = await db.job.findMany({
+    where,
+    include: jobInclude,
+    orderBy: [{ tier: "desc" }, { postedAt: "desc" }],
+    skip: (page - 1) * take,
+    take,
+  });
+  return { jobs, total, page, pages };
 }
 
 export async function getPublicJob(slug: string) {
