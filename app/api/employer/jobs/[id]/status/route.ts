@@ -7,7 +7,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     const { id } = await context.params;
     const body = await readBody(request);
     const status = String(body.status || "");
-    if (status !== "PAUSED" && status !== "CLOSED" && status !== "PENDING") return Response.json({ ok: false, error: { message: "Unsupported status." } }, { status: 400 });
+    if (status !== "ACTIVE" && status !== "PAUSED" && status !== "CLOSED") return Response.json({ ok: false, error: { message: "Unsupported status." } }, { status: 400 });
     await setEmployerJobStatus(user.id, id, status);
     return ok(request, { message: "Status updated." }, "/employer/jobs");
   } catch (error) { return fail(error); }
