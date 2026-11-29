@@ -248,20 +248,24 @@ export async function applyToJob(userId: string, slug: string, coverLetter?: str
       throw error;
     }
   }
-  await notify({
-    userId: job.company.ownerId,
-    type: "APPLICATION",
-    title: "New application",
-    body: `${user.name} applied for ${job.title}.`,
-    href: "/employer/applications",
-  });
-  await notify({
-    userId,
-    type: "APPLICATION",
-    title: "Application submitted",
-    body: `Your application for ${job.title} was sent to ${job.company.name}.`,
-    href: "/dashboard/applications",
-  });
+  if (!existing) {
+    await Promise.allSettled([
+      notify({
+        userId: job.company.ownerId,
+        type: "APPLICATION",
+        title: "New application",
+        body: `${user.name} applied for ${job.title}.`,
+        href: "/employer/applications",
+      }),
+      notify({
+        userId,
+        type: "APPLICATION",
+        title: "Application submitted",
+        body: `Your application for ${job.title} was sent to ${job.company.name}.`,
+        href: "/dashboard/applications",
+      }),
+    ]);
+  }
   return application;
 }
 
