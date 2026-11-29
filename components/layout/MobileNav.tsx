@@ -41,14 +41,14 @@ export function MobileNav({
         Menu
       </button>
       {open ? (
-        <div id="zh-mobile-nav" className="zh-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation">
+        <nav id="zh-mobile-nav" className="zh-drawer" aria-label="Mobile navigation">
           {links.map(([href, label]) => (
             <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>
           ))}
           {signedIn ? <Link href={accountHref} onClick={() => setOpen(false)}>{accountLabel}</Link> : null}
           <Link href="/sign-in" onClick={() => setOpen(false)}>Sign In</Link>
           <Link href="/employer/jobs/new" onClick={() => setOpen(false)}>Post a Job</Link>
-        </div>
+        </nav>
       ) : null}
     </>
   );
