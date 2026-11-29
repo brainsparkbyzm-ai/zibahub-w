@@ -7,7 +7,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata = pageMeta({ title: "Skilled Trade Employers | Companies Hiring on ZibaHub", description: "Discover companies hiring electricians, plumbers, HVAC technicians, welders and construction professionals. Explore employer profiles or recruit skilled trade candidates on ZibaHub.", path: "/employers" });
 
 export default async function EmployersPage() {
-  const result = await load(() => db.company.findMany({ where: { status: "PUBLISHED" }, include: { _count: { select: { jobs: true } } }, orderBy: { name: "asc" } }));
+  const result = await load(() => db.company.findMany({ where: { status: "PUBLISHED" }, include: { _count: { select: { jobs: { where: { status: "ACTIVE", OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] } } } } }, orderBy: { name: "asc" } }));
   return (
     <div className="shell page zh-directory-page zh-page-employers">
       <h1 className="page-title">Skilled Trade Employers</h1>
