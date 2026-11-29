@@ -7,9 +7,10 @@ export default async function EmployerHome() {
   const company = user ? await db.company.findUnique({ where: { ownerId: user.id }, include: { _count: { select: { jobs: true } } } }) : null;
   const [applications, jobs] = company ? await Promise.all([
     db.application.count({ where: { job: { companyId: company.id } } }),
-    db.job.findMany({ where: { companyId: company.id }, select: { status: true } }),
+    db.job.findMany({ where: { companyId: company.id }, select: { status: true, expiresAt: true } }),
   ]) : [0, []];
-  const jobCounts = { active: jobs.filter((job) => job.status === "ACTIVE").length, pending: jobs.filter((job) => job.status === "PENDING").length, paused: jobs.filter((job) => job.status === "PAUSED").length, closed: jobs.filter((job) => job.status === "CLOSED").length };
+  const now = new Date();
+  const jobCounts = { active: company?.status === "PUBLISHED" ? jobs.filter((job) => job.status === "ACTIVE" && (!job.expiresAt || job.expiresAt > now)).length : 0, pending: jobs.filter((job) => job.status === "PENDING").length, paused: jobs.filter((job) => job.status === "PAUSED").length, closed: jobs.filter((job) => job.status === "CLOSED").length };
   return (
     <div className="shell page employer-home">
       <h1 className="page-title">Hiring desk</h1>
