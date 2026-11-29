@@ -8,16 +8,16 @@ const SOURCES = [
 ] as const;
 
 const TRADE_RULES: Record<string, RegExp> = {
-  electrician: /\\b(electrician|electrical technician|electrical fitter|electrical engineer|elektriker|elektroinstallateur|elektrotechniker)\\b/i,
-  hvac: /\\b(hvac|heating|ventilation|air conditioning|refrigeration|klimatechniker|kältetechniker|anlagenmechaniker shk)\\b/i,
-  plumber: /\\b(plumber|plumbing|pipefitter|sanitärinstallateur|sanitärtechniker|rohrleitungsbauer)\\b/i,
-  welder: /\\b(welder|welding|schweißer|schweisser|schweißfachkraft|schweissfachkraft)\\b/i,
-  construction: /\\b(construction worker|construction operative|site supervisor|bauleiter|bauarbeiter|hochbau|tiefbau|maurer)\\b/i,
-  carpenter: /\\b(carpenter|carpentry|joiner|zimmerer|tischler|schreiner)\\b/i,
-  mechanic: /\\b(mechanic|automotive technician|vehicle technician|kfz-mechatroniker|kfz-mechaniker|industriemechaniker)\\b/i,
-  roofer: /\\b(roofer|roofing|dachdecker|dachklempner)\\b/i,
-  "heavy-equipment": /\\b(heavy equipment operator|excavator operator|crane operator|baggerfahrer|kranführer|kranfuehrer|maschinenführer|maschinenfuehrer)\\b/i,
-  "industrial-maintenance": /\\b(industrial maintenance|maintenance mechanic|maintenance technician|millwright|instandhalter|instandhaltungstechniker|mechatroniker)\\b/i,
+  electrician: /\b(electrician|electrical technician|electrical fitter|electrical engineer|elektriker|elektroinstallateur|elektrotechniker)\b/i,
+  hvac: /\b(hvac|heating|ventilation|air conditioning|refrigeration|klimatechniker|kältetechniker|anlagenmechaniker shk)\b/i,
+  plumber: /\b(plumber|plumbing|pipefitter|sanitärinstallateur|sanitärtechniker|rohrleitungsbauer)\b/i,
+  welder: /\b(welder|welding|schweißer|schweisser|schweißfachkraft|schweissfachkraft)\b/i,
+  construction: /\b(construction worker|construction operative|site supervisor|bauleiter|bauarbeiter|hochbau|tiefbau|maurer)\b/i,
+  carpenter: /\b(carpenter|carpentry|joiner|zimmerer|tischler|schreiner)\b/i,
+  mechanic: /\b(mechanic|automotive technician|vehicle technician|kfz-mechatroniker|kfz-mechaniker|industriemechaniker)\b/i,
+  roofer: /\b(roofer|roofing|dachdecker|dachklempner)\b/i,
+  "heavy-equipment": /\b(heavy equipment operator|excavator operator|crane operator|baggerfahrer|kranführer|kranfuehrer|maschinenführer|maschinenfuehrer)\b/i,
+  "industrial-maintenance": /\b(industrial maintenance|maintenance mechanic|maintenance technician|millwright|instandhalter|instandhaltungstechniker|mechatroniker)\b/i,
 };
 
 type FeedJob = {
@@ -35,8 +35,8 @@ type FeedJob = {
 
 function cleanText(value: string): string {
   return value
-    .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, " ")
-    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, " ")
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;|&#160;/gi, " ")
     .replace(/&amp;/gi, "&")
@@ -44,7 +44,7 @@ function cleanText(value: string): string {
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -102,7 +102,7 @@ export async function importArbeitnowJobs(options: { dryRun?: boolean } = {}) {
           const link = (item.url || "").trim();
           const description = cleanText(item.description || "");
           const createdAt = item.created_at ? new Date(item.created_at * 1000) : null;
-          if (!title || !tradeSlug || !link || !/^https:\\/\\//i.test(link) || description.length < 80 ||
+          if (!title || !tradeSlug || !link || !/^https:\/\//i.test(link) || description.length < 80 ||
               !createdAt || Number.isNaN(createdAt.getTime()) ||
               createdAt.getTime() > Date.now() + 86400000 ||
               Date.now() - createdAt.getTime() > 30 * 86400000) {
