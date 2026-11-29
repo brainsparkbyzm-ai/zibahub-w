@@ -37,11 +37,11 @@ export function MobileNav({
 
   return (
     <>
-      <button className="zh-menu" type="button" aria-expanded={open} aria-controls="zh-mobile-nav" onClick={() => setOpen((value) => !value)}>
+      <button className="zh-menu" type="button" aria-expanded={open} aria-controls="zh-mobile-nav" aria-label={open ? "Close navigation menu" : "Open navigation menu"} onClick={() => setOpen((value) => !value)}>
         Menu
       </button>
       {open ? (
-        <div id="zh-mobile-nav" className="zh-drawer" role="dialog" aria-label="Mobile navigation">
+        <div id="zh-mobile-nav" className="zh-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation">
           {links.map(([href, label]) => (
             <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>
           ))}
