@@ -4,8 +4,22 @@ import { EmptyState } from "@/components/ui/States";
 
 export default async function CandidatesPage() {
   const user = await requirePageRole(["EMPLOYER", "ADMIN"], "/employer");
-  const applicants = user ? await db.application.findMany({ where: { job: { company: { ownerId: user.id } }, status: { in: ["SHORTLISTED", "REVIEWING"] } }, include: { user: true, job: true } }) : [];
-  const saved = user ? await db.savedCandidate.findMany({ where: { employerId: user.id }, include: { candidate: true } }) : [];
+  const company = user ? await db.company.findFirst({
+    where: { ownerId: user.id, status: "PUBLISHED" },
+    select: { id: true },
+  }) : null;
+  const applicants = company ? await db.application.findMany({
+    where: {
+      job: { companyId: company.id },
+      user: { role: "USER", status: "ACTIVE" },
+      status: { in: ["SHORTLISTED", "REVIEWING"] },
+    },
+    include: { user: true, job: true },
+  }) : [];
+  const saved = company ? await db.savedCandidate.findMany({
+    where: { employerId: user!.id, candidate: { role: "USER", status: "ACTIVE" } },
+    include: { candidate: true },
+  }) : [];
   return (
     <div className="shell page">
       <h1 className="page-title">Candidates</h1>
