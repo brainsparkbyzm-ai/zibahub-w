@@ -53,8 +53,8 @@ export function JobList({ jobs }: { jobs: JobCard[] }) {
                 <span
                   style={{
                     fontWeight: 600,
-                    color: "var(--ink-secondary)",
-                    background: "rgba(23,105,255,0.07)",
+                    color: "#10565b",
+                    background: "rgba(23,107,112,0.08)",
                     padding: "2px 8px",
                     borderRadius: 6,
                     fontSize: 12,
