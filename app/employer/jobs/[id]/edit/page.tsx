@@ -18,7 +18,7 @@ export default async function EditJobPage({ params }: { params: Promise<{ id: st
         salaryMin: job.salaryMin ? String(job.salaryMin / 100) : "", salaryMax: job.salaryMax ? String(job.salaryMax / 100) : "", salaryCurrency: job.salaryCurrency,
         salaryType: job.salaryType, employmentType: job.employmentType, experience: job.experience || "", skills: job.skills.join(", "),
         requirements: job.requirements || "", benefits: job.benefits || "", locationType: job.locationType, applicationMethod: job.applicationMethod,
-        applicationTarget: job.applicationTarget || "", tier: job.tier,
+        applicationTarget: job.applicationTarget || "", expiresAt: job.expiresAt?.toISOString().slice(0, 10) || "", tier: job.tier,
       }} />
       <form action={`/api/employer/jobs/${job.id}/status`} method="post" style={{ display: "flex", gap: 8, marginTop: 12 }}>
         <button className="btn-line" name="status" value="PAUSED" type="submit">Pause</button>
