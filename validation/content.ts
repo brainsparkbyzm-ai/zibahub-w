@@ -28,7 +28,7 @@ export const jobSchema = z.object({
   expiresAt: z.string().max(40).optional().refine((value) => !value || Number.isFinite(Date.parse(value)), "Enter a valid expiry date."),
   tier: z.enum(["FREE", "FEATURED", "PREMIUM"]).default("FREE"),
   isApprenticeship: z.preprocess(
-    (value) => value === true || value === 1 || value === "1" || value === "true",
+    (value) => value === true || value === 1 || value === "1" || value === "true" || value === "on",
     z.boolean(),
   ).optional(),
 }).superRefine((job, context) => {
