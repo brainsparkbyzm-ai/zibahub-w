@@ -7,7 +7,7 @@ const nextApplicationStatuses: Record<string, string[]> = { SUBMITTED: ["REVIEWI
 
 export default async function EmployerApplications() {
   const user = await requirePageRole(["EMPLOYER", "ADMIN"], "/employer");
-  const rows = user ? await db.application.findMany({ where: { job: { company: { ownerId: user.id } } }, include: { job: true, user: true }, orderBy: { createdAt: "desc" } }) : [];
+  const rows = user ? await db.application.findMany({ where: { job: { company: { ownerId: user.id, status: "PUBLISHED" } } }, include: { job: true, user: true }, orderBy: { createdAt: "desc" } }) : [];
   return (
     <div className="shell page">
       <h1 className="page-title">Applications</h1>
