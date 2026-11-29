@@ -9,7 +9,7 @@ export const metadata = pageMeta({
 
 export default function ForEmployersPage() {
   return (
-    <main className="shell page">
+    <div className="shell page">
       <h1 className="page-title">Hire skilled tradespeople with ZibaHub</h1>
       <p>
         ZibaHub is building a focused careers platform for employers hiring across
@@ -62,6 +62,6 @@ export default function ForEmployersPage() {
         </p>
         <p><Link href="/sign-up">Start employer registration</Link></p>
       </section>
-    </main>
+    </div>
   );
 }
