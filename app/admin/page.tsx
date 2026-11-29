@@ -5,7 +5,7 @@ import { load } from "@/lib/safe";
 
 export default async function AdminHome() {
   const result = await load(metrics);
-  if (!result.ok) return <DatabaseNotice />;
+  if (!result.ok) return <div className="shell page"><DatabaseNotice /></div>;
   const cards = [
     ["Users", result.data.users],
     ["Employers", result.data.employers],
@@ -19,7 +19,7 @@ export default async function AdminHome() {
   ] as const;
   const max = Math.max(1, ...cards.map((card) => card[1]));
   return (
-    <div>
+    <div className="shell page">
       <h1 className="page-title">Admin</h1>
       <p>Counts come from the database. Revenue includes only payments marked succeeded.</p>
       <div className="grid-3">{cards.map(([label, value]) => <article key={label} className="metric card"><b>{value}</b>{label}</article>)}</div>
