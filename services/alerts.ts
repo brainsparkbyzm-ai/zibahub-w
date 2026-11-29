@@ -15,27 +15,45 @@ function matches(job: { title: string; country: string; tradeId: string | null; 
 }
 
 export async function dispatchInstantAlerts(jobId: string) {
-  const job = await db.job.findUnique({ where: { id: jobId }, include: { company: true } });
-  if (!job || job.status !== "ACTIVE") return { notified: 0, email: emailConfig() };
+  const now = new Date();
+  const job = await db.job.findFirst({
+    where: {
+      id: jobId,
+      status: "ACTIVE",
+      isSeed: false,
+      AND: [
+        { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+        { OR: [{ companyId: null }, { company: { status: "PUBLISHED" } }] },
+        { OR: [{ source: null }, { source: { not: "ARBEITNOW" } }] },
+      ],
+    },
+    include: { company: true },
+  });
+  if (!job) return { notified: 0, email: emailConfig() };
+
   const alerts = await db.jobAlert.findMany({ where: { active: true, frequency: "INSTANT" }, include: { user: true } });
   let notified = 0;
   for (const alert of alerts) {
     const filters = alert.filters as AlertFilters;
     if (!matches(job, filters)) continue;
-    await notify({
-      userId: alert.userId,
-      type: "JOB_ALERT",
-      title: alert.name,
-      body: `${job.title} at ${(job.externalCompanyName || job.company?.name || "Employer")} matches this alert.`,
-      href: `/jobs/${job.slug}`,
-    });
-    await sendTransactionalEmail({
-      to: alert.user.email,
-      subject: `ZibaHub alert: ${job.title}`,
-      text: `${job.title} at ${(job.externalCompanyName || job.company?.name || "Employer")} matches â€œ${alert.name}â€.\n${brand.url}/jobs/${job.slug}`,
-    });
-    await db.jobAlert.update({ where: { id: alert.id }, data: { lastSentAt: new Date() } });
-    notified += 1;
+    const results = await Promise.allSettled([
+      notify({
+        userId: alert.userId,
+        type: "JOB_ALERT",
+        title: alert.name,
+        body: `${job.title} at ${(job.externalCompanyName || job.company?.name || "Employer")} matches this alert.`,
+        href: `/jobs/${job.slug}`,
+      }),
+      sendTransactionalEmail({
+        to: alert.user.email,
+        subject: `ZibaHub alert: ${job.title}`,
+        text: `${job.title} at ${(job.externalCompanyName || job.company?.name || "Employer")} matches "${alert.name}".\\n${brand.url}/jobs/${job.slug}`,
+      }),
+    ]);
+    if (results.some((result) => result.status === "fulfilled")) {
+      await db.jobAlert.update({ where: { id: alert.id }, data: { lastSentAt: now } });
+      notified += 1;
+    }
   }
   return { notified, email: emailConfig() };
 }
