@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
-import { getCurrentUser } from "@/lib/session";
+import { requirePageRole } from "@/lib/page-auth";
 import { db } from "@/lib/db";
 import { publishedTrades } from "@/services/content";
 import { JobForm } from "@/features/jobs/JobForm";
 
 export default async function EditJobPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const user = await getCurrentUser();
+  const user = await requirePageRole(["EMPLOYER", "ADMIN"], "/employer");
   const job = await db.job.findFirst({ where: { id, company: { ownerId: user?.id || "" } } });
   if (!job) notFound();
   const trades = await publishedTrades();
