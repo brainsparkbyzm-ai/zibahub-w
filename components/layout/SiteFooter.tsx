@@ -16,7 +16,7 @@ export function SiteFooter() {
       <FooterCol title="Employers & Industries" links={[["Industry Jobs", "/industries"], ["Hotels & Hospitality", "/jobs?sector=hotels"], ["Grocery Jobs", "/jobs?sector=grocery"], ["Fitness & Trainers", "/jobs?sector=trainers"], ["Post a Job", "/employer/jobs/new"], ["Employer profiles", "/employers"], ["Hiring information", "/for-employers"], ["Training Finder", "/training"]]} />
       <FooterCol title="Career Tools" links={[["Salary Calculator", "/calculators"], ["Trade directory", "/trades"], ["Training Finder", "/training"]]} />
       <FooterCol title="Guides" links={[["Articles and Guest Posts", "/articles"], ["Career Guides", "/guides?category=Career%20Guides"], ["Industry Insights", "/guides"]]} />
-      <FooterCol title="Explore ZibaHub" links={[["Global markets", "/markets"], ["Find employers", "/employers"], ["Hire skilled workers", "/for-employers"], ["Articles", "/articles"], ["Submit a story", "/sponsored"]]} />
+      <FooterCol title="Explore ZibaHub" links={[["About ZibaHub", "/about"], ["Global markets", "/markets"], ["Find employers", "/employers"], ["Hire skilled workers", "/for-employers"], ["Articles", "/articles"], ["Submit a story", "/sponsored"]]} />
       <div className="zh-footer-meta">
         <div className="zh-flags" aria-label="United States, United Kingdom, Canada, and Europe">
           <span><FlagUS /> US</span>
