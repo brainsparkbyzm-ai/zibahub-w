@@ -593,3 +593,20 @@ body.zh-app .zh-drawer[hidden] { display: none !important; }
     background: #f1f5f7 !important;
   }
 }
+
+
+/* Keep wide data tables usable on phones without widening the page. */
+@media (max-width: 760px) {
+  body.zh-app main :where(.table-wrap) {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-inline: contain;
+  }
+  body.zh-app main .table-wrap > table {
+    min-width: 560px;
+  }
+}
