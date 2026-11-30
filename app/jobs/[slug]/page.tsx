@@ -36,7 +36,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const salaryContext = hasSalary
     ? salaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryType)
     : "";
-  const uniqueContext = [localContext, salaryContext || employerName].filter(Boolean).join(" · ");
+  const listingRef = job.slug.slice(-5).toUpperCase();
+  const uniqueContext = [localContext, salaryContext || employerName, `Ref ${listingRef}`].filter(Boolean).join(" · ");
   const maxRoleLength = Math.max(16, 58 - uniqueContext.length - 3);
   const conciseRole = roleTitle.length > maxRoleLength
     ? `${roleTitle.slice(0, maxRoleLength - 1).trimEnd()}…`
