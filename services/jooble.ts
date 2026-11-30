@@ -69,7 +69,7 @@ function cleanText(value: string): string {
 
 function parseSalary(value?: string, fallbackCurrency = "USD") {
   if (!value) {
-    return { salaryMin: null, salaryMax: null, salaryCurrency: "USD", salaryType: "UNSPECIFIED" as const };
+    return { salaryMin: null, salaryMax: null, salaryCurrency: fallbackCurrency, salaryType: "UNSPECIFIED" as const };
   }
 
   const currency = value.includes("CA$") || value.includes("C$") ? "CAD" : value.includes("£") ? "GBP" : value.includes("€") ? "EUR" : fallbackCurrency;
