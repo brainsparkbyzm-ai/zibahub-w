@@ -546,3 +546,41 @@ body.zh-app :where(a,button,input,select,textarea):focus-visible {
 body.zh-app :where(code, pre, kbd, samp, .font-mono) {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace !important;
 }
+
+
+/* Compact mobile header: keep the primary account action visible without crowding. */
+@media (max-width: 640px) {
+  body.zh-app .zh-nav-actions {
+    min-width: 0 !important;
+    gap: 6px !important;
+  }
+  body.zh-app .zh-nav-actions > .zh-tool,
+  body.zh-app .zh-nav-actions > .zh-post {
+    display: none !important;
+  }
+  body.zh-app .zh-nav-actions > .zh-signin {
+    display: inline-flex !important;
+    min-width: 58px !important;
+    padding-inline: 9px !important;
+  }
+  body.zh-app .zh-nav-actions > .zh-menu {
+    display: inline-flex !important;
+    min-width: 54px !important;
+  }
+  body.zh-app .zh-drawer {
+    z-index: 1000 !important;
+    max-height: calc(100dvh - 84px) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.zh-app .zh-drawer a {
+    border-radius: 8px;
+    text-decoration: none !important;
+  }
+  body.zh-app .zh-drawer a:hover,
+  body.zh-app .zh-drawer a:focus-visible {
+    color: #124c78 !important;
+    background: #edf4f7 !important;
+  }
+}
