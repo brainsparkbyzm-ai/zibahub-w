@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     .slice(0, 160);
 
   const roleTitle = job.title.replace(/\s+/g, " ").trim();
-  const localContext = [job.city, job.region].filter(Boolean).join(", ");
+  const localContext = [job.city, job.region, job.country].filter(Boolean).join(", ");
   const titleWithLocation = localContext ? `${roleTitle} in ${localContext}` : roleTitle;
   const conciseTitle = titleWithLocation.length <= 50
     ? titleWithLocation
