@@ -177,7 +177,9 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     }
 
     try {
-      for (let page = 1; page <= 3; page++) {
+      // Keep the US key below Jooble's documented 100-request daily limit:
+      // 13 searches × 5 pages = at most 65 requests per daily run.
+      for (let page = 1; page <= 5; page++) {
       const response = await fetch(`https://jooble.org/api/${key}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
