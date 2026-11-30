@@ -7,11 +7,15 @@ import { money, titleCaseEnum } from "@/lib/format";
 import { homeData } from "@/services/content";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({
-  title: "Build Your Career in the Skilled Trades",
-  description: "Find better trade jobs, compare salaries, discover apprenticeships and make smarter career moves.",
-  path: "/",
-});
+export const metadata = {
+  ...pageMeta({
+    title: "Build Your Career in the Skilled Trades",
+    description: "ZibaHub helps skilled-trade workers find jobs, compare salaries, discover apprenticeships and plan careers across the United States, United Kingdom and Canada.",
+    path: "/",
+  }),
+  // Lead with the exact brand name for branded searches; keep the homepage canonical at /.
+  title: { absolute: "ZibaHub | Skilled Trades Jobs, Apprenticeships & Careers" },
+};
 
 const popular = ["Electrician", "HVAC", "Plumber", "Welder", "Carpenter", "Construction"];
 
