@@ -636,3 +636,26 @@ body.zh-app .zh-drawer[hidden] { display: none !important; }
     transition: none !important;
   }
 }
+
+/* Keyboard users can bypass repeated header navigation. */
+body.zh-app .zh-skip-link {
+  position: fixed !important;
+  top: 8px !important;
+  left: 8px !important;
+  z-index: 2000 !important;
+  transform: translateY(calc(-100% - 12px)) !important;
+  padding: 10px 14px !important;
+  color: #ffffff !important;
+  background: #173d52 !important;
+  border: 2px solid #ffffff !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  box-shadow: 0 3px 14px rgba(0,0,0,.2) !important;
+}
+body.zh-app .zh-skip-link:focus {
+  transform: translateY(0) !important;
+}
+body.zh-app #main-content:focus {
+  outline: none !important;
+}
