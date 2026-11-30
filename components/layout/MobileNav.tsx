@@ -33,6 +33,10 @@ export function MobileNav({
   const pathname = usePathname();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
+  const isActive = (href: string) =>
+    pathname === href ||
+    (href !== "/jobs" && pathname.startsWith(`${href}/`)) ||
+    (href === "/jobs" && pathname.startsWith("/jobs/") && !pathname.startsWith("/jobs/saved"));
 
   useEffect(() => {
     if (!open) return;
@@ -114,14 +118,14 @@ export function MobileNav({
           <Link
             key={href}
             href={href}
-            aria-current={pathname === href ? "page" : undefined}
+            aria-current={isActive(href) ? "page" : undefined}
             onClick={() => setOpen(false)}
           >
             {label}
           </Link>
         ))}
-        {signedIn ? <Link href={accountHref} aria-current={pathname === accountHref ? "page" : undefined} onClick={() => setOpen(false)}>{accountLabel}</Link> : null}
-        {!signedIn ? <Link href="/sign-in" aria-current={pathname === "/sign-in" ? "page" : undefined} onClick={() => setOpen(false)}>Sign In</Link> : null}
+        {signedIn ? <Link href={accountHref} aria-current={isActive(accountHref) ? "page" : undefined} onClick={() => setOpen(false)}>{accountLabel}</Link> : null}
+        {!signedIn ? <Link href="/sign-in" aria-current={isActive("/sign-in") ? "page" : undefined} onClick={() => setOpen(false)}>Sign In</Link> : null}
         <Link href={postJobHref} onClick={() => setOpen(false)}>Post a Job</Link>
       </nav>
     </>
