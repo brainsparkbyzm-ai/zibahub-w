@@ -8,7 +8,7 @@ import { homeData } from "@/services/content";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "ZibaHub | Skilled Trades Jobs, Apprenticeships & Careers",
+  title: "Skilled Trades Jobs, Apprenticeships & Careers",
   description: "Find skilled-trade jobs across the USA, UK and Canada. Explore electrician, HVAC, plumbing, welding and construction careers, apprenticeships, salaries and training on ZibaHub.",
   path: "/",
 });
