@@ -205,7 +205,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
       });
 
       if (!response.ok) {
-        errors.push(`Jooble ${tradeConfig.slug}: HTTP ${response.status}`);
+        errors.push(`Jooble ${market.country} / ${tradeConfig.slug}: HTTP ${response.status}`);
         break;
       }
 
@@ -291,7 +291,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
       }
       }
     } catch (error) {
-      errors.push(`${tradeConfig.slug}: ${error instanceof Error ? error.message : "Unknown error"}`);
+      errors.push(`Jooble ${market.country} / ${tradeConfig.slug}: ${error instanceof Error ? error.message : "Unknown error"}`);
     }
   }
   }
