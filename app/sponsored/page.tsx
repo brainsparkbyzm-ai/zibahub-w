@@ -2,8 +2,7 @@ import { ApiForm } from "@/components/forms/ApiForm";
 import { guideCategories } from "@/config/navigation";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({
-  title: "Guest Posts & Sponsored Content",
+export const metadata = pageMeta({ title: "Submit a Skilled Trades Guest Post",
   description: "Submit an original skilled-trades, careers or employer story for editorial review.",
   path: "/sponsored",
 });
