@@ -58,6 +58,7 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
   if (!result.data) notFound();
   const job = result.data;
   const employerName = job.externalCompanyName || job.company?.name || "Employer";
+  const hasSalary = job.salaryMin != null || job.salaryMax != null;
   await recordJobView(job.id).catch(() => undefined);
   const schema = job.isSeed ? null : {
     "@context": "https://schema.org",
