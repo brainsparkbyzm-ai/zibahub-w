@@ -1,7 +1,7 @@
 import { Calculators } from "@/features/calculators/Calculators";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Calculators", description: "Estimate skilled-trade pay, overtime, take-home amounts and training costs with calculators that show their inputs and assumptions.", path: "/calculators" });
+export const metadata = pageMeta({ title: "Trade Salary & Career Calculators", description: "Estimate skilled-trade pay, overtime, take-home amounts and training costs with calculators that show their inputs and assumptions.", path: "/calculators" });
 
 export default function CalculatorsPage() {
   return (
