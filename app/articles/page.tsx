@@ -5,8 +5,7 @@ import { formatDate } from "@/lib/format";
 import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({
-  title: "Articles and Guest Posts",
+export const metadata = pageMeta({ title: "Skilled Trades Articles & Career Insights",
   description: "Read original skilled-trade career and employer insights, researched for apprentices, technicians and hiring teams. Sponsored stories are labelled.",
   path: "/articles",
 });
