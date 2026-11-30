@@ -106,6 +106,12 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
         <span>Posted {formatDate(job.postedAt)}</span>
       </p>
       <p><strong>{salaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryType)}</strong></p>
+      <section className="card" aria-labelledby="role-details-title">
+        <h2 id="role-details-title">Role details and application checks</h2>
+        <p>This listing is categorized as {job.trade?.name || job.title} in {[job.city, job.region, job.country].filter(Boolean).join(", ") || job.country}. The stated work arrangement is {titleCaseEnum(job.locationType)} and the employment type is {titleCaseEnum(job.employmentType)}. {hasSalary ? `Advertised pay: ${salaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryType)}.` : "Pay is not listed; confirm the rate, currency and pay frequency with the employer before accepting an offer."}</p>
+        <p>Use the employer-provided description and requirements to confirm any required licence or certification, relevant experience, shift pattern, travel, tools and safety expectations. These details vary by employer and local rules; ZibaHub does not infer qualifications that are not stated in the listing. Check the application destination and closing date before sharing personal information.</p>
+        {job.sourceUrl ? <p><a href={job.sourceUrl} target="_blank" rel="nofollow noopener noreferrer">View original job listing</a></p> : null}
+      </section>
       {job.isSeed ? <div className="notice">Sample listing for development. Do not treat the employer, pay, or requirements as a verified opening.</div> : null}
       <div className="grid-2">
         <article className="prose card" dangerouslySetInnerHTML={{ __html: renderMarkdown(job.description) }} />
