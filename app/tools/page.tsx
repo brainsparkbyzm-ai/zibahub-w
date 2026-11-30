@@ -5,7 +5,7 @@ import { DatabaseNotice, EmptyState, SampleBadge } from "@/components/ui/States"
 import { productCategories } from "@/config/navigation";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Tools and workwear", description: "Explore trade tools, workwear and equipment by category. Review product details and check compatibility and safety before purchase.", path: "/tools" });
+export const metadata = pageMeta({ title: "Trade Tools, Workwear & Equipment", description: "Explore trade tools, workwear and equipment by category. Review product details and check compatibility and safety before purchase.", path: "/tools" });
 
 export default async function ToolsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;
