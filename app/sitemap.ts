@@ -32,6 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const [
       jobs,
       trades,
+      salaryTrades,
       guides,
       courses,
       apprenticeships,
@@ -52,6 +53,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }),
       db.trade.findMany({
         where: { status: "PUBLISHED" },
+        select: { slug: true, updatedAt: true },
+      }),
+      db.trade.findMany({
+        where: { status: "PUBLISHED", salaryBands: { some: { isSeed: false } } },
         select: { slug: true, updatedAt: true },
       }),
       db.guide.findMany({
@@ -90,7 +95,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: `${brand.url}/trades/${row.slug}`,
         lastModified: row.updatedAt,
       })),
-      ...trades.map((row) => ({
+      ...salaryTrades.map((row) => ({
         url: `${brand.url}/salaries/${row.slug}`,
         lastModified: row.updatedAt,
       })),
