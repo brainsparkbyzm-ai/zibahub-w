@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({
-  title: "Hire Skilled Tradespeople",
+export const metadata = pageMeta({ title: "Hire Skilled Tradespeople | Employer Recruitment",
   description: "Create a ZibaHub employer profile and submit electrician, HVAC, plumbing, welding and construction vacancies for review.",
   path: "/for-employers",
 });
