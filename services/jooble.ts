@@ -237,7 +237,8 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
           continue;
         }
 
-        const externalId = createHash("sha256").update(`${market.country}|${link}`).digest("hex");
+        // Preserve legacy US IDs so the expanded importer updates existing US rows instead of duplicating them.
+        const externalId = createHash("sha256").update(market.country === "United States" ? link : `${market.country}|${link}`).digest("hex");
 
         if (seenExternalIds.has(externalId)) {
           skipped++;
