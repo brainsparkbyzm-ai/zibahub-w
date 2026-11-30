@@ -11,7 +11,7 @@ export const metadata = pageMeta({
   path: "/jobs-in-canada",
 });
 
-const provinces = ["Ontario", "British Columbia", "Alberta", "Quebec", "Manitoba", "Saskatchewan", "Nova Scotia", "New Brunswick"];
+const provinces = ["Ontario", "British Columbia", "Alberta", "Quebec", "Manitoba", "Saskatchewan", "Nova Scotia", "New Brunswick", "Newfoundland and Labrador", "Prince Edward Island", "Northwest Territories", "Nunavut", "Yukon"];
 
 const trades = [
   ["Electrician jobs in Canada", "electrician"],
