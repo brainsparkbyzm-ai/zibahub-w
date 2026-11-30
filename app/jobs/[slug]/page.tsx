@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPublicJob, recordJobView } from "@/services/jobs";
+import { getPublicJob, listJobs, recordJobView } from "@/services/jobs";
 import { load } from "@/lib/safe";
 import { DatabaseNotice, SampleBadge } from "@/components/ui/States";
 import { renderMarkdown } from "@/lib/markdown";
@@ -59,6 +59,9 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
   const job = result.data;
   const employerName = job.externalCompanyName || job.company?.name || "Employer";
   const hasSalary = job.salaryMin != null || job.salaryMax != null;
+  const tradeSlug = job.trade?.slug;
+  const relatedResult = tradeSlug ? await load(() => listJobs({ trade: tradeSlug, page: "1" })) : null;
+  const relatedJobs = relatedResult?.ok ? relatedResult.data.jobs.filter((item) => item.slug !== job.slug).slice(0, 3) : [];
   await recordJobView(job.id).catch(() => undefined);
   const schema = job.isSeed ? null : {
     "@context": "https://schema.org",
@@ -118,6 +121,21 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
           </form>
         </aside>
       </div>
+      {relatedJobs.length ? (
+        <section className="card" aria-labelledby="related-jobs-title">
+          <h2 id="related-jobs-title">More {job.trade?.name || "skilled trade"} jobs</h2>
+          <p>Explore other active openings in this trade. Compare each employer, location, pay details and requirements before applying.</p>
+          <ul>
+            {relatedJobs.map((related) => (
+              <li key={related.slug}>
+                <Link href={`/jobs/${related.slug}`}>{related.title}</Link>
+                {" — "}{[related.city, related.region, related.country].filter(Boolean).join(", ")}
+                {" · "}{salaryRange(related.salaryMin, related.salaryMax, related.salaryCurrency, related.salaryType)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {job.requirements ? <section className="card"><h2>Requirements</h2><div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(job.requirements) }} /></section> : null}
       {job.benefits ? <section className="card"><h2>Benefits</h2><div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(job.benefits) }} /></section> : null}
       {job.skills.length ? <p className="chips">{job.skills.map((skill) => <span className="chip" key={skill}>{skill}</span>)}</p> : null}
