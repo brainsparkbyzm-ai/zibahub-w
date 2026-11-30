@@ -68,7 +68,12 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
     datePosted: job.postedAt.toISOString(),
     employmentType: job.employmentType,
     hiringOrganization: { "@type": "Organization", name: employerName },
-    jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.city || undefined, addressRegion: job.region || undefined, addressCountry: job.country } },
+    ...(job.locationType === "REMOTE" ? {
+      jobLocationType: "TELECOMMUTE",
+      applicantLocationRequirements: { "@type": "Country", name: job.country },
+    } : {
+      jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.city || undefined, addressRegion: job.region || undefined, addressCountry: job.country } },
+    }),
     ...(job.expiresAt ? { validThrough: job.expiresAt.toISOString() } : {}),
     ...(hasSalary ? {
       baseSalary: {
