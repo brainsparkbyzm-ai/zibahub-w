@@ -584,3 +584,9 @@ body.zh-app :where(code, pre, kbd, samp, .font-mono) {
     background: #edf4f7 !important;
   }
 }
+
+@media (max-width: 640px) {
+  body.zh-app .zh-nav-actions > .zh-account-link {
+    display: none !important;
+  }
+}
