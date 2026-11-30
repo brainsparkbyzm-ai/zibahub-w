@@ -32,12 +32,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const roleTitle = job.title.replace(/\s+/g, " ").trim();
   const localContext = [job.city, job.region].filter(Boolean).join(", ");
-  const titleWithLocation = localContext ? `${roleTitle} in ${localContext}` : roleTitle;
-  const conciseTitle = titleWithLocation.length <= 50
-    ? titleWithLocation
-    : roleTitle.length <= 50
-      ? roleTitle
-      : `${roleTitle.slice(0, 49).trimEnd()}…`;
+  const hasSalary = job.salaryMin != null || job.salaryMax != null;
+  const salaryContext = hasSalary
+    ? salaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryType)
+    : "";
+  const uniqueContext = [localContext, salaryContext || employerName].filter(Boolean).join(" · ");
+  const maxRoleLength = Math.max(16, 58 - uniqueContext.length - 3);
+  const conciseRole = roleTitle.length > maxRoleLength
+    ? `${roleTitle.slice(0, maxRoleLength - 1).trimEnd()}…`
+    : roleTitle;
+  const conciseTitle = uniqueContext
+    ? `${conciseRole} · ${uniqueContext}`
+    : conciseRole;
 
   return pageMeta({
     title: conciseTitle,
@@ -62,6 +68,19 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
     employmentType: job.employmentType,
     hiringOrganization: { "@type": "Organization", name: employerName },
     jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.city || undefined, addressRegion: job.region || undefined, addressCountry: job.country } },
+    ...(job.expiresAt ? { validThrough: job.expiresAt.toISOString() } : {}),
+    ...(hasSalary ? {
+      baseSalary: {
+        "@type": "MonetaryAmount",
+        currency: job.salaryCurrency,
+        value: {
+          "@type": "QuantitativeValue",
+          ...(job.salaryMin != null ? { minValue: job.salaryMin / 100 } : {}),
+          ...(job.salaryMax != null ? { maxValue: job.salaryMax / 100 } : {}),
+          ...(job.salaryType === "HOURLY" ? { unitText: "HOUR" } : job.salaryType === "DAILY" ? { unitText: "DAY" } : job.salaryType === "ANNUAL" ? { unitText: "YEAR" } : {}),
+        },
+      },
+    } : {}),
   };
   return (
     <div className="shell page">
