@@ -107,11 +107,21 @@ function parseEmployment(value?: string) {
   return "FULL_TIME" as const;
 }
 
-function parseLocation(value?: string) {
+function parseLocation(value?: string, country?: string) {
   const parts = (value || "").split(",").map((part) => part.trim()).filter(Boolean);
+  const rawRegion = parts.length > 1 ? parts[parts.length - 1] : null;
+  const canadianRegions: Record<string, string> = {
+    ON: "Ontario", BC: "British Columbia", AB: "Alberta", QC: "Quebec",
+    MB: "Manitoba", SK: "Saskatchewan", NS: "Nova Scotia", NB: "New Brunswick",
+    NL: "Newfoundland and Labrador", PE: "Prince Edward Island", NT: "Northwest Territories",
+    NU: "Nunavut", YT: "Yukon",
+  };
+  const region = country === "Canada" && rawRegion
+    ? canadianRegions[rawRegion.toUpperCase()] || rawRegion
+    : rawRegion;
   return {
     city: parts.length > 1 ? parts.slice(0, -1).join(", ") : parts[0] || null,
-    region: parts.length > 1 ? parts[parts.length - 1] : null,
+    region,
   };
 }
 
@@ -248,7 +258,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
 
         const matchedTradeSlug = matchTradeSlug(title);
         const matchedTradeId = matchedTradeSlug ? tradeMap.get(matchedTradeSlug) ?? null : null;
-        const location = parseLocation(item.location);
+        const location = parseLocation(item.location, market.country);
         const salary = parseSalary(item.salary, market.currency);
         const employmentType = parseEmployment(item.type);
         const locationType: "REMOTE" | "ON_SITE" =
