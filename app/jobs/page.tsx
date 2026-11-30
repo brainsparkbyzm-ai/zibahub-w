@@ -60,6 +60,12 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
               <option value="United States">United States</option>
               <option value="United Kingdom">United Kingdom</option>
               <option value="Canada">Canada</option>
+              <option value="Germany">Germany</option>
+              <option value="France">France</option>
+              <option value="Netherlands">Netherlands</option>
+              <option value="Ireland">Ireland</option>
+              <option value="Spain">Spain</option>
+              <option value="Italy">Italy</option>
             </select>
           </label>
           <label className="jobs-field"><span>City</span>
