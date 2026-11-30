@@ -41,7 +41,7 @@ export default async function CanadaJobsPage() {
         <h2 id="canada-trades">Browse trade jobs in Canada</h2>
         <div className="chips">
           {trades.map(([label, trade]) => (
-            <Link className="chip" key={trade} href={`/jobs?country=Canada&q=${encodeURIComponent(trade)}`}>{label}</Link>
+            <Link className="chip" key={trade} href={`/jobs?country=Canada&trade=${encodeURIComponent(trade)}`}>{label}</Link>
           ))}
         </div>
       </section>
@@ -65,7 +65,7 @@ export default async function CanadaJobsPage() {
           <Link className="btn btn-ghost" href="/jobs?country=Canada">View all Canada jobs</Link>
         </div>
         {!result.ok ? <DatabaseNotice /> : jobs.length ? <JobList jobs={jobs} /> : (
-          <EmptyState title="No current Canada listings" body="New verified Canadian opportunities will appear here as they are published. Browse all jobs or check back soon." href="/jobs" action="Browse all jobs" />
+          <EmptyState title="No current Canada listings" body="New Canadian listings will appear here as they become available. Browse all jobs or check back soon." href="/jobs" action="Browse all jobs" />
         )}
       </section>
 
