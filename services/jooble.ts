@@ -351,5 +351,5 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     }
   }
 
-  return { dryRun, imported, updated, skipped, searches, errors };
+  return { dryRun, imported, updated, skipped, searches, markets: markets.map(({ country }) => country), errors };
 }
