@@ -109,6 +109,22 @@ function parseEmployment(value?: string) {
 
 function parseLocation(value?: string, country?: string) {
   const parts = (value || "").split(",").map((part) => part.trim()).filter(Boolean);
+  const countryAliases: Record<string, string[]> = {
+    "United States": ["united states", "usa", "us"],
+    "United Kingdom": ["united kingdom", "uk", "great britain"],
+    Canada: ["canada"],
+    Germany: ["germany", "deutschland"],
+    France: ["france"],
+    Netherlands: ["netherlands", "the netherlands"],
+    Ireland: ["ireland"],
+    Spain: ["spain"],
+    Italy: ["italy"],
+  };
+  const lastPart = parts[parts.length - 1]?.toLowerCase();
+  if (lastPart && (countryAliases[country || ""] || []).includes(lastPart)) {
+    parts.pop();
+  }
+
   const rawRegion = parts.length > 1 ? parts[parts.length - 1] : null;
   const canadianRegions: Record<string, string> = {
     ON: "Ontario", BC: "British Columbia", AB: "Alberta", QC: "Quebec",
@@ -119,6 +135,7 @@ function parseLocation(value?: string, country?: string) {
   const region = country === "Canada" && rawRegion
     ? canadianRegions[rawRegion.toUpperCase()] || rawRegion
     : rawRegion;
+
   return {
     city: parts.length > 1 ? parts.slice(0, -1).join(", ") : parts[0] || null,
     region,
