@@ -6,7 +6,7 @@ import { JobList } from "@/components/jobs/JobList";
 import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Jobs", description: "Search skilled-trade jobs by role, trade, location, experience, salary, employment type and posting date across the United States, UK and Canada.", path: "/jobs" });
+export const metadata = pageMeta({ title: "Skilled Trades Jobs in USA, UK & Canada | ZibaHub", description: "Search skilled-trade jobs across the United States, United Kingdom and Canada. Find electrician, HVAC, plumber, welder, carpenter and construction roles by trade, location, pay and work type.", path: "/jobs" });
 
 export default async function JobsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;
@@ -22,8 +22,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <p className="kicker jobs-kicker">Skilled-trade marketplace</p>
-          <h1 className="page-title">{sectorLabel ? `${sectorLabel} jobs` : "Find your next trade role"}</h1>
-          <p className="jobs-intro">{sectorLabel ? `Explore live ${sectorLabel.toLowerCase()} opportunities. Refine by location, work type and experience.` : "Discover skilled-trade opportunities and narrow your search by location, trade and the way you want to work."}</p>
+          <h1 className="page-title">{sectorLabel ? `${sectorLabel} jobs` : query.country ? `Skilled Trade Jobs in ${query.country}` : "Find your next trade role"}</h1>
+          <p className="jobs-intro">{sectorLabel ? `Explore live ${sectorLabel.toLowerCase()} opportunities. Refine by location, work type and experience.` : query.country ? `Browse active skilled-trade opportunities in ${query.country}. Filter electrician, HVAC, plumbing, welding, carpentry, construction and mechanic roles by city, experience, pay and work type.` : "Discover skilled-trade opportunities across the United States, United Kingdom and Canada. Search electrician, HVAC, plumbing, welding, carpentry, construction and mechanic jobs by country, location, experience and work type."}</p>
         </div>
         <div className="jobs-hero-note">
           <span className="jobs-note-icon" aria-hidden="true">↗</span>
