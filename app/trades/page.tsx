@@ -4,7 +4,7 @@ import { load } from "@/lib/safe";
 import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Trades", description: "Explore electrician, HVAC, plumbing, welding and construction careers. Compare trade roles, live jobs, apprenticeship routes and pay context.", path: "/trades" });
+export const metadata = pageMeta({ title: "Skilled Trades & Career Paths", description: "Explore electrician, HVAC, plumbing, welding and construction careers. Compare trade roles, live jobs, apprenticeship routes and pay context.", path: "/trades" });
 
 export default async function TradesPage() {
   const result = await load(publishedTrades);
