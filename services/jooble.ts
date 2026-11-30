@@ -72,7 +72,7 @@ function parseSalary(value?: string) {
     return { salaryMin: null, salaryMax: null, salaryCurrency: "USD", salaryType: "UNSPECIFIED" as const };
   }
 
-  const currency = /(?:CA\\$|C\\$|\\bCAD\\b)/i.test(value) ? "CAD" : value.includes("£") ? "GBP" : value.includes("€") ? "EUR" : "USD";
+  const currency = /(?:CA\$|C\$|\bCAD\b)/i.test(value) ? "CAD" : value.includes("£") ? "GBP" : value.includes("€") ? "EUR" : "USD";
   const numbers = [...value.matchAll(/[\d,]+(?:\.\d+)?/g)]
     .map((match) => Number(match[0].replace(/,/g, "")))
     .filter((number) => Number.isFinite(number) && number > 0);
