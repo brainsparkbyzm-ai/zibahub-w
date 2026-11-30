@@ -24,7 +24,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           <p className="kicker jobs-kicker">Skilled-trade marketplace</p>
           <h1 className="page-title">{sectorLabel ? `${sectorLabel} jobs` : query.country ? `Skilled Trade Jobs in ${query.country}` : "Find your next trade role"}</h1>
           <p className="jobs-intro">{sectorLabel ? `Explore live ${sectorLabel.toLowerCase()} opportunities. Refine by location, work type and experience.` : query.country ? `Browse active skilled-trade opportunities in ${query.country}. Filter electrician, HVAC, plumbing, welding, carpentry, construction and mechanic roles by city, experience, pay and work type.` : "Discover skilled-trade opportunities across the United States, United Kingdom, Canada and Europe. Search electrician, HVAC, plumbing, welding, carpentry, construction and mechanic jobs by country, location, experience and work type."}</p>
-          <p className="jobs-country-link"><Link href="/jobs-in-canada">Explore skilled trades jobs in Canada</Link></p>
+          <nav className="jobs-country-link" aria-label="Browse jobs by country"><Link href="/jobs-in-usa">USA</Link><Link href="/jobs-in-uk">UK</Link><Link href="/jobs-in-canada">Canada</Link><Link href="/jobs-in-germany">Germany</Link><Link href="/jobs-in-france">France</Link><Link href="/jobs-in-netherlands">Netherlands</Link><Link href="/jobs-in-ireland">Ireland</Link><Link href="/jobs-in-spain">Spain</Link><Link href="/jobs-in-italy">Italy</Link></nav>
         </div>
         <div className="jobs-hero-note">
           <span className="jobs-note-icon" aria-hidden="true">↗</span>
