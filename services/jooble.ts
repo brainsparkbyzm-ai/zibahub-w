@@ -67,12 +67,12 @@ function cleanText(value: string): string {
     .trim();
 }
 
-function parseSalary(value?: string) {
+function parseSalary(value?: string, fallbackCurrency = "USD") {
   if (!value) {
     return { salaryMin: null, salaryMax: null, salaryCurrency: "USD", salaryType: "UNSPECIFIED" as const };
   }
 
-  const currency = value.includes("£") ? "GBP" : value.includes("€") ? "EUR" : "USD";
+  const currency = value.includes("CA$") || value.includes("C$") ? "CAD" : value.includes("£") ? "GBP" : value.includes("€") ? "EUR" : fallbackCurrency;
   const numbers = [...value.matchAll(/[\d,]+(?:\.\d+)?/g)]
     .map((match) => Number(match[0].replace(/,/g, "")))
     .filter((number) => Number.isFinite(number) && number > 0);
@@ -117,9 +117,19 @@ function parseLocation(value?: string) {
 
 export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
   const dryRun = options.dryRun ?? false;
-  const key = process.env.JOOBLE_API_KEY;
+  const markets = [
+    { country: "United States", host: "jooble.org", key: process.env.JOOBLE_API_KEY, currency: "USD" },
+    { country: "United Kingdom", host: "uk.jooble.org", key: process.env.JOOBLE_UK_API_KEY, currency: "GBP" },
+    { country: "Canada", host: "ca.jooble.org", key: process.env.JOOBLE_CA_API_KEY, currency: "CAD" },
+    { country: "Germany", host: "de.jooble.org", key: process.env.JOOBLE_DE_API_KEY, currency: "EUR" },
+    { country: "France", host: "fr.jooble.org", key: process.env.JOOBLE_FR_API_KEY, currency: "EUR" },
+    { country: "Netherlands", host: "nl.jooble.org", key: process.env.JOOBLE_NL_API_KEY, currency: "EUR" },
+    { country: "Ireland", host: "ie.jooble.org", key: process.env.JOOBLE_IE_API_KEY, currency: "EUR" },
+    { country: "Spain", host: "es.jooble.org", key: process.env.JOOBLE_ES_API_KEY, currency: "EUR" },
+    { country: "Italy", host: "it.jooble.org", key: process.env.JOOBLE_IT_API_KEY, currency: "EUR" },
+  ].filter((market) => Boolean(market.key));
 
-  if (!key) throw new Error("JOOBLE_API_KEY is not configured.");
+  if (!markets.length) throw new Error("No Jooble country API keys are configured.");
 
   let imported = 0;
   let updated = 0;
@@ -168,6 +178,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     ...INDUSTRIES.map((item) => ({ ...item, tradeId: null as string | null })),
   ];
 
+  for (const market of markets) {
   for (const tradeConfig of importSearches) {
     const tradeId = tradeConfig.tradeId;
 
@@ -177,15 +188,15 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     }
 
     try {
-      // Keep the US key below Jooble's documented 100-request daily limit:
+      // Each country has its own Jooble key and daily quota. Keep each key to
       // 13 searches × 5 pages = at most 65 requests per daily run.
       for (let page = 1; page <= 5; page++) {
-      const response = await fetch(`https://jooble.org/api/${key}`, {
+      const response = await fetch(`https://${market.host}/api/${market.key}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           keywords: tradeConfig.keyword,
-          location: "United States",
+          location: market.country,
           page,
           ResultOnPage: 50,
           companysearch: false,
@@ -226,7 +237,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
           continue;
         }
 
-        const externalId = createHash("sha256").update(link).digest("hex");
+        const externalId = createHash("sha256").update(`${market.country}|${link}`).digest("hex");
 
         if (seenExternalIds.has(externalId)) {
           skipped++;
@@ -237,7 +248,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
         const matchedTradeSlug = matchTradeSlug(title);
         const matchedTradeId = matchedTradeSlug ? tradeMap.get(matchedTradeSlug) ?? null : null;
         const location = parseLocation(item.location);
-        const salary = parseSalary(item.salary);
+        const salary = parseSalary(item.salary, market.currency);
         const employmentType = parseEmployment(item.type);
         const locationType: "REMOTE" | "ON_SITE" =
           /remote/i.test(item.location || "") ? "REMOTE" : "ON_SITE";
@@ -254,7 +265,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
             externalId,
             sourceUrl: link,
             tradeId: matchedTradeId,
-            country: "United States",
+            country: market.country,
             region: location.region,
             city: location.city,
             salaryMin: salary.salaryMin,
@@ -283,9 +294,10 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
       errors.push(`${tradeConfig.slug}: ${error instanceof Error ? error.message : "Unknown error"}`);
     }
   }
+  }
 
   if (!candidates.length) {
-    return { dryRun, imported, updated, skipped, searches, errors };
+    return { dryRun, imported, updated, skipped, searches, markets: markets.map(({ country }) => country), errors };
   }
 
   let existingIds: Set<string>;
@@ -304,7 +316,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     errors.push(`Database existing-job lookup failed: ${error instanceof Error ? error.message : "Unknown error"}`);
     return {
       dryRun, imported: 0, updated: 0,
-      skipped, searches, failed: candidates.length, errors,
+      skipped, searches, markets: markets.map(({ country }) => country), failed: candidates.length, errors,
     };
   }
 
