@@ -76,6 +76,10 @@ export function MobileNav({
       if (!(target instanceof Node)) return;
       if (!drawerRef.current?.contains(target) && !menuButtonRef.current?.contains(target)) {
         setOpen(false);
+        const clickedControl =
+          target instanceof Element &&
+          target.closest('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        if (!clickedControl) menuButtonRef.current?.focus();
       }
     };
 
