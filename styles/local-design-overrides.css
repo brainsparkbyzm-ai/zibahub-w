@@ -610,3 +610,29 @@ body.zh-app .zh-drawer[hidden] { display: none !important; }
     min-width: 560px;
   }
 }
+
+/* Improve drawer scrolling and safe-area behavior on mobile browsers. */
+@media (max-width: 1180px) {
+  body.zh-app .zh-header .zh-drawer:not([hidden]) {
+    max-height: calc(100dvh - 110px - env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)) !important;
+    overscroll-behavior-y: contain !important;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding-block: 8px;
+  }
+  body.zh-app .zh-header .zh-drawer a:focus-visible {
+    outline: 2px solid #245f85 !important;
+    outline-offset: -2px !important;
+    background: #f1f5f7 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.zh-app .zh-header .zh-drawer,
+  body.zh-app .zh-header .zh-drawer a,
+  body.zh-app .zh-menu {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
