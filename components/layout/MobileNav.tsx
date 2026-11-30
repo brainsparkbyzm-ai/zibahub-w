@@ -56,7 +56,12 @@ export function MobileNav({
         }
         const first = items[0];
         const last = items[items.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
+        const focusIsInsideDrawer = drawerRef.current?.contains(document.activeElement);
+
+        if (!focusIsInsideDrawer) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        } else if (event.shiftKey && document.activeElement === first) {
           event.preventDefault();
           last.focus();
         } else if (!event.shiftKey && document.activeElement === last) {
