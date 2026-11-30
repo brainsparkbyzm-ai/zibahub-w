@@ -126,7 +126,7 @@ export function MobileNav({
         ))}
         {signedIn ? <Link href={accountHref} aria-current={isActive(accountHref) ? "page" : undefined} onClick={() => setOpen(false)}>{accountLabel}</Link> : null}
         {!signedIn ? <Link href="/sign-in" aria-current={isActive("/sign-in") ? "page" : undefined} onClick={() => setOpen(false)}>Sign In</Link> : null}
-        <Link href={postJobHref} onClick={() => setOpen(false)}>Post a Job</Link>
+        <Link href={postJobHref} aria-current={isActive(postJobHref) ? "page" : undefined} onClick={() => setOpen(false)}>Post a Job</Link>
       </nav>
     </>
   );
