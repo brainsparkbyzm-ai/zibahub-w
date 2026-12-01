@@ -10,7 +10,7 @@ export function JobForm({ action, trades, defaults = {} }: { action: string; tra
       <label>Title<input name="title" required defaultValue={defaults.title || ""} /></label>
       <label>Description<textarea name="description" required minLength={40} defaultValue={defaults.description || ""} /></label>
       <label>Trade<select name="tradeId" defaultValue={defaults.tradeId || ""}><option value="">Unspecified</option>{trades.map((trade) => <option key={trade.id} value={trade.id}>{trade.name}</option>)}</select></label>
-      <label>Country<select name="country" defaultValue={defaults.country || "United States"}><option>United States</option><option>United Kingdom</option><option>Canada</option></select></label>
+      <label>Country<select name="country" defaultValue={defaults.country || "United States"}><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Germany</option><option>France</option><option>Netherlands</option><option>Ireland</option><option>Spain</option><option>Italy</option></select></label>
       <label>Region<input name="region" defaultValue={defaults.region || ""} /></label>
       <label>City<input name="city" defaultValue={defaults.city || ""} /></label>
       <label>Minimum pay, major units<input name="salaryMin" type="number" min="0" step="0.01" defaultValue={defaults.salaryMin || ""} /></label>
