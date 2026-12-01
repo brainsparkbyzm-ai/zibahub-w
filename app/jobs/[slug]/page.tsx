@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const job = result.data;
   const location = [job.city, job.region, job.country].filter(Boolean).join(", ");
-  const description = (job.description || `Explore the ${job.title} opportunity at ${employerName}.`)
+  const description = (job.description || `Explore this ${job.title} opportunity with the employer.`)
     .replace(/[#*_`>\[\]()]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
