@@ -54,12 +54,11 @@ export default function ForEmployersPage() {
       <section aria-labelledby="employer-membership">
         <h2 id="employer-membership">Recruitment packages</h2>
         <p>
-          Employer posting and promotional options are shown during the relevant account
-          and checkout flow when available. Contact ZibaHub before purchasing if you need
-          a recurring recruitment arrangement or help onboarding multiple vacancies.
-          Package availability, prices and terms must be confirmed before payment.
+          Start with a free job submission. Featured and Premium visibility upgrades are
+          available as one-time payments for eligible published jobs. See the current
+          configured prices and how approval works on our public pricing page.
         </p>
-        <p><Link href="/sign-up">Start employer registration</Link></p>
+        <p><Link href="/pricing">View employer pricing</Link> · <Link href="/sign-up">Start employer registration</Link></p>
       </section>
     </main>
   );
