@@ -5,7 +5,7 @@ import { DatabaseNotice, EmptyState, SampleBadge } from "@/components/ui/States"
 import { guideCategories } from "@/config/navigation";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Guides", description: "Read practical trade career guides on apprenticeships, certifications, salaries, interviews and choosing your next skilled-trade role.", path: "/guides" });
+export const metadata = pageMeta({ title: "Skilled Trades Career Guides", description: "Read practical trade career guides on apprenticeships, certifications, salaries, interviews and choosing your next skilled-trade role.", path: "/guides" });
 
 export default async function GuidesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;

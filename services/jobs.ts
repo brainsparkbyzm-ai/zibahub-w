@@ -57,8 +57,10 @@ export async function listJobs(query: Record<string, string | undefined>) {
     filters.push({
       OR: [
         { title: { contains: query.q, mode: "insensitive" } },
+        { description: { contains: query.q, mode: "insensitive" } },
         { city: { contains: query.q, mode: "insensitive" } },
-      { externalCompanyName: { contains: query.q, mode: "insensitive" } },
+        { trade: { name: { contains: query.q, mode: "insensitive" } } },
+        { externalCompanyName: { contains: query.q, mode: "insensitive" } },
         { company: { name: { contains: query.q, mode: "insensitive" } } },
       ],
     });

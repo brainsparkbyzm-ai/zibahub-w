@@ -2634,3 +2634,34 @@ body.zh-app .zh-home-refresh .zh-head h2 { line-height:1.12; }
   body.zh-app .zh-home-refresh .zh-job { padding:17px; }
   body.zh-app .zh-home-refresh .zh-trade { min-height:0; }
 }
+
+
+/* Country landing-page shortcuts in the jobs discovery hero. */
+.jobs-country-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0;
+}
+.jobs-country-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid #dce7e4;
+  border-radius: 999px;
+  background: #fff;
+  color: #174e4a;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.jobs-country-link a:hover {
+  border-color: #174e4a;
+  background: #f2f8f6;
+}
+.jobs-country-link a:focus-visible {
+  outline: 2px solid #174e4a;
+  outline-offset: 2px;
+}

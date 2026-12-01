@@ -4,7 +4,7 @@ import { load } from "@/lib/safe";
 import { DatabaseNotice, EmptyState, SampleBadge } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Apprenticeships", description: "Compare skilled-trade apprenticeships by country, trade, provider, city, duration and paid status. Check requirements before applying.", path: "/apprenticeships" });
+export const metadata = pageMeta({ title: "Skilled Trades Apprenticeships", description: "Compare skilled-trade apprenticeships by country, trade, provider, city, duration and paid status. Check requirements before applying.", path: "/apprenticeships" });
 
 export default async function ApprenticeshipsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;

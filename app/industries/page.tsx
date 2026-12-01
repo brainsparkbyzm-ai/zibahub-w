@@ -4,8 +4,7 @@ import { load } from "@/lib/safe";
 import { DatabaseNotice } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({
-  title: "Industry Jobs",
+export const metadata = pageMeta({ title: "Hospitality, Grocery & Fitness Jobs",
   description: "Explore hospitality, grocery retail and fitness trainer opportunities alongside skilled-trade careers.",
   path: "/industries",
 });

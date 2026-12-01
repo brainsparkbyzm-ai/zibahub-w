@@ -16,9 +16,9 @@ const TRADES = [
 ];
 
 const INDUSTRIES = [
-  { slug: "hotels", keyword: "hotel hospitality front desk housekeeping guest services" },
-  { slug: "grocery", keyword: "grocery supermarket cashier stocker produce deli" },
-  { slug: "trainers", keyword: "personal trainer fitness trainer gym instructor fitness coach" },
+  { slug: "hotels", keyword: "hotel hospitality housekeeping front desk guest services hotel manager", titleRule: /\\b(hotel|hospitality|housekeeping|front desk|concierge|guest services|room attendant|resort|hotel manager)\\b/i },
+  { slug: "grocery", keyword: "grocery supermarket cashier stocker produce clerk deli store associate", titleRule: /\\b(grocery|supermarket|cashier|stocker|stocking|produce clerk|deli|store associate|retail grocery|butcher)\\b/i },
+  { slug: "trainers", keyword: "personal trainer fitness trainer gym instructor fitness coach strength coach", titleRule: /\\b(personal trainer|fitness trainer|gym instructor|fitness coach|strength coach|sports coach|training instructor|vocational trainer)\\b/i },
 ];
 
 const TRADE_TITLE_RULES: Record<string, RegExp> = {
@@ -67,12 +67,12 @@ function cleanText(value: string): string {
     .trim();
 }
 
-function parseSalary(value?: string) {
+function parseSalary(value?: string, fallbackCurrency = "USD") {
   if (!value) {
-    return { salaryMin: null, salaryMax: null, salaryCurrency: "USD", salaryType: "UNSPECIFIED" as const };
+    return { salaryMin: null, salaryMax: null, salaryCurrency: fallbackCurrency, salaryType: "UNSPECIFIED" as const };
   }
 
-  const currency = value.includes("£") ? "GBP" : value.includes("€") ? "EUR" : "USD";
+  const currency = value.includes("CA$") || value.includes("C$") ? "CAD" : value.includes("£") ? "GBP" : value.includes("€") ? "EUR" : fallbackCurrency;
   const numbers = [...value.matchAll(/[\d,]+(?:\.\d+)?/g)]
     .map((match) => Number(match[0].replace(/,/g, "")))
     .filter((number) => Number.isFinite(number) && number > 0);
@@ -107,19 +107,56 @@ function parseEmployment(value?: string) {
   return "FULL_TIME" as const;
 }
 
-function parseLocation(value?: string) {
+function parseLocation(value?: string, country?: string) {
   const parts = (value || "").split(",").map((part) => part.trim()).filter(Boolean);
+  const countryAliases: Record<string, string[]> = {
+    "United States": ["united states", "usa", "us"],
+    "United Kingdom": ["united kingdom", "uk", "great britain"],
+    Canada: ["canada"],
+    Germany: ["germany", "deutschland"],
+    France: ["france"],
+    Netherlands: ["netherlands", "the netherlands"],
+    Ireland: ["ireland"],
+    Spain: ["spain"],
+    Italy: ["italy"],
+  };
+  const lastPart = parts[parts.length - 1]?.toLowerCase();
+  if (lastPart && (countryAliases[country || ""] || []).includes(lastPart)) {
+    parts.pop();
+  }
+
+  const rawRegion = parts.length > 1 ? parts[parts.length - 1] : null;
+  const canadianRegions: Record<string, string> = {
+    ON: "Ontario", BC: "British Columbia", AB: "Alberta", QC: "Quebec",
+    MB: "Manitoba", SK: "Saskatchewan", NS: "Nova Scotia", NB: "New Brunswick",
+    NL: "Newfoundland and Labrador", PE: "Prince Edward Island", NT: "Northwest Territories",
+    NU: "Nunavut", YT: "Yukon",
+  };
+  const region = country === "Canada" && rawRegion
+    ? canadianRegions[rawRegion.toUpperCase()] || rawRegion
+    : rawRegion;
+
   return {
     city: parts.length > 1 ? parts.slice(0, -1).join(", ") : parts[0] || null,
-    region: parts.length > 1 ? parts[parts.length - 1] : null,
+    region,
   };
 }
 
 export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
   const dryRun = options.dryRun ?? false;
-  const key = process.env.JOOBLE_API_KEY;
+  const markets = [
+    { country: "United States", host: "jooble.org", key: process.env.JOOBLE_API_KEY, currency: "USD" },
+    { country: "United Kingdom", host: "uk.jooble.org", key: process.env.JOOBLE_UK_API_KEY, currency: "GBP" },
+    { country: "Canada", host: "ca.jooble.org", key: process.env.JOOBLE_CA_API_KEY, currency: "CAD" },
+    { country: "Germany", host: "de.jooble.org", key: process.env.JOOBLE_DE_API_KEY, currency: "EUR" },
+    { country: "France", host: "fr.jooble.org", key: process.env.JOOBLE_FR_API_KEY, currency: "EUR" },
+    { country: "Netherlands", host: "nl.jooble.org", key: process.env.JOOBLE_NL_API_KEY, currency: "EUR" },
+    { country: "Ireland", host: "ie.jooble.org", key: process.env.JOOBLE_IE_API_KEY, currency: "EUR" },
+    { country: "Spain", host: "es.jooble.org", key: process.env.JOOBLE_ES_API_KEY, currency: "EUR" },
+    { country: "Italy", host: "it.jooble.org", key: process.env.JOOBLE_IT_API_KEY, currency: "EUR" },
+  ].filter((market) => Boolean(market.key));
 
-  if (!key) throw new Error("JOOBLE_API_KEY is not configured.");
+  if (!markets.length) throw new Error("No Jooble country API keys are configured.");
 
   let imported = 0;
   let updated = 0;
@@ -163,27 +200,32 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     }
   }
 
+  // Trade and industry searches remain separate. Industry jobs have no tradeId;
+  // the /jobs?sector=... pages classify them by their verified job-title terms.
   const importSearches = [
-    ...TRADES.map((item) => ({ ...item, tradeId: tradeMap.get(item.slug) })),
-    ...INDUSTRIES.map((item) => ({ ...item, tradeId: null as string | null })),
+    ...TRADES.map((item) => ({ ...item, kind: "trade" as const, tradeId: tradeMap.get(item.slug) })),
+    ...INDUSTRIES.map((item) => ({ ...item, kind: "industry" as const, tradeId: null })),
   ];
 
+  for (const market of markets) {
   for (const tradeConfig of importSearches) {
     const tradeId = tradeConfig.tradeId;
 
-    if (tradeId === undefined) {
+    if (tradeConfig.kind === "trade" && !tradeId) {
       errors.push(`Trade not found: ${tradeConfig.slug}`);
       continue;
     }
 
     try {
-      for (let page = 1; page <= 3; page++) {
-      const response = await fetch(`https://jooble.org/api/${key}`, {
+      // Each country has its own Jooble key and daily quota. Keep each key to
+      // 13 searches × 5 pages = at most 65 requests per daily run.
+      for (let page = 1; page <= 5; page++) {
+      const response = await fetch(`https://${market.host}/api/${market.key}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           keywords: tradeConfig.keyword,
-          location: "United States",
+          location: market.country,
           page,
           ResultOnPage: 50,
           companysearch: false,
@@ -192,7 +234,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
       });
 
       if (!response.ok) {
-        errors.push(`Jooble ${tradeConfig.slug}: HTTP ${response.status}`);
+        errors.push(`Jooble ${market.country} / ${tradeConfig.slug}: HTTP ${response.status}`);
         break;
       }
 
@@ -224,7 +266,8 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
           continue;
         }
 
-        const externalId = createHash("sha256").update(link).digest("hex");
+        // Preserve legacy US IDs so the expanded importer updates existing US rows instead of duplicating them.
+        const externalId = createHash("sha256").update(market.country === "United States" ? link : `${market.country}|${link}`).digest("hex");
 
         if (seenExternalIds.has(externalId)) {
           skipped++;
@@ -232,10 +275,20 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
         }
         seenExternalIds.add(externalId);
 
+        // Strict category gate: actual job titles must match the exact trade
+        // or industry being searched; never infer category from query alone.
         const matchedTradeSlug = matchTradeSlug(title);
-        const matchedTradeId = matchedTradeSlug ? tradeMap.get(matchedTradeSlug) ?? null : null;
-        const location = parseLocation(item.location);
-        const salary = parseSalary(item.salary);
+        if (tradeConfig.kind === "trade" && matchedTradeSlug !== tradeConfig.slug) {
+          skipped++;
+          continue;
+        }
+        if (tradeConfig.kind === "industry" && !tradeConfig.titleRule.test(title)) {
+          skipped++;
+          continue;
+        }
+        const matchedTradeId = tradeConfig.kind === "trade" ? tradeMap.get(matchedTradeSlug || "") ?? null : null;
+        const location = parseLocation(item.location, market.country);
+        const salary = parseSalary(item.salary, market.currency);
         const employmentType = parseEmployment(item.type);
         const locationType: "REMOTE" | "ON_SITE" =
           /remote/i.test(item.location || "") ? "REMOTE" : "ON_SITE";
@@ -252,7 +305,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
             externalId,
             sourceUrl: link,
             tradeId: matchedTradeId,
-            country: "United States",
+            country: market.country,
             region: location.region,
             city: location.city,
             salaryMin: salary.salaryMin,
@@ -276,14 +329,16 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
           },
         });
       }
+      if (typeof payload.totalCount === "number" && page * 50 >= payload.totalCount) break;
       }
     } catch (error) {
-      errors.push(`${tradeConfig.slug}: ${error instanceof Error ? error.message : "Unknown error"}`);
+      errors.push(`Jooble ${market.country} / ${tradeConfig.slug}: ${error instanceof Error ? error.message : "Unknown error"}`);
     }
+  }
   }
 
   if (!candidates.length) {
-    return { dryRun, imported, updated, skipped, searches, errors };
+    return { dryRun, imported, updated, skipped, searches, markets: markets.map(({ country }) => country), errors };
   }
 
   let existingIds: Set<string>;
@@ -302,7 +357,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     errors.push(`Database existing-job lookup failed: ${error instanceof Error ? error.message : "Unknown error"}`);
     return {
       dryRun, imported: 0, updated: 0,
-      skipped, searches, failed: candidates.length, errors,
+      skipped, searches, markets: markets.map(({ country }) => country), failed: candidates.length, errors,
     };
   }
 
@@ -337,5 +392,5 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     }
   }
 
-  return { dryRun, imported, updated, skipped, searches, errors };
+  return { dryRun, imported, updated, skipped, searches, markets: markets.map(({ country }) => country), errors };
 }

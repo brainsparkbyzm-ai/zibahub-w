@@ -6,7 +6,7 @@ import { DatabaseNotice, EmptyState, SampleBadge } from "@/components/ui/States"
 import { money } from "@/lib/format";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Training", description: "Compare skilled-trade courses and certifications by trade, country and delivery format. Check provider details, fees and qualification outcomes.", path: "/training" });
+export const metadata = pageMeta({ title: "Trade Training Courses & Certifications", description: "Compare skilled-trade courses and certifications by trade, country and delivery format. Check provider details, fees and qualification outcomes.", path: "/training" });
 
 export default async function TrainingPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;

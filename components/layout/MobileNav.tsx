@@ -36,18 +36,18 @@ export function MobileNav({
 
   return (
     <>
-      <button className="zh-menu" type="button" aria-expanded={open} aria-controls="zh-mobile-nav" onClick={() => setOpen((value) => !value)}>
+      <button className="zh-menu" type="button" aria-expanded={open} aria-haspopup="true" aria-controls="zh-mobile-nav" onClick={() => setOpen((value) => !value)}>
         Menu
       </button>
       {open ? (
-        <div id="zh-mobile-nav" className="zh-drawer" role="dialog" aria-label="Mobile navigation">
+        <nav id="zh-mobile-nav" className="zh-drawer" aria-label="Mobile navigation">
           {links.map(([href, label]) => (
             <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>
           ))}
           {signedIn ? <Link href={accountHref} onClick={() => setOpen(false)}>{accountLabel}</Link> : null}
-          <Link href="/sign-in" onClick={() => setOpen(false)}>Sign In</Link>
+          {!signedIn ? <Link href="/sign-in" onClick={() => setOpen(false)}>Sign In</Link> : null}
           <Link href="/employer/jobs/new" onClick={() => setOpen(false)}>Post a Job</Link>
-        </div>
+        </nav>
       ) : null}
     </>
   );

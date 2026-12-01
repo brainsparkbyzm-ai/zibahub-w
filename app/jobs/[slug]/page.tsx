@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPublicJob, recordJobView } from "@/services/jobs";
+import { getPublicJob, listJobs, recordJobView } from "@/services/jobs";
 import { load } from "@/lib/safe";
 import { DatabaseNotice, SampleBadge } from "@/components/ui/States";
 import { renderMarkdown } from "@/lib/markdown";
@@ -32,12 +32,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const roleTitle = job.title.replace(/\s+/g, " ").trim();
   const localContext = [job.city, job.region].filter(Boolean).join(", ");
-  const titleWithLocation = localContext ? `${roleTitle} in ${localContext}` : roleTitle;
-  const conciseTitle = titleWithLocation.length <= 50
-    ? titleWithLocation
-    : roleTitle.length <= 50
-      ? roleTitle
-      : `${roleTitle.slice(0, 49).trimEnd()}…`;
+  const hasSalary = job.salaryMin != null || job.salaryMax != null;
+  const salaryContext = hasSalary
+    ? salaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryType)
+    : "";
+  const listingRef = job.slug.slice(-5).toUpperCase();
+  const uniqueContext = [localContext, salaryContext || employerName, `Ref ${listingRef}`].filter(Boolean).join(" · ");
+  const maxRoleLength = Math.max(16, 58 - uniqueContext.length - 3);
+  const conciseRole = roleTitle.length > maxRoleLength
+    ? `${roleTitle.slice(0, maxRoleLength - 1).trimEnd()}…`
+    : roleTitle;
+  const conciseTitle = uniqueContext
+    ? `${conciseRole} · ${uniqueContext}`
+    : conciseRole;
 
   return pageMeta({
     title: conciseTitle,
@@ -52,6 +59,10 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
   if (!result.data) notFound();
   const job = result.data;
   const employerName = job.externalCompanyName || job.company?.name || "Employer";
+  const hasSalary = job.salaryMin != null || job.salaryMax != null;
+  const tradeSlug = job.trade?.slug;
+  const relatedResult = tradeSlug ? await load(() => listJobs({ trade: tradeSlug, page: "1" })) : null;
+  const relatedJobs = relatedResult?.ok ? relatedResult.data.jobs.filter((item) => item.slug !== job.slug).slice(0, 3) : [];
   await recordJobView(job.id).catch(() => undefined);
   const schema = job.isSeed ? null : {
     "@context": "https://schema.org",
@@ -61,7 +72,25 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
     datePosted: job.postedAt.toISOString(),
     employmentType: job.employmentType,
     hiringOrganization: { "@type": "Organization", name: employerName },
-    jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.city || undefined, addressRegion: job.region || undefined, addressCountry: job.country } },
+    ...(job.locationType === "REMOTE" ? {
+      jobLocationType: "TELECOMMUTE",
+      applicantLocationRequirements: { "@type": "Country", name: job.country },
+    } : {
+      jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.city || undefined, addressRegion: job.region || undefined, addressCountry: job.country } },
+    }),
+    ...(job.expiresAt ? { validThrough: job.expiresAt.toISOString() } : {}),
+    ...(hasSalary ? {
+      baseSalary: {
+        "@type": "MonetaryAmount",
+        currency: job.salaryCurrency,
+        value: {
+          "@type": "QuantitativeValue",
+          ...(job.salaryMin != null ? { minValue: job.salaryMin / 100 } : {}),
+          ...(job.salaryMax != null ? { maxValue: job.salaryMax / 100 } : {}),
+          ...(job.salaryType === "HOURLY" ? { unitText: "HOUR" } : job.salaryType === "DAILY" ? { unitText: "DAY" } : job.salaryType === "ANNUAL" ? { unitText: "YEAR" } : {}),
+        },
+      },
+    } : {}),
   };
   return (
     <div className="shell page">
@@ -77,6 +106,12 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
         <span>Posted {formatDate(job.postedAt)}</span>
       </p>
       <p><strong>{salaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryType)}</strong></p>
+      <section className="card" aria-labelledby="role-details-title">
+        <h2 id="role-details-title">Role details and application checks</h2>
+        <p>This listing is categorized as {job.trade?.name || job.title} in {[job.city, job.region, job.country].filter(Boolean).join(", ") || job.country}. The stated work arrangement is {titleCaseEnum(job.locationType)} and the employment type is {titleCaseEnum(job.employmentType)}. {hasSalary ? `Advertised pay: ${salaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryType)}.` : "Pay is not listed; confirm the rate, currency and pay frequency with the employer before accepting an offer."}</p>
+        <p>Use the employer-provided description and requirements to confirm any required licence or certification, relevant experience, shift pattern, travel, tools and safety expectations. These details vary by employer and local rules; ZibaHub does not infer qualifications that are not stated in the listing. Check the application destination and closing date before sharing personal information.</p>
+        {job.sourceUrl ? <p><a href={job.sourceUrl} target="_blank" rel="nofollow noopener noreferrer">View original job listing</a></p> : null}
+      </section>
       {job.isSeed ? <div className="notice">Sample listing for development. Do not treat the employer, pay, or requirements as a verified opening.</div> : null}
       <div className="grid-2">
         <article className="prose card" dangerouslySetInnerHTML={{ __html: renderMarkdown(job.description) }} />
@@ -93,6 +128,21 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
           </form>
         </aside>
       </div>
+      {relatedJobs.length ? (
+        <section className="card" aria-labelledby="related-jobs-title">
+          <h2 id="related-jobs-title">More {job.trade?.name || "skilled trade"} jobs</h2>
+          <p>Explore other active openings in this trade. Compare each employer, location, pay details and requirements before applying.</p>
+          <ul>
+            {relatedJobs.map((related) => (
+              <li key={related.slug}>
+                <Link href={`/jobs/${related.slug}`}>{related.title}</Link>
+                {" — "}{[related.city, related.region, related.country].filter(Boolean).join(", ")}
+                {" · "}{salaryRange(related.salaryMin, related.salaryMax, related.salaryCurrency, related.salaryType)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {job.requirements ? <section className="card"><h2>Requirements</h2><div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(job.requirements) }} /></section> : null}
       {job.benefits ? <section className="card"><h2>Benefits</h2><div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(job.benefits) }} /></section> : null}
       {job.skills.length ? <p className="chips">{job.skills.map((skill) => <span className="chip" key={skill}>{skill}</span>)}</p> : null}

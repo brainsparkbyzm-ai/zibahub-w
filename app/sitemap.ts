@@ -10,6 +10,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     "",
     "/jobs",
+    "/jobs-in-canada",
+    "/jobs-in-usa",
+    "/jobs-in-uk",
+    "/jobs-in-germany",
+    "/jobs-in-france",
+    "/jobs-in-netherlands",
+    "/jobs-in-ireland",
+    "/jobs-in-spain",
+    "/jobs-in-italy",
     "/industries",
     "/trades",
     "/apprenticeships",
@@ -32,6 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const [
       jobs,
       trades,
+      salaryTrades,
       guides,
       courses,
       apprenticeships,
@@ -52,6 +62,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }),
       db.trade.findMany({
         where: { status: "PUBLISHED" },
+        select: { slug: true, updatedAt: true },
+      }),
+      db.trade.findMany({
+        where: { status: "PUBLISHED", salaryBands: { some: { isSeed: false } } },
         select: { slug: true, updatedAt: true },
       }),
       db.guide.findMany({
@@ -90,7 +104,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: `${brand.url}/trades/${row.slug}`,
         lastModified: row.updatedAt,
       })),
-      ...trades.map((row) => ({
+      ...salaryTrades.map((row) => ({
         url: `${brand.url}/salaries/${row.slug}`,
         lastModified: row.updatedAt,
       })),
