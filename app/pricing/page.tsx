@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getJobPricing } from "@/lib/payments";
+import { defaultPricing, getJobPricing } from "@/lib/payments";
 import { money } from "@/lib/format";
 import { pageMeta } from "@/lib/seo";
 
@@ -10,7 +10,7 @@ export const metadata = pageMeta({
 });
 
 export default async function PricingPage() {
-  const pricing = await getJobPricing();
+  const pricing = await getJobPricing().catch(() => defaultPricing);
   return (
     <main className="shell page">
       <header className="jobs-hero">
