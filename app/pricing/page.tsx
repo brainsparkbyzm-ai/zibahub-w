@@ -21,7 +21,7 @@ export default async function PricingPage() {
         </div>
       </header>
 
-      <section className="grid grid-3" aria-label="Employer job posting options">
+      <section className="pricing-grid" aria-label="Employer job posting options">
         <article className="card">
           <h2>Free</h2>
           <p className="page-title">{money(pricing.FREE, pricing.currency)}</p>
