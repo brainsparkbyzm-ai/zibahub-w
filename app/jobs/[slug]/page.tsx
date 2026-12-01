@@ -56,6 +56,45 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
   const job = result.data;
   const employerName = job.externalCompanyName || job.company?.name || "Employer";
   const hasSalary = job.salaryMin != null || job.salaryMax != null;
+  const jobDescriptionHtml = renderMarkdown(job.description);
+  const salaryUnit = job.salaryType === "HOURLY"
+    ? "HOUR"
+    : job.salaryType === "DAILY"
+      ? "DAY"
+      : job.salaryType === "ANNUAL"
+        ? "YEAR"
+        : null;
+  // Google requires JobPosting baseSalary to be employer-provided. External
+  // feed salary estimates are not asserted as employer-provided ZibaHub data.
+  const baseSalary = job.companyId && salaryUnit && hasSalary
+    ? {
+        "@type": "MonetaryAmount",
+        currency: job.salaryCurrency,
+        value: {
+          "@type": "QuantitativeValue",
+          ...(job.salaryMin != null ? { minValue: job.salaryMin / 100 } : {}),
+          ...(job.salaryMax != null ? { maxValue: job.salaryMax / 100 } : {}),
+          unitText: salaryUnit,
+        },
+      }
+    : undefined;
+  const employmentTypeSchema: Record<string, { employmentType: string }> = {
+    FULL_TIME: { employmentType: "FULL_TIME" },
+    PART_TIME: { employmentType: "PART_TIME" },
+    CONTRACT: { employmentType: "CONTRACTOR" },
+    TEMPORARY: { employmentType: "TEMPORARY" },
+    SEASONAL: { employmentType: "TEMPORARY" },
+    // APPRENTICESHIP is intentionally omitted: Google does not support it.
+  };
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: brand.url },
+      { "@type": "ListItem", position: 2, name: "Jobs", item: `${brand.url}/jobs` },
+      { "@type": "ListItem", position: 3, name: job.title, item: `${brand.url}/jobs/${job.slug}` },
+    ],
+  };
   const tradeSlug = job.trade?.slug;
   const relatedResult = tradeSlug ? await load(() => listJobs({ trade: tradeSlug, page: "1" })) : null;
   const relatedJobs = relatedResult?.ok ? relatedResult.data.jobs.filter((item) => item.slug !== job.slug).slice(0, 3) : [];
@@ -64,33 +103,44 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
     "@context": "https://schema.org",
     "@type": "JobPosting",
     title: job.title,
-    description: job.description,
+    description: jobDescriptionHtml,
     datePosted: job.postedAt.toISOString(),
-    employmentType: job.employmentType,
-    hiringOrganization: { "@type": "Organization", name: employerName },
+    ...(job.expiresAt ? { validThrough: job.expiresAt.toISOString() } : {}),
+    ...(employmentTypeSchema[job.employmentType] || {}),
+    ...(job.externalId ? {
+      identifier: {
+        "@type": "PropertyValue",
+        name: employerName,
+        value: job.externalId,
+      },
+    } : {}),
+    ...(baseSalary ? { baseSalary } : {}),
     ...(job.locationType === "REMOTE" ? {
       jobLocationType: "TELECOMMUTE",
       applicantLocationRequirements: { "@type": "Country", name: job.country },
-    } : {
-      jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.city || undefined, addressRegion: job.region || undefined, addressCountry: job.country } },
-    }),
-    ...(job.expiresAt ? { validThrough: job.expiresAt.toISOString() } : {}),
-    ...(hasSalary ? {
-      baseSalary: {
-        "@type": "MonetaryAmount",
-        currency: job.salaryCurrency,
-        value: {
-          "@type": "QuantitativeValue",
-          ...(job.salaryMin != null ? { minValue: job.salaryMin / 100 } : {}),
-          ...(job.salaryMax != null ? { maxValue: job.salaryMax / 100 } : {}),
-          ...(job.salaryType === "HOURLY" ? { unitText: "HOUR" } : job.salaryType === "DAILY" ? { unitText: "DAY" } : job.salaryType === "ANNUAL" ? { unitText: "YEAR" } : {}),
+    } : {}),
+    hiringOrganization: {
+      "@type": "Organization",
+      name: employerName,
+      ...(job.company?.website ? { sameAs: job.company.website } : {}),
+    },
+    ...(job.locationType !== "REMOTE" ? {
+      jobLocation: {
+        "@type": "Place",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: job.city || undefined,
+          addressRegion: job.region || undefined,
+          addressCountry: job.country,
         },
       },
     } : {}),
+    directApply: job.applicationMethod === "ONSITE",
   };
   return (
     <div className="shell page">
       {schema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /> : null}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <p className="kicker">{job.trade?.name || "Trade role"}</p>
       <h1 className="page-title">{job.title}</h1>
       <p className="meta">
@@ -142,6 +192,17 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
       {job.requirements ? <section className="card"><h2>Requirements</h2><div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(job.requirements) }} /></section> : null}
       {job.benefits ? <section className="card"><h2>Benefits</h2><div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(job.benefits) }} /></section> : null}
       {job.skills.length ? <p className="chips">{job.skills.map((skill) => <span className="chip" key={skill}>{skill}</span>)}</p> : null}
+      {job.trade ? (
+        <nav className="card" aria-label="Related career resources">
+          <h2>Explore this trade</h2>
+          <p>Learn about the career path, compare pay and discover training routes related to this vacancy.</p>
+          <div className="chips">
+            <Link className="chip" href={`/trades/${job.trade.slug}`}>Trade career guide</Link>
+            <Link className="chip" href={`/salaries/${job.trade.slug}`}>Salary information</Link>
+            <Link className="chip" href="/apprenticeships">Apprenticeships</Link>
+          </div>
+        </nav>
+      ) : null}
     </div>
   );
 }
