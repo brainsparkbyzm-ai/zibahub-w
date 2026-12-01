@@ -5,7 +5,7 @@ import { JobList } from "@/components/jobs/JobList";
 import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Jobs in the USA | Skilled Trades & Apprenticeships", description: "Find skilled trades jobs across the United States. Explore electrician, HVAC, plumbing, welding, carpentry and construction opportunities.", path: "/jobs-in-usa" });
+export const metadata = pageMeta({ title: "Skilled Trades Jobs in USA", description: "Find skilled trades jobs across the United States. Explore electrician, HVAC, plumbing, welding, carpentry and construction opportunities.", path: "/jobs-in-usa" });
 
 const trades = [
   ["Electrician jobs", "electrician"],
