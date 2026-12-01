@@ -16,9 +16,9 @@ const TRADES = [
 ];
 
 const INDUSTRIES = [
-  { slug: "hotels", keyword: "hotel hospitality housekeeping front desk guest services hotel manager", titleRule: /\\b(hotel|hospitality|housekeeping|front desk|concierge|guest services|room attendant|resort|hotel manager)\\b/i },
-  { slug: "grocery", keyword: "grocery supermarket cashier stocker produce clerk deli store associate", titleRule: /\\b(grocery|supermarket|cashier|stocker|stocking|produce clerk|deli|store associate|retail grocery|butcher)\\b/i },
-  { slug: "trainers", keyword: "personal trainer fitness trainer gym instructor fitness coach strength coach", titleRule: /\\b(personal trainer|fitness trainer|gym instructor|fitness coach|strength coach|sports coach|training instructor|vocational trainer)\\b/i },
+  { slug: "hotels", keyword: "hotel hospitality housekeeping front desk guest services hotel manager", titleRule: /\b(hotel|hospitality|housekeeping|front desk|concierge|guest services|room attendant|resort|hotel manager)\b/i },
+  { slug: "grocery", keyword: "grocery supermarket cashier stocker produce clerk deli store associate", titleRule: /\b(grocery|supermarket|cashier|stocker|stocking|produce clerk|deli|store associate|retail grocery|butcher)\b/i },
+  { slug: "trainers", keyword: "personal trainer fitness trainer gym instructor fitness coach strength coach", titleRule: /\b(personal trainer|fitness trainer|gym instructor|fitness coach|strength coach|sports coach|training instructor|vocational trainer)\b/i },
 ];
 
 const TRADE_TITLE_RULES: Record<string, RegExp> = {
@@ -217,9 +217,9 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     }
 
     try {
-      // Each country has its own Jooble key and daily quota. Keep each key to
-      // 13 searches × 5 pages = at most 65 requests per daily run.
-      for (let page = 1; page <= 5; page++) {
+      // Each country has its own Jooble key and daily quota. Keep each key below
+      // the documented 100 requests/day: 13 searches × at most 7 pages = 91 calls.
+      for (let page = 1; page <= 7; page++) {
       const response = await fetch(`https://${market.host}/api/${market.key}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
