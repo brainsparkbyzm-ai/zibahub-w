@@ -15,6 +15,12 @@ const TRADES = [
   { slug: "industrial-maintenance", keyword: "industrial maintenance technician millwright maintenance mechanic" },
 ];
 
+const INDUSTRIES = [
+  { slug: "hotels", keyword: "hotel hospitality housekeeping front desk guest services hotel manager", titleRule: /\\b(hotel|hospitality|housekeeping|front desk|concierge|guest services|room attendant|resort|hotel manager)\\b/i },
+  { slug: "grocery", keyword: "grocery supermarket cashier stocker produce clerk deli store associate", titleRule: /\\b(grocery|supermarket|cashier|stocker|stocking|produce clerk|deli|store associate|retail grocery|butcher)\\b/i },
+  { slug: "trainers", keyword: "personal trainer fitness trainer gym instructor fitness coach strength coach", titleRule: /\\b(personal trainer|fitness trainer|gym instructor|fitness coach|strength coach|sports coach|training instructor|vocational trainer)\\b/i },
+];
+
 const TRADE_TITLE_RULES: Record<string, RegExp> = {
   electrician: /\b(electrician|electrical apprentice|electrical technician|journeyman wireman|wireman)\b/i,
   hvac: /\b(hvac|heating and cooling|refrigeration technician|air conditioning technician)\b/i,
@@ -194,16 +200,18 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     }
   }
 
-  // Import only the ten supported trade categories. The current Job schema has
-  // no industry field, so importing hotels/grocery/trainers here would create
-  // uncategorized jobs and mix unrelated listings into the main trade feed.
-  const importSearches = TRADES.map((item) => ({ ...item, tradeId: tradeMap.get(item.slug) }));
+  // Trade and industry searches remain separate. Industry jobs have no tradeId;
+  // the /jobs?sector=... pages classify them by their verified job-title terms.
+  const importSearches = [
+    ...TRADES.map((item) => ({ ...item, kind: "trade" as const, tradeId: tradeMap.get(item.slug) })),
+    ...INDUSTRIES.map((item) => ({ ...item, kind: "industry" as const, tradeId: null })),
+  ];
 
   for (const market of markets) {
   for (const tradeConfig of importSearches) {
     const tradeId = tradeConfig.tradeId;
 
-    if (tradeId === undefined) {
+    if (tradeConfig.kind === "trade" && !tradeId) {
       errors.push(`Trade not found: ${tradeConfig.slug}`);
       continue;
     }
@@ -267,14 +275,18 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
         }
         seenExternalIds.add(externalId);
 
-        // Strict category gate: never save a result under a search category
-        // unless its actual title matches that same trade.
+        // Strict category gate: actual job titles must match the exact trade
+        // or industry being searched; never infer category from query alone.
         const matchedTradeSlug = matchTradeSlug(title);
-        if (matchedTradeSlug !== tradeConfig.slug) {
+        if (tradeConfig.kind === "trade" && matchedTradeSlug !== tradeConfig.slug) {
           skipped++;
           continue;
         }
-        const matchedTradeId = tradeMap.get(matchedTradeSlug) ?? null;
+        if (tradeConfig.kind === "industry" && !tradeConfig.titleRule.test(title)) {
+          skipped++;
+          continue;
+        }
+        const matchedTradeId = tradeConfig.kind === "trade" ? tradeMap.get(matchedTradeSlug || "") ?? null : null;
         const location = parseLocation(item.location, market.country);
         const salary = parseSalary(item.salary, market.currency);
         const employmentType = parseEmployment(item.type);
