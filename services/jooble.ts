@@ -200,10 +200,10 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     }
   }
 
-  const importSearches = [
-    ...TRADES.map((item) => ({ ...item, tradeId: tradeMap.get(item.slug) })),
-    ...INDUSTRIES.map((item) => ({ ...item, tradeId: null as string | null })),
-  ];
+  // Import only the ten supported trade categories. The current Job schema has
+  // no industry field, so importing hotels/grocery/trainers here would create
+  // uncategorized jobs and mix unrelated listings into the main trade feed.
+  const importSearches = TRADES.map((item) => ({ ...item, tradeId: tradeMap.get(item.slug) }));
 
   for (const market of markets) {
   for (const tradeConfig of importSearches) {
@@ -239,6 +239,9 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
       const payload = await response.json() as { jobs?: JoobleJob[]; totalCount?: number };
       searches++;
       if (!payload.jobs?.length) break;
+      if (typeof payload.totalCount === "number" && page * 50 >= payload.totalCount) {
+        // Do not spend the market quota requesting pages beyond the available results.
+      }
 
       for (const item of payload.jobs || []) {
         const title = cleanText(item.title || "");
@@ -273,8 +276,14 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
         }
         seenExternalIds.add(externalId);
 
+        // Strict category gate: never save a result under a search category
+        // unless its actual title matches that same trade.
         const matchedTradeSlug = matchTradeSlug(title);
-        const matchedTradeId = matchedTradeSlug ? tradeMap.get(matchedTradeSlug) ?? null : null;
+        if (matchedTradeSlug !== tradeConfig.slug) {
+          skipped++;
+          continue;
+        }
+        const matchedTradeId = tradeMap.get(matchedTradeSlug) ?? null;
         const location = parseLocation(item.location, market.country);
         const salary = parseSalary(item.salary, market.currency);
         const employmentType = parseEmployment(item.type);
@@ -317,6 +326,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
           },
         });
       }
+      if (typeof payload.totalCount === "number" && page * 50 >= payload.totalCount) break;
       }
     } catch (error) {
       errors.push(`Jooble ${market.country} / ${tradeConfig.slug}: ${error instanceof Error ? error.message : "Unknown error"}`);
