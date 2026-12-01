@@ -3,7 +3,7 @@
   "crons": [
     {
       "path": "/api/cron/jooble",
-      "schedule": "20 17 * * *"
+      "schedule": "0 3 * * *"
     },
     {
       "path": "/api/cron/alerts",
