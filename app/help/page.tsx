@@ -20,7 +20,7 @@ const faqs = [
 
 export default function HelpPage() {
   return (
-    <main className="shell page prose">
+    <div className="shell page prose">
       <p className="kicker jobs-kicker">ZibaHub support</p>
       <h1 className="page-title">Help centre and frequently asked questions</h1>
       <p>Quick answers for candidates and employers using ZibaHub.</p>
@@ -31,6 +31,6 @@ export default function HelpPage() {
         </section>
       ))}
       <p><Link href="/sign-in">Sign in</Link> · <Link href="/sign-up">Create an account</Link> · <Link href="/pricing">Employer pricing</Link> · <Link href="/for-employers">Employer guide</Link></p>
-    </main>
+    </div>
   );
 }
