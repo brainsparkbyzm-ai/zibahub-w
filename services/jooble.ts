@@ -15,12 +15,6 @@ const TRADES = [
   { slug: "industrial-maintenance", keyword: "industrial maintenance technician millwright maintenance mechanic" },
 ];
 
-const INDUSTRIES = [
-  { slug: "hotels", keyword: "hotel hospitality front desk housekeeping guest services" },
-  { slug: "grocery", keyword: "grocery supermarket cashier stocker produce deli" },
-  { slug: "trainers", keyword: "personal trainer fitness trainer gym instructor fitness coach" },
-];
-
 const TRADE_TITLE_RULES: Record<string, RegExp> = {
   electrician: /\b(electrician|electrical apprentice|electrical technician|journeyman wireman|wireman)\b/i,
   hvac: /\b(hvac|heating and cooling|refrigeration technician|air conditioning technician)\b/i,
@@ -239,9 +233,6 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
       const payload = await response.json() as { jobs?: JoobleJob[]; totalCount?: number };
       searches++;
       if (!payload.jobs?.length) break;
-      if (typeof payload.totalCount === "number" && page * 50 >= payload.totalCount) {
-        // Do not spend the market quota requesting pages beyond the available results.
-      }
 
       for (const item of payload.jobs || []) {
         const title = cleanText(item.title || "");
