@@ -9,7 +9,7 @@ export const metadata = pageMeta({
 
 export default function AboutPage() {
   return (
-    <main className="shell page prose">
+    <div className="shell page prose">
       <p className="kicker jobs-kicker">About ZibaHub</p>
       <h1 className="page-title">A clearer place to explore skilled-trade careers</h1>
       <p>ZibaHub is an online careers platform focused on skilled trades and the people and employers who work across them. It brings job listings, employer-submitted vacancies, apprenticeships, training, salary information, career guides and practical tools into one place.</p>
@@ -27,6 +27,6 @@ export default function AboutPage() {
         <li>Do not promise employment, interviews or outcomes from using the platform.</li>
       </ul>
       <p><Link href="/jobs">Explore jobs</Link> · <Link href="/for-employers">Employer information</Link> · <Link href="/help">Help and FAQs</Link></p>
-    </main>
+    </div>
   );
 }
