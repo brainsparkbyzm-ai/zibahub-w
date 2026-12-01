@@ -29,10 +29,10 @@ export function SiteFooter() {
 
 function FooterCol({ title, links, split = false }: { title: string; links: string[][]; split?: boolean }) {
   return (
-    <div className={split ? "zh-foot-col split" : "zh-foot-col"}>
+    <nav className={split ? "zh-foot-col split" : "zh-foot-col"} aria-label={title}>
       <strong>{title}</strong>
       {links.map(([label, href]) => <Link key={label} href={href}>{label}</Link>)}
-    </div>
+    </nav>
   );
 }
 

@@ -590,3 +590,129 @@ body.zh-app :where(code, pre, kbd, samp, .font-mono) {
     display: none !important;
   }
 }
+
+
+/* Accessible mobile drawer: respect the hidden state despite drawer display rules. */
+body.zh-app .zh-drawer[hidden] { display: none !important; }
+
+@media (max-width: 600px) {
+  body.zh-app .zh-nav-actions > .zh-tool { display: none !important; }
+}
+
+
+/* Keep the sign-in/account action visible on compact screens.
+   Post a Job remains available inside the mobile navigation drawer. */
+@media (max-width: 720px) {
+  body.zh-app .zh-header-actions > .zh-signin,
+  body.zh-app .zh-header-actions > .zh-account-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 36px !important;
+    padding: 0 9px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+  body.zh-app .zh-header-actions > .zh-post {
+    display: none !important;
+  }
+}
+
+
+/* Render the mobile navigation as an overlay, not as a flex-row item. */
+@media (max-width: 1180px) {
+  body.zh-app .zh-nav {
+    position: relative !important;
+  }
+  body.zh-app .zh-header .zh-drawer:not([hidden]) {
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    right: 0 !important;
+    z-index: 1001 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    width: min(340px, calc(100vw - 24px)) !important;
+    max-height: calc(100vh - 110px) !important;
+    max-height: calc(100dvh - 110px) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    padding: 8px !important;
+    border-radius: 14px !important;
+  }
+  body.zh-app .zh-header .zh-drawer a {
+    flex: 0 0 auto !important;
+    border-radius: 8px !important;
+    text-decoration: none !important;
+  }
+  body.zh-app .zh-header .zh-drawer a:hover,
+  body.zh-app .zh-header .zh-drawer a[aria-current="page"] {
+    background: #f1f5f7 !important;
+  }
+}
+
+
+/* Keep wide data tables usable on phones without widening the page. */
+@media (max-width: 760px) {
+  body.zh-app main :where(.table-wrap) {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-inline: contain;
+  }
+  body.zh-app main .table-wrap > table {
+    min-width: 560px;
+  }
+}
+
+/* Improve drawer scrolling and safe-area behavior on mobile browsers. */
+@media (max-width: 1180px) {
+  body.zh-app .zh-header .zh-drawer:not([hidden]) {
+    max-height: calc(100dvh - 110px - env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)) !important;
+    overscroll-behavior-y: contain !important;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding-block: 8px;
+  }
+  body.zh-app .zh-header .zh-drawer a:focus-visible {
+    outline: 2px solid #245f85 !important;
+    outline-offset: -2px !important;
+    background: #f1f5f7 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.zh-app .zh-header .zh-drawer,
+  body.zh-app .zh-header .zh-drawer a,
+  body.zh-app .zh-menu {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Keyboard users can bypass repeated header navigation. */
+body.zh-app .zh-skip-link {
+  position: fixed !important;
+  top: 8px !important;
+  left: 8px !important;
+  z-index: 2000 !important;
+  transform: translateY(calc(-100% - 12px)) !important;
+  padding: 10px 14px !important;
+  color: #ffffff !important;
+  background: #173d52 !important;
+  border: 2px solid #ffffff !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  box-shadow: 0 3px 14px rgba(0,0,0,.2) !important;
+}
+body.zh-app .zh-skip-link:focus {
+  transform: translateY(0) !important;
+}
+body.zh-app #main-content:focus {
+  outline: none !important;
+}
