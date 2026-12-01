@@ -6,7 +6,7 @@ import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "Jobs in Canada | Skilled Trades & Apprenticeships",
+  title: "Skilled Trades Jobs in Canada",
   description: "Find skilled trades jobs in Canada. Explore electrician, HVAC, plumbing, welding, carpentry and construction opportunities across Canadian provinces.",
   path: "/jobs-in-canada",
 });
