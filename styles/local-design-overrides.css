@@ -716,3 +716,41 @@ body.zh-app .zh-skip-link:focus {
 body.zh-app #main-content:focus {
   outline: none !important;
 }
+
+
+/* Public employer pricing cards */
+body.zh-app .pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+  margin-block: 24px;
+}
+body.zh-app .pricing-grid > .card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid rgba(25, 52, 66, .12);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: 0 12px 34px rgba(25, 52, 66, .07);
+}
+body.zh-app .pricing-grid > .card .btn {
+  margin-top: auto;
+}
+@media (max-width: 900px) {
+  body.zh-app .pricing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  body.zh-app .pricing-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.zh-app .pricing-grid > .card {
+    padding: 20px;
+  }
+}
