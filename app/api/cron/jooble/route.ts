@@ -15,6 +15,7 @@ async function runJoobleImport(request: Request, defaultDryRun: boolean) {
     const dryRunParam = new URL(request.url).searchParams.get("dryRun");
     const dryRun = dryRunParam === null ? defaultDryRun : dryRunParam === "true";
     const result = await importJoobleJobs({ dryRun });
+    console.info("jooble_import_complete", { dryRun, imported: result.imported, updated: result.updated, skipped: result.skipped, searches: result.searches, markets: result.markets, errors: result.errors });
     return Response.json({ ok: true, ...result });
   } catch (error) {
     return fail(error);
