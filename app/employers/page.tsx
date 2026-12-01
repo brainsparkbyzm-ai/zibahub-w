@@ -4,7 +4,7 @@ import { load } from "@/lib/safe";
 import { DatabaseNotice, EmptyState, SampleBadge } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Skilled Trades Employers & Hiring Companies | ZibaHub", description: "Explore companies with published skilled-trade vacancies on ZibaHub. Review employer profiles, job locations and current openings, or create a company profile to hire.", path: "/employers" });
+export const metadata = pageMeta({ title: "Skilled Trades Employers & Hiring Companies | ZibaHub", description: "Find companies hiring skilled tradespeople. Explore employer profiles, vacancies and locations, or list your business on ZibaHub.", path: "/employers" });
 
 export default async function EmployersPage() {
   const result = await load(() => db.company.findMany({ where: { status: "PUBLISHED" }, include: { _count: { select: { jobs: true } } }, orderBy: { name: "asc" } }));
