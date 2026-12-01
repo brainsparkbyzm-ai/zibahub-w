@@ -22,7 +22,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 
   const job = result.data;
-  const employerName = job.externalCompanyName || job.company?.name || "Employer";
   const location = [job.city, job.region, job.country].filter(Boolean).join(", ");
   const description = (job.description || `Explore the ${job.title} opportunity at ${employerName}.`)
     .replace(/[#*_`>\[\]()]/g, " ")
@@ -32,13 +31,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const roleTitle = job.title.replace(/\s+/g, " ").trim();
   const localContext = [job.city, job.region].filter(Boolean).join(", ");
-  const hasSalary = job.salaryMin != null || job.salaryMax != null;
-  const salaryContext = hasSalary
-    ? salaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryType)
-    : "";
   const listingRef = job.slug.slice(-5).toUpperCase();
-  const uniqueContext = [localContext, salaryContext || employerName, `Ref ${listingRef}`].filter(Boolean).join(" · ");
-  const maxRoleLength = Math.max(16, 58 - uniqueContext.length - 3);
+  const conciseLocation = localContext.length > 23 ? `${localContext.slice(0, 22).trimEnd()}…` : localContext;
+  const uniqueContext = [conciseLocation, `Ref ${listingRef}`].filter(Boolean).join(" · ");
+  const maxRoleLength = Math.max(10, 49 - uniqueContext.length - 3);
   const conciseRole = roleTitle.length > maxRoleLength
     ? `${roleTitle.slice(0, maxRoleLength - 1).trimEnd()}…`
     : roleTitle;
