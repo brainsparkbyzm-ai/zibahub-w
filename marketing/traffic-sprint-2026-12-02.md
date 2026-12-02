@@ -61,7 +61,7 @@ The connected inspection links are in the Search Console property. Request index
 - Strengthen the 12 low-word-count pages with genuinely unique country / trade details, source links, salary context and clear next actions; do not add filler.
 - Finish and fact-check the electrician career-path article draft in the adjacent article file.
 - Share one or two verified job highlights through the official ZibaHub social account and relevant communities only after checking the job is still live and making clear that the application is on the employer's own portal unless the job is actually listed on ZibaHub.
-- Pause additional cold employer sends until the recent hard-bounce / spam rejection is reviewed.
+- Pause all cold employer sends: the 1 Dec batch of five emails omitted an opt-out line, and one hard-bounced with SMTP 550 5.7.1. The 28 Nov batch included opt-out language. No corrective follow-up has been sent; legal sender identity and postal address also need confirmation.
 
 ### 3 December
 - Publish only after founder approval and final fact-check; add contextual internal links from trade, country, apprenticeship and salary pages.
