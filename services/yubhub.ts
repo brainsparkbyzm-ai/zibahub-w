@@ -10,15 +10,15 @@ const COUNTRIES = [
 const CATEGORY_FACETS = ["skilled-trades", "facilities & maintenance", "manufacturing", "engineering", "hospitality"] as const;
 
 const TRADE_RULES: Record<string, RegExp> = {
-  electrician: /\b(electrician|electrical fitter|electrical technician|elektriker|elektroinstallateur|elektroniker|électricien|electricien|technicien électricité|technicien electricite)\b/i,
-  hvac: /\b(hvac|heating technician|ventilation technician|refrigeration technician|klimatechniker|kältetechniker|kaeltetechniker|frigoriste|technicien cvc|installateur chauffage)\b/i,
-  plumber: /\b(plumber|plumbing technician|pipefitter|sanitärinstallateur|sanitaerinstallateur|anlagenmechaniker shk|plombier|canalisateur)\b/i,
-  welder: /\b(welder|welding technician|schweißer|schweisser|schweißfachkraft|schweissfachkraft|soudeur|chaudronnier)\b/i,
-  construction: /\b(construction worker|construction operative|bauarbeiter|maurer|hochbauer|tiefbauer|maçon|macon|ouvrier btp|ouvrier du bâtiment|ouvrier du batiment)\b/i,
+  electrician: /\b(electrician|electrical fitter|electrical technician|elektriker|elektroinstallateur|elektroniker|electricien|technicien electricite)\b/i,
+  hvac: /\b(hvac|heating technician|ventilation technician|refrigeration technician|klimatechniker|kaeltetechniker|frigoriste|technicien cvc|installateur chauffage)\b/i,
+  plumber: /\b(plumber|plumbing technician|pipefitter|sanitarinstallateur|anlagenmechaniker shk|plombier|canalisateur)\b/i,
+  welder: /\b(welder|welding technician|schweisser|schweissfachkraft|soudeur|chaudronnier)\b/i,
+  construction: /\b(construction worker|construction operative|bauarbeiter|maurer|hochbauer|tiefbauer|macon|ouvrier btp|ouvrier du batiment)\b/i,
   carpenter: /\b(carpenter|joiner|zimmerer|tischler|schreiner|menuisier|charpentier)\b/i,
-  mechanic: /\b(automotive mechanic|vehicle mechanic|automotive technician|kfz-mechatroniker|kfz-mechaniker|mécanicien automobile|mecanicien automobile|technicien automobile)\b/i,
-  roofer: /\b(roofer|roofing technician|dachdecker|couvreur|étancheur|etancheur)\b/i,
-  "heavy-equipment": /\b(heavy equipment operator|excavator operator|crane operator|baggerfahrer|kranführer|kranfuehrer|conducteur d'engins|conducteur engins|grutier)\b/i,
+  mechanic: /\b(automotive mechanic|vehicle mechanic|automotive technician|kfz-mechatroniker|kfz-mechaniker|mecanicien automobile|technicien automobile)\b/i,
+  roofer: /\b(roofer|roofing technician|dachdecker|couvreur|etancheur)\b/i,
+  "heavy-equipment": /\b(heavy equipment operator|excavator operator|crane operator|baggerfahrer|kranfuhrer|conducteur d'engins|conducteur engins|grutier)\b/i,
   "industrial-maintenance": /\b(industrial maintenance|maintenance technician|maintenance mechanic|maintenance agent|agent de maintenance|responsable maintenance|instandhalter|instandhaltungstechniker|technicien de maintenance|technicien maintenance|maintenance industrielle)\b/i,
 };
 
@@ -61,12 +61,16 @@ function cleanText(value: string): string {
     .trim();
 }
 
-function matchTrade(title: string): string | null {
-  if (/\\b(manager|management|director|project manager|intern(ship)?|student)\\b/i.test(title)) return null;
-  const matches = Object.entries(TRADE_RULES).filter(([, pattern]) => pattern.test(title));
-  return matches.length === 1 ? matches[0][0] : null;
+function normalizeTitle(value: string): string {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").toLowerCase();
 }
 
+function matchTrade(title: string): string | null {
+  const normalized = normalizeTitle(title);
+  if (/\b(manager|management|director|project manager|intern(ship)?|student)\b/i.test(normalized)) return null;
+  const matches = Object.entries(TRADE_RULES).filter(([, pattern]) => pattern.test(normalized));
+  return matches.length === 1 ? matches[0][0] : null;
+}
 function employmentType(value?: string | string[] | null) {
   const text = (Array.isArray(value) ? value.join(" ") : value || "").toLowerCase();
   if (text.includes("apprentice") || text.includes("ausbildung")) return "APPRENTICESHIP" as const;
