@@ -10,7 +10,7 @@ export function SiteFooter() {
           <Wordmark />
         </Link>
       </div>
-      <FooterCol title="Job Markets" links={[["USA Jobs", "/jobs-in-usa"], ["UK Jobs", "/jobs-in-uk"], ["Canada Jobs", "/jobs-in-canada"], ["Germany Jobs", "/jobs-in-germany"], ["France Jobs", "/jobs-in-france"], ["Netherlands Jobs", "/jobs-in-netherlands"], ["Ireland Jobs", "/jobs-in-ireland"], ["Spain Jobs", "/jobs-in-spain"], ["Italy Jobs", "/jobs-in-italy"]]} />
+      <FooterCol title="Job Markets" links={[["USA Jobs", "/jobs-in-usa"], ["UK Jobs", "/jobs-in-uk"], ["Canada Jobs", "/jobs-in-canada"], ["Germany Jobs", "/jobs-in-germany"], ["France Jobs", "/jobs-in-france"]]} />
       <FooterCol title="Trade Directory" links={[["Electrician", "/jobs?q=Electrician"], ["HVAC Technician", "/jobs?q=HVAC"], ["Plumber", "/jobs?q=Plumber"], ["Welder", "/jobs?q=Welder"], ["Carpenter", "/jobs?q=Carpenter"], ["Construction", "/jobs?q=Construction"]]} split />
       <FooterCol title="Employers & Industries" links={[["Industry Jobs", "/industries"], ["Hotels & Hospitality", "/jobs?sector=hotels"], ["Grocery Jobs", "/jobs?sector=grocery"], ["Fitness & Trainers", "/jobs?sector=trainers"], ["Post a Job", "/employer/jobs/new"], ["Employer Solutions", "/employers"], ["Pricing", "/pricing"], ["Training Finder", "/training"], ["Employer Guide", "/for-employers"], ["Help & FAQs", "/help"]]} />
       <FooterCol title="Career Tools" links={[["Salary Calculator", "/calculators"], ["Career Path Finder", "/trades"], ["Training Finder", "/training"], ["Resume Builder", "/dashboard/profile"]]} />
