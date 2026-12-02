@@ -73,6 +73,20 @@ export default async function CanadaJobsPage() {
         <h2>Find your next skilled-trades opportunity</h2>
         <p>ZibaHub helps job seekers discover skilled-trade roles and career pathways. Review each employer's requirements, location, pay details and application instructions before applying. Listings are shown only when they meet ZibaHub's active-job filters.</p>
       </section>
+      <section className="prose" aria-labelledby="canada-job-search-guide">
+        <h2 id="canada-job-search-guide">How to compare skilled-trade jobs in Canada</h2>
+        <p>Trade opportunities are spread across provinces and territories, and the same occupation can have different local demand, work conditions and credential requirements. Compare the actual worksite, shift, travel, employment type and whether the role is residential, commercial, industrial or maintenance work. Use the province links above to narrow your search by location.</p>
+        <h3>Understand certification and mobility</h3>
+        <p>Some trades are regulated provincially or territorially. Requirements can include apprenticeship training, examinations, a certificate of qualification or other local credentials. The Red Seal endorsement is relevant to designated trades, but it does not replace checking the rules for the occupation and jurisdiction where the work will take place. Confirm credential recognition before relocating or accepting regulated duties.</p>
+        <h3>Prepare a focused application</h3>
+        <ul>
+          <li>Describe your hands-on experience, tools, machinery, systems and project environments.</li>
+          <li>List apprenticeship stages, trade certificates, safety training and any applicable Red Seal status accurately.</li>
+          <li>Compare hourly or annual pay, overtime, benefits, travel, accommodation and shift arrangements.</li>
+          <li>Verify the employer, worksite, vacancy status and application instructions before sharing sensitive documents.</li>
+        </ul>
+        <p>Use the <Link href="/trades">trade directory</Link> to explore occupations, review <Link href="/training">training options</Link>, find <Link href="/apprenticeships">apprenticeship pathways</Link> and compare the available <Link href="/salaries">salary information</Link>. Check current provincial or territorial rules and the employer's requirements before making a career or relocation decision.</p>
+      </section>
     </div>
   );
 }
