@@ -195,11 +195,8 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           const locationParts = locality.split(",").map((part) => part.trim()).filter(Boolean);
           const pay = salary(item.salary_range, market.currency);
           const type = employmentType(item.job_type);
-          const skills = [
-            ...(item["x-skills-required"] || []),
-            ...(item["x-skills-preferred"] || []),
-            ...(Array.isArray(item.skills) ? item.skills : typeof item.skills === "string" ? item.skills.split(",") : []),
-          ].map(cleanText).filter(Boolean).filter((value, index, all) => all.indexOf(value) === index).slice(0, 30);
+          const skills = (Array.isArray(item.skills) ? item.skills : typeof item.skills === "string" ? item.skills.split(",") : [])
+            .map(cleanText).filter(Boolean).filter((value, index, all) => all.indexOf(value) === index).slice(0, 30);
 
           const data = {
             title,
