@@ -73,7 +73,7 @@ function matchTrade(title: string): string | null {
   return matches.length === 1 ? matches[0][0] : null;
 }
 
-function employmentType(value?: string | string[]) {
+function employmentType(value?: string | string[] | null) {
   const text = (Array.isArray(value) ? value.join(" ") : value || "").toLowerCase();
   if (text.includes("apprentice") || text.includes("ausbildung")) return "APPRENTICESHIP" as const;
   if (text.includes("part")) return "PART_TIME" as const;
