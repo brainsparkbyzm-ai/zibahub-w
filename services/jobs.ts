@@ -1,4 +1,4 @@
-﻿import type { Application, Prisma } from "@prisma/client";
+import type { Application, Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { audit } from "@/lib/audit";
@@ -29,18 +29,22 @@ export async function listJobs(query: Record<string, string | undefined>) {
   if (query.city) filters.push({ city: { contains: query.city, mode: "insensitive" } });
   if (query.trade) filters.push({ trade: { slug: query.trade } });
   if (query.sector) {
-    const sectorTerms: Record<string, string[]> = {
-      hotels: ["hotel", "hospitality", "housekeeping", "front desk", "concierge", "guest services", "room attendant", "hotel manager", "resort"],
-      grocery: ["grocery", "supermarket", "cashier", "stocker", "produce", "deli", "store associate", "retail grocery"],
-      trainers: ["personal trainer", "fitness trainer", "gym instructor", "fitness coach", "strength coach", "sports coach", "trainer"],
+    // Sector landing pages must classify from the job title, never from a
+    // description or employer name that may mention an unrelated service.
+    const sectorTitleTerms: Record<string, string[]> = {
+      hotels: ["hotel", "hospitality", "housekeeping", "housekeeper", "front desk", "concierge", "guest services", "room attendant", "hotel manager", "hotel receptionist", "hotel porter", "resort"],
+      grocery: ["grocery clerk", "grocery associate", "grocery manager", "supermarket", "cashier", "stocker", "stock clerk", "produce clerk", "deli clerk", "deli associate", "butcher", "meat cutter", "grocery department", "retail grocery"],
+      trainers: ["personal trainer", "fitness trainer", "gym instructor", "fitness coach", "strength coach", "sports coach", "training instructor", "vocational trainer"],
     };
-    const terms = sectorTerms[query.sector];
-    if (terms) filters.push({ OR: terms.flatMap((term) => [
-      { title: { contains: term, mode: "insensitive" as const } },
-      { description: { contains: term, mode: "insensitive" as const } },
-      { externalCompanyName: { contains: term, mode: "insensitive" as const } },
-      { company: { name: { contains: term, mode: "insensitive" as const } } },
-    ]) });
+    const terms = sectorTitleTerms[query.sector];
+    if (terms) {
+      filters.push({
+        AND: [
+          { OR: terms.map((term) => ({ title: { contains: term, mode: "insensitive" as const } })) },
+          ...(query.sector === "grocery" ? [{ NOT: { title: { contains: "shopping", mode: "insensitive" as const } } }] : []),
+        ],
+      });
+    }
   }
   if (query.company) filters.push({ company: { slug: query.company } });
   if (query.employment) filters.push({ employmentType: query.employment as Prisma.EnumEmploymentTypeFilter["equals"] });
@@ -262,5 +266,3 @@ export async function reportJob(userId: string | null, slug: string, reason: str
 }
 
 export { jobInclude };
-
-
