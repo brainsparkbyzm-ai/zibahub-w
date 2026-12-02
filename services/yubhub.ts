@@ -98,10 +98,10 @@ async function fetchEmployerDescription(sourceUrl: string): Promise<string | nul
       }
       if (!response.ok || !response.headers.get("content-type")?.includes("text/html")) return null;
       const html = await response.text();
-      const tags = html.match(/<meta\\b[^>]*>/gi) || [];
-      const descriptionTag = tags.find((tag) => /\\bname\\s*=\\s*["']description["']/i.test(tag))
-        || tags.find((tag) => /\\bproperty\\s*=\\s*["']og:description["']/i.test(tag));
-      const content = descriptionTag?.match(/\\bcontent\\s*=\\s*["']([^"']+)["']/i)?.[1];
+      const tags = html.match(/<meta\b[^>]*>/gi) || [];
+      const descriptionTag = tags.find((tag) => /\bname\s*=\s*["']description["']/i.test(tag))
+        || tags.find((tag) => /\bproperty\s*=\s*["']og:description["']/i.test(tag));
+      const content = descriptionTag?.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1];
       const description = content ? cleanText(content) : "";
       return description.length >= 80 ? description.slice(0, 12000) : null;
     } catch {
