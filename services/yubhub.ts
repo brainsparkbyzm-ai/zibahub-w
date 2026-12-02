@@ -7,6 +7,8 @@ const COUNTRIES = [
   { country: "France", code: "FR", currency: "EUR" },
 ] as const;
 
+const CATEGORY_FACETS = ["skilled-trades", "facilities-maintenance", "manufacturing", "engineering", "hospitality"] as const;
+
 const TRADE_RULES: Record<string, RegExp> = {
   electrician: /\b(electrician|electrical fitter|electrical technician|elektriker|elektroinstallateur|elektroniker|électricien|electricien|technicien électricité|technicien electricite)\b/i,
   hvac: /\b(hvac|heating technician|ventilation technician|refrigeration technician|klimatechniker|kältetechniker|kaeltetechniker|frigoriste|technicien cvc|installateur chauffage)\b/i,
@@ -140,21 +142,23 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
   let imported = 0;
   let updated = 0;
   let searches = 0;
+  let matched = 0;
 
   for (const market of COUNTRIES) {
-    for (let page = 1; page <= 10; page++) {
+    for (const facet of CATEGORY_FACETS) {
+      for (let page = 1; page <= 3; page++) {
       try {
-        const url = new URL("https://api.yubhub.co/stats/by-facet/category/skilled-trades");
+        const url = new URL(`https://api.yubhub.co/stats/by-facet/category/${facet}`);
         url.searchParams.set("country", market.code);
         url.searchParams.set("page", String(page));
-        url.searchParams.set("perPage", "50");
+        url.searchParams.set("perPage", "100");
         const response = await fetch(url, {
           headers: { Accept: "application/json", "User-Agent": "ZibaHub Job Aggregator (https://zibahub.vercel.app)" },
-          signal: AbortSignal.timeout(12000),
+          signal: AbortSignal.timeout(8000),
           cache: "no-store",
         });
         if (!response.ok) {
-          errors.push(`YubHub ${market.country} page ${page}: HTTP ${response.status}`);
+          errors.push(`YubHub ${market.country}/${facet} page ${page}: HTTP ${response.status}`);
           break;
         }
         const payload: unknown = await response.json();
@@ -183,6 +187,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
             continue;
           }
           seen.add(identifier);
+          matched++;
 
           const externalId = createHash("sha256").update(identifier).digest("hex");
           const place = item.jobLocation?.address;
@@ -255,13 +260,14 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           }
         }
 
-        if (jobs.length < 50) break;
+        if (jobs.length < 100) break;
       } catch (error) {
-        errors.push(`YubHub ${market.country} page ${page}: ${error instanceof Error ? error.message : "Unknown error"}`);
+        errors.push(`YubHub ${market.country}/${facet} page ${page}: ${error instanceof Error ? error.message : "Unknown error"}`);
         break;
+      }
       }
     }
   }
 
-  return { dryRun, fetched, imported, updated, skipped, searches, countries: COUNTRIES.map(({ country }) => country), errors };
+  return { dryRun, fetched, matched, imported, updated, skipped, searches, countries: COUNTRIES.map(({ country }) => country), categories: CATEGORY_FACETS, errors };
 }
