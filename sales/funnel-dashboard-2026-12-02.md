@@ -21,7 +21,7 @@
 | Stage | Verified count | Notes |
 |---|---:|---|
 | Investor target objective | 250–300 | Target only; not a claim of an existing network or backing. |
-| Investor prospects researched | 34 | 30 funds / angel groups plus 4 ecosystem sourcing networks. |
+| Investor prospects researched | 40 | 36 funds / angel groups plus 4 ecosystem sourcing networks. |
 | Investor emails sent | 0 | None sent; founder approval is required. |
 | Investor replies / meetings | 0 / 0 | None recorded. |
 | Soft circles / signed commitments / funds received | 0 / 0 / 0 | No commitments or funding verified. |
