@@ -7,7 +7,7 @@ const COUNTRIES = [
   { country: "France", code: "FR", currency: "EUR" },
 ] as const;
 
-const CATEGORY_FACETS = ["skilled-trades", "facilities-maintenance", "manufacturing", "engineering", "hospitality"] as const;
+const CATEGORY_FACETS = ["skilled-trades", "facilities & maintenance", "manufacturing", "engineering", "hospitality"] as const;
 
 const TRADE_RULES: Record<string, RegExp> = {
   electrician: /\b(electrician|electrical fitter|electrical technician|elektriker|elektroinstallateur|elektroniker|électricien|electricien|technicien électricité|technicien electricite)\b/i,
@@ -23,26 +23,19 @@ const TRADE_RULES: Record<string, RegExp> = {
 };
 
 type YubHubJob = {
-  "@type"?: string;
-  identifier?: { value?: string; name?: string };
+  id?: string;
   title?: string;
-  description?: string;
-  url?: string;
-  datePosted?: string;
-  employmentType?: string | string[];
-  hiringOrganization?: { name?: string };
-  jobLocation?: { address?: { addressLocality?: string; addressRegion?: string; addressCountry?: string } };
-  jobLocationType?: string;
-  occupationalCategory?: string;
+  company?: string | null;
+  location?: string | null;
+  salary_range?: string | null;
+  work_arrangement?: string | null;
+  experience_level?: string | null;
+  category?: string | null;
+  source_url?: string | null;
+  enriched_at?: number | string | null;
+  job_type?: string | null;
+  description?: string | null;
   skills?: string | string[];
-  "x-apply-url"?: string;
-  "x-work-arrangement"?: string | null;
-  "x-experience-level"?: string | null;
-  "x-job-type"?: string | null;
-  "x-salary-range"?: string | null;
-  "x-skills-required"?: string[];
-  "x-skills-preferred"?: string[];
-  "x-benefits"?: string[];
 };
 
 function extractJobs(payload: unknown): YubHubJob[] {
@@ -104,7 +97,7 @@ function salary(value: string | null | undefined, currency: string) {
 }
 
 function locationType(job: YubHubJob): "REMOTE" | "HYBRID" | "ON_SITE" {
-  const value = (job["x-work-arrangement"] || job.jobLocationType || "").toLowerCase();
+  const value = (job.work_arrangement || "").toLowerCase();
   if (value.includes("remote") || value.includes("telecommute")) return "REMOTE";
   if (value.includes("hybrid")) return "HYBRID";
   return "ON_SITE";
@@ -170,13 +163,22 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
         for (const item of jobs) {
           const title = cleanText(item.title || "");
           const tradeSlug = matchTrade(title);
-          const link = (item["x-apply-url"] || item.url || "").trim();
-          const description = cleanText(item.description || "");
-          const postedAt = item.datePosted ? new Date(item.datePosted) : now;
-          const identifier = item.identifier?.value || link;
+          const link = (item.source_url || "").trim();
+          const employer = cleanText(item.company || "") || "Employer not listed";
+          const locality = cleanText(item.location || "");
+          const description = cleanText(item.description || [
+            `${title} at ${employer}`,
+            locality ? `Location: ${locality}.` : "",
+            item.category ? `Category: ${cleanText(item.category)}.` : "",
+            "This role is listed by the employer. Review the employer's original vacancy page for the complete duties, qualifications, working conditions and application requirements.",
+          ].filter(Boolean).join(" "));
+          const postedAt = item.enriched_at
+            ? new Date(typeof item.enriched_at === "number" ? item.enriched_at : item.enriched_at)
+            : now;
+          const identifier = item.id || link;
           const tradeAvailable = tradeSlug && (tradeMap.has(tradeSlug) || (dryRun && tradeSlug === "industrial-maintenance"));
           if (!title || !tradeSlug || !tradeAvailable || !/^https:\/\//i.test(link) ||
-              !/^https:\/\//i.test(item.url || "") || description.length < 80 ||
+              description.length < 80 ||
               Number.isNaN(postedAt.getTime()) || postedAt.getTime() > now.getTime() + 86400000 ||
               now.getTime() - postedAt.getTime() > 120 * 86400000 || !identifier) {
             skipped++;
@@ -190,11 +192,9 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           matched++;
 
           const externalId = createHash("sha256").update(identifier).digest("hex");
-          const place = item.jobLocation?.address;
-          const locality = cleanText(place?.addressLocality || "");
           const locationParts = locality.split(",").map((part) => part.trim()).filter(Boolean);
-          const pay = salary(item["x-salary-range"], market.currency);
-          const type = employmentType(item.employmentType || item["x-job-type"]);
+          const pay = salary(item.salary_range, market.currency);
+          const type = employmentType(item.job_type);
           const skills = [
             ...(item["x-skills-required"] || []),
             ...(item["x-skills-preferred"] || []),
@@ -205,23 +205,23 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
             title,
             description: `${description}\n\nData by YubHub (https://yubhub.co).`,
             companyId: null,
-            externalCompanyName: cleanText(item.hiringOrganization?.name || "") || "Employer not listed",
+            externalCompanyName: employer,
             source: "YUBHUB",
             externalId,
-            sourceUrl: item.url,
+            sourceUrl: link,
             tradeId: tradeMap.get(tradeSlug) || null,
             country: market.country,
             city: locationParts[0] || null,
-            region: place?.addressRegion || (locationParts.length > 1 ? locationParts.slice(1).join(", ") : null),
+            region: locationParts.length > 1 ? locationParts.slice(1).join(", ") : null,
             salaryMin: pay.salaryMin,
             salaryMax: pay.salaryMax,
             salaryCurrency: pay.salaryCurrency,
             salaryType: pay.salaryType,
             employmentType: type,
-            experience: item["x-experience-level"] || null,
+            experience: item.experience_level || null,
             skills,
             requirements: null,
-            benefits: (item["x-benefits"] || []).map(cleanText).join(", ") || null,
+            benefits: null,
             locationType: locationType(item),
             applicationMethod: "URL",
             applicationTarget: link,
