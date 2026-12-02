@@ -150,7 +150,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
         url.searchParams.set("perPage", "50");
         const response = await fetch(url, {
           headers: { Accept: "application/json", "User-Agent": "ZibaHub Job Aggregator (https://zibahub.vercel.app)" },
-          signal: AbortSignal.timeout(25000),
+          signal: AbortSignal.timeout(12000),
           cache: "no-store",
         });
         if (!response.ok) {
