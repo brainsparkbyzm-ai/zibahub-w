@@ -62,6 +62,7 @@ function cleanText(value: string): string {
 }
 
 function matchTrade(title: string): string | null {
+  if (/\\b(manager|management|director|project manager|intern(ship)?|student)\\b/i.test(title)) return null;
   const matches = Object.entries(TRADE_RULES).filter(([, pattern]) => pattern.test(title));
   return matches.length === 1 ? matches[0][0] : null;
 }
