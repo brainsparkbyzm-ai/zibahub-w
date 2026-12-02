@@ -15,7 +15,7 @@ async function runYubHubImport(request: Request, defaultDryRun: boolean) {
     const dryRunParam = new URL(request.url).searchParams.get("dryRun");
     const dryRun = dryRunParam === null ? defaultDryRun : dryRunParam === "true";
     const result = await importYubHubJobs({ dryRun });
-    console.info("yubhub_import_complete", { dryRun, ...result });
+    console.info("yubhub_import_complete", result);
     return Response.json({ ok: true, ...result });
   } catch (error) {
     return fail(error);
