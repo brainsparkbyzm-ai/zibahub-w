@@ -54,7 +54,7 @@ This is very early organic-search activity, not meaningful traffic traction. The
 | Employer registrations / active employers | Unknown; not verified |
 | Paid employers / revenue | Unknown; not verified |
 | Candidate registrations / applications | Unknown; not verified |
-| Investor prospects researched | 34 records (30 direct funds / angel groups plus 4 ecosystem sourcing networks) |
+| Investor prospects researched | 40 records (36 direct funds / angel groups plus 4 ecosystem sourcing networks) |
 | Investor meetings / soft circles / commitments / funds received | 0 verified in this pipeline |
 
 Do not claim zero revenue as a company fact unless the Stripe and accounting records are checked. The current connected sources did not provide a verified revenue total.
