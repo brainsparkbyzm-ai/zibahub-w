@@ -170,7 +170,8 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           const description = cleanText(item.description || "");
           const postedAt = item.datePosted ? new Date(item.datePosted) : now;
           const identifier = item.identifier?.value || link;
-          if (!title || !tradeSlug || !tradeMap.has(tradeSlug) || !/^https:\/\//i.test(link) ||
+          const tradeAvailable = tradeSlug && (tradeMap.has(tradeSlug) || (dryRun && tradeSlug === "industrial-maintenance"));
+          if (!title || !tradeSlug || !tradeAvailable || !/^https:\/\//i.test(link) ||
               !/^https:\/\//i.test(item.url || "") || description.length < 80 ||
               Number.isNaN(postedAt.getTime()) || postedAt.getTime() > now.getTime() + 86400000 ||
               now.getTime() - postedAt.getTime() > 120 * 86400000 || !identifier) {
