@@ -65,7 +65,7 @@ export function JobList({ jobs }: { jobs: JobCard[] }) {
                 </span>
 
                 <span style={{ fontSize: 12, color: "var(--muted)" }}>
-                  Posted {formatDate(job.postedAt)}
+                  {job.source === "YUBHUB" ? "Source updated" : "Posted"} {formatDate(job.postedAt)}
                 </span>
               </div>
 
