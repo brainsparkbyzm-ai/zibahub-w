@@ -117,6 +117,22 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
     select: { id: true, slug: true },
   });
   const tradeMap = new Map(tradeRows.map((row) => [row.slug, row.id]));
+  if (!dryRun && !tradeMap.has("industrial-maintenance")) {
+    const maintenanceTrade = await db.trade.upsert({
+      where: { slug: "industrial-maintenance" },
+      create: {
+        name: "Industrial Maintenance",
+        slug: "industrial-maintenance",
+        summary: "Find industrial maintenance and facilities technician roles across Europe.",
+        description: "Explore active industrial maintenance, facilities maintenance, and technical maintenance roles. Always check the employer's required qualifications, local language expectations, and any regulated trade certification before applying.",
+        status: "PUBLISHED",
+        isSeed: false,
+      },
+      update: {},
+      select: { id: true, slug: true },
+    });
+    tradeMap.set(maintenanceTrade.slug, maintenanceTrade.id);
+  }
   const seen = new Set<string>();
   const errors: string[] = [];
   let fetched = 0;
