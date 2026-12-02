@@ -1,4 +1,4 @@
-export const maxDuration = 300;
+export const maxDuration = 60;
 
 import { AppError } from "@/lib/errors";
 import { fail } from "@/lib/http";
