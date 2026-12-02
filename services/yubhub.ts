@@ -57,8 +57,58 @@ function cleanText(value: string): string {
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
+    .replace(/&#x([0-9a-f]+);/gi, (_match, code: string) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&#(\d+);/g, (_match, code: string) => String.fromCodePoint(Number(code)))
     .replace(/\s+/g, " ")
     .trim();
+}
+
+
+const DESCRIPTION_HOSTS = new Set([
+  "jobs.smartrecruiters.com",
+  "careers.tekever.com",
+  "gsk.wd5.myworkdayjobs.com",
+]);
+
+async function fetchEmployerDescription(sourceUrl: string): Promise<string | null> {
+  let current: URL;
+  try {
+    current = new URL(sourceUrl);
+  } catch {
+    return null;
+  }
+
+  for (let redirect = 0; redirect <= 2; redirect++) {
+    if (current.protocol !== "https:" || !DESCRIPTION_HOSTS.has(current.hostname)) return null;
+    try {
+      const response = await fetch(current, {
+        redirect: "manual",
+        headers: {
+          Accept: "text/html",
+          "User-Agent": "Mozilla/5.0 (compatible; ZibaHubJobAggregator/1.0; +https://zibahub.vercel.app)",
+        },
+        signal: AbortSignal.timeout(3500),
+        cache: "no-store",
+      });
+      if (response.status >= 300 && response.status < 400) {
+        const location = response.headers.get("location");
+        if (!location) return null;
+        current = new URL(location, current);
+        continue;
+      }
+      if (!response.ok || !response.headers.get("content-type")?.includes("text/html")) return null;
+      const html = await response.text();
+      const tags = html.match(/<meta\\b[^>]*>/gi) || [];
+      const descriptionTag = tags.find((tag) => /\\bname\\s*=\\s*["']description["']/i.test(tag))
+        || tags.find((tag) => /\\bproperty\\s*=\\s*["']og:description["']/i.test(tag));
+      const content = descriptionTag?.match(/\\bcontent\\s*=\\s*["']([^"']+)["']/i)?.[1];
+      const description = content ? cleanText(content) : "";
+      return description.length >= 80 ? description.slice(0, 12000) : null;
+    } catch {
+      return null;
+    }
+  }
+  return null;
 }
 
 function normalizeTitle(value: string): string {
@@ -175,12 +225,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           const link = (item.source_url || "").trim();
           const employer = cleanText(item.company || "") || "Employer not listed";
           const locality = cleanText(item.location || "");
-          const description = cleanText(item.description || [
-            `${title} at ${employer}`,
-            locality ? `Location: ${locality}.` : "",
-            item.category ? `Category: ${cleanText(item.category)}.` : "",
-            "This role is listed by the employer. Review the employer's original vacancy page for the complete duties, qualifications, working conditions and application requirements.",
-          ].filter(Boolean).join(" "));
+          const description = cleanText(item.description || await fetchEmployerDescription(link) || "");
           const postedAt = item.enriched_at
             ? new Date(typeof item.enriched_at === "number" ? item.enriched_at : item.enriched_at)
             : now;
