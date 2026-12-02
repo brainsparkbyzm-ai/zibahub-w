@@ -226,20 +226,23 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           const link = (item.source_url || "").trim();
           const employer = cleanText(item.company || "") || "Employer not listed";
           const locality = cleanText(item.location || "");
-          let description = cleanText(item.description || "");
-          if (description.length < 80 && descriptionFetches < 6) {
-            descriptionFetches++;
-            description = cleanText(await fetchEmployerDescription(link) || "");
-          }
           const postedAt = item.enriched_at
             ? new Date(typeof item.enriched_at === "number" ? item.enriched_at : item.enriched_at)
             : now;
           const identifier = item.id || link;
           const tradeAvailable = tradeSlug && (dryRun || tradeMap.has(tradeSlug));
           if (!title || !tradeSlug || !tradeAvailable || !/^https:\/\//i.test(link) ||
-              description.length < 80 ||
               Number.isNaN(postedAt.getTime()) || postedAt.getTime() > now.getTime() + 86400000 ||
               now.getTime() - postedAt.getTime() > 120 * 86400000 || !identifier) {
+            skipped++;
+            continue;
+          }
+          let description = cleanText(item.description || "");
+          if (description.length < 80 && descriptionFetches < 6) {
+            descriptionFetches++;
+            description = cleanText(await fetchEmployerDescription(link) || "");
+          }
+          if (description.length < 80) {
             skipped++;
             continue;
           }
