@@ -87,7 +87,7 @@ async function fetchEmployerDescription(sourceUrl: string): Promise<string | nul
           Accept: "text/html",
           "User-Agent": "Mozilla/5.0 (compatible; ZibaHubJobAggregator/1.0; +https://zibahub.vercel.app)",
         },
-        signal: AbortSignal.timeout(3500),
+        signal: AbortSignal.timeout(2000),
         cache: "no-store",
       });
       if (response.status >= 300 && response.status < 400) {
@@ -162,7 +162,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
   const dryRun = options.dryRun ?? true;
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 14 * 86400000);
-  const tradeRows = await db.trade.findMany({
+  const tradeRows = dryRun ? [] : await db.trade.findMany({
     where: { slug: { in: Object.keys(TRADE_RULES) } },
     select: { id: true, slug: true },
   });
@@ -191,6 +191,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
   let updated = 0;
   let searches = 0;
   let matched = 0;
+  let descriptionFetches = 0;
 
   for (const market of COUNTRIES) {
     for (const facet of CATEGORY_FACETS) {
@@ -202,7 +203,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
         url.searchParams.set("perPage", "100");
         const response = await fetch(url, {
           headers: { Accept: "application/json", "User-Agent": "ZibaHub Job Aggregator (https://zibahub.vercel.app)" },
-          signal: AbortSignal.timeout(8000),
+          signal: AbortSignal.timeout(2500),
           cache: "no-store",
         });
         if (!response.ok) {
@@ -225,12 +226,16 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           const link = (item.source_url || "").trim();
           const employer = cleanText(item.company || "") || "Employer not listed";
           const locality = cleanText(item.location || "");
-          const description = cleanText(item.description || await fetchEmployerDescription(link) || "");
+          let description = cleanText(item.description || "");
+          if (description.length < 80 && descriptionFetches < 6) {
+            descriptionFetches++;
+            description = cleanText(await fetchEmployerDescription(link) || "");
+          }
           const postedAt = item.enriched_at
             ? new Date(typeof item.enriched_at === "number" ? item.enriched_at : item.enriched_at)
             : now;
           const identifier = item.id || link;
-          const tradeAvailable = tradeSlug && (tradeMap.has(tradeSlug) || (dryRun && tradeSlug === "industrial-maintenance"));
+          const tradeAvailable = tradeSlug && (dryRun || tradeMap.has(tradeSlug));
           if (!title || !tradeSlug || !tradeAvailable || !/^https:\/\//i.test(link) ||
               description.length < 80 ||
               Number.isNaN(postedAt.getTime()) || postedAt.getTime() > now.getTime() + 86400000 ||
@@ -284,15 +289,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
             isSeed: false,
           };
 
-          if (dryRun) {
-            const existing = await db.job.findUnique({
-              where: { source_externalId: { source: "YUBHUB", externalId } },
-              select: { id: true },
-            });
-            if (existing) updated++;
-            else imported++;
-            continue;
-          }
+          if (dryRun) continue;
 
           try {
             const existing = await db.job.findUnique({
@@ -320,5 +317,18 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
     }
   }
 
-  return { dryRun, fetched, matched, imported, updated, skipped, searches, countries: COUNTRIES.map(({ country }) => country), categories: CATEGORY_FACETS, errors };
+  return {
+    dryRun,
+    scope: dryRun ? "source-only" : "database-import",
+    fetched,
+    matched,
+    imported,
+    updated,
+    skipped,
+    searches,
+    descriptionFetches,
+    countries: COUNTRIES.map(({ country }) => country),
+    categories: CATEGORY_FACETS,
+    errors,
+  };
 }
