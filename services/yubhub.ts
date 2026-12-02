@@ -139,9 +139,9 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
 
   for (const market of COUNTRIES) {
     for (const facet of CATEGORY_FACETS) {
-      for (let page = 1; page <= 3; page++) {
+      for (let page = 1; page <= 20; page++) {
       try {
-        const url = new URL(`https://api.yubhub.co/stats/by-facet/category/${facet}`);
+        const url = new URL(`https://api.yubhub.co/stats/by-facet/category/${encodeURIComponent(facet)}`);
         url.searchParams.set("country", market.code);
         url.searchParams.set("page", String(page));
         url.searchParams.set("perPage", "100");
@@ -157,6 +157,10 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
         const payload: unknown = await response.json();
         searches++;
         const jobs = extractJobs(payload);
+        const payloadData = payload && typeof payload === "object" && "data" in payload
+          ? (payload as { data?: { totalPages?: number } }).data
+          : undefined;
+        const totalPages = Math.max(1, Number(payloadData?.totalPages) || 1);
         fetched += jobs.length;
         if (!jobs.length) break;
 
@@ -257,7 +261,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           }
         }
 
-        if (jobs.length < 100) break;
+        if (page >= totalPages || jobs.length < 100) break;
       } catch (error) {
         errors.push(`YubHub ${market.country}/${facet} page ${page}: ${error instanceof Error ? error.message : "Unknown error"}`);
         break;
