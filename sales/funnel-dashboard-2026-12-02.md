@@ -31,7 +31,7 @@
 - `enquiries@studleyltd.com` is on hard-bounce suppression after SMTP 550 5.7.1 spam rejection.
 - This is a delivery suppression, not an opt-out.
 - No opt-out was found in the inbox search.
-- Pause additional cold employer sends until the bounce and sender reputation are reviewed; use only individually verified business contacts and personalised messages with opt-out language.
+- Five messages sent on 1 Dec omitted an opt-out line; the five sent on 28 Nov included one. One of the 1 Dec messages hard-bounced with SMTP 550 5.7.1. No follow-up has been sent. Pause all cold employer sends until the missing opt-out, verified legal sender identity and postal-address requirements are resolved; use only individually verified business contacts and personalised messages.
 
 ## Commercial readiness blockers
 
