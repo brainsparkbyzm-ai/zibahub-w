@@ -126,12 +126,12 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
   let searches = 0;
 
   for (const market of COUNTRIES) {
-    for (let page = 1; page <= 6; page++) {
+    for (let page = 1; page <= 10; page++) {
       try {
         const url = new URL("https://api.yubhub.co/stats/by-facet/category/skilled-trades");
         url.searchParams.set("country", market.code);
         url.searchParams.set("page", String(page));
-        url.searchParams.set("perPage", "100");
+        url.searchParams.set("perPage", "50");
         const response = await fetch(url, {
           headers: { Accept: "application/json", "User-Agent": "ZibaHub Job Aggregator (https://zibahub.vercel.app)" },
           signal: AbortSignal.timeout(25000),
@@ -157,7 +157,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           if (!title || !tradeSlug || !tradeMap.has(tradeSlug) || !/^https:\/\//i.test(link) ||
               !/^https:\/\//i.test(item.url || "") || description.length < 80 ||
               Number.isNaN(postedAt.getTime()) || postedAt.getTime() > now.getTime() + 86400000 ||
-              now.getTime() - postedAt.getTime() > 60 * 86400000 || !identifier) {
+              now.getTime() - postedAt.getTime() > 120 * 86400000 || !identifier) {
             skipped++;
             continue;
           }
@@ -238,7 +238,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           }
         }
 
-        if (jobs.length < 100) break;
+        if (jobs.length < 50) break;
       } catch (error) {
         errors.push(`YubHub ${market.country} page ${page}: ${error instanceof Error ? error.message : "Unknown error"}`);
         break;
