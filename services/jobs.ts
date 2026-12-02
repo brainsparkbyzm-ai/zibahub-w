@@ -38,12 +38,13 @@ export async function listJobs(query: Record<string, string | undefined>) {
     };
     const terms = sectorTitleTerms[query.sector];
     if (terms) {
-      filters.push({
-        AND: [
-          { OR: terms.map((term) => ({ title: { contains: term, mode: "insensitive" as const } })) },
-          ...(query.sector === "grocery" ? [{ NOT: { title: { contains: "shopping", mode: "insensitive" as const } } }] : []),
-        ],
-      });
+      const sectorFilter: Prisma.JobWhereInput = {
+        OR: terms.map((term) => ({ title: { contains: term, mode: "insensitive" as const } })),
+      };
+      if (query.sector === "grocery") {
+        sectorFilter.NOT = { title: { contains: "shopping", mode: "insensitive" } };
+      }
+      filters.push(sectorFilter);
     }
   }
   if (query.company) filters.push({ company: { slug: query.company } });
