@@ -8,16 +8,16 @@ const COUNTRIES = [
 ] as const;
 
 const TRADE_RULES: Record<string, RegExp> = {
-  electrician: /\\b(electrician|electrical fitter|electrical technician|elektriker|elektroinstallateur|elektroniker|électricien|electricien|technicien électricité|technicien electricite)\\b/i,
-  hvac: /\\b(hvac|heating technician|ventilation technician|refrigeration technician|klimatechniker|kältetechniker|kaeltetechniker|frigoriste|technicien cvc|installateur chauffage)\\b/i,
-  plumber: /\\b(plumber|plumbing technician|pipefitter|sanitärinstallateur|sanitaerinstallateur|anlagenmechaniker shk|plombier|canalisateur)\\b/i,
-  welder: /\\b(welder|welding technician|schweißer|schweisser|schweißfachkraft|schweissfachkraft|soudeur|chaudronnier)\\b/i,
-  construction: /\\b(construction worker|construction operative|bauarbeiter|maurer|hochbauer|tiefbauer|maçon|macon|ouvrier btp|ouvrier du bâtiment|ouvrier du batiment)\\b/i,
-  carpenter: /\\b(carpenter|joiner|zimmerer|tischler|schreiner|menuisier|charpentier)\\b/i,
-  mechanic: /\\b(automotive mechanic|vehicle mechanic|automotive technician|kfz-mechatroniker|kfz-mechaniker|mécanicien automobile|mecanicien automobile|technicien automobile)\\b/i,
-  roofer: /\\b(roofer|roofing technician|dachdecker|couvreur|étancheur|etancheur)\\b/i,
-  "heavy-equipment": /\\b(heavy equipment operator|excavator operator|crane operator|baggerfahrer|kranführer|kranfuehrer|conducteur d'engins|conducteur engins|grutier)\\b/i,
-  "industrial-maintenance": /\\b(industrial maintenance|maintenance technician|maintenance mechanic|maintenance agent|agent de maintenance|responsable maintenance|instandhalter|instandhaltungstechniker|technicien de maintenance|technicien maintenance|maintenance industrielle)\\b/i,
+  electrician: /\b(electrician|electrical fitter|electrical technician|elektriker|elektroinstallateur|elektroniker|électricien|electricien|technicien électricité|technicien electricite)\b/i,
+  hvac: /\b(hvac|heating technician|ventilation technician|refrigeration technician|klimatechniker|kältetechniker|kaeltetechniker|frigoriste|technicien cvc|installateur chauffage)\b/i,
+  plumber: /\b(plumber|plumbing technician|pipefitter|sanitärinstallateur|sanitaerinstallateur|anlagenmechaniker shk|plombier|canalisateur)\b/i,
+  welder: /\b(welder|welding technician|schweißer|schweisser|schweißfachkraft|schweissfachkraft|soudeur|chaudronnier)\b/i,
+  construction: /\b(construction worker|construction operative|bauarbeiter|maurer|hochbauer|tiefbauer|maçon|macon|ouvrier btp|ouvrier du bâtiment|ouvrier du batiment)\b/i,
+  carpenter: /\b(carpenter|joiner|zimmerer|tischler|schreiner|menuisier|charpentier)\b/i,
+  mechanic: /\b(automotive mechanic|vehicle mechanic|automotive technician|kfz-mechatroniker|kfz-mechaniker|mécanicien automobile|mecanicien automobile|technicien automobile)\b/i,
+  roofer: /\b(roofer|roofing technician|dachdecker|couvreur|étancheur|etancheur)\b/i,
+  "heavy-equipment": /\b(heavy equipment operator|excavator operator|crane operator|baggerfahrer|kranführer|kranfuehrer|conducteur d'engins|conducteur engins|grutier)\b/i,
+  "industrial-maintenance": /\b(industrial maintenance|maintenance technician|maintenance mechanic|maintenance agent|agent de maintenance|responsable maintenance|instandhalter|instandhaltungstechniker|technicien de maintenance|technicien maintenance|maintenance industrielle)\b/i,
 };
 
 type YubHubJob = {
@@ -53,8 +53,8 @@ function extractJobs(payload: unknown): YubHubJob[] {
 
 function cleanText(value: string): string {
   return value
-    .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, " ")
-    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, " ")
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;|&#160;/gi, " ")
     .replace(/&amp;/gi, "&")
@@ -62,7 +62,7 @@ function cleanText(value: string): string {
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -83,15 +83,15 @@ function employmentType(value?: string | string[]) {
 
 function salary(value: string | null | undefined, currency: string) {
   if (!value) return { salaryMin: null, salaryMax: null, salaryCurrency: currency, salaryType: "UNSPECIFIED" as const };
-  const values = [...value.matchAll(/[\\d,.]+\\s*k?/gi)].map((match) => {
-    const raw = match[0].replace(/,/g, "").replace(/\\s/g, "");
+  const values = [...value.matchAll(/[\d,.]+\s*k?/gi)].map((match) => {
+    const raw = match[0].replace(/,/g, "").replace(/\s/g, "");
     const multiplier = /k$/i.test(raw) ? 1000 : 1;
     const number = Number(raw.replace(/k$/i, ""));
     return Number.isFinite(number) ? Math.round(number * multiplier * 100) : null;
   }).filter((item): item is number => item !== null && item > 0);
-  const salaryType = /hour|heure|stunde|\\/h/i.test(value) ? "HOURLY" as const
+  const salaryType = /hour|heure|stunde|\/h/i.test(value) ? "HOURLY" as const
     : /day|jour|tag/i.test(value) ? "DAILY" as const
-    : /year|annuel|jährlich|jaehrlich|\\/an/i.test(value) ? "ANNUAL" as const
+    : /year|annuel|jährlich|jaehrlich|\/an/i.test(value) ? "ANNUAL" as const
     : "UNSPECIFIED" as const;
   return {
     salaryMin: values.length ? Math.min(...values) : null,
@@ -154,8 +154,8 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           const description = cleanText(item.description || "");
           const postedAt = item.datePosted ? new Date(item.datePosted) : now;
           const identifier = item.identifier?.value || link;
-          if (!title || !tradeSlug || !tradeMap.has(tradeSlug) || !/^https:\\/\\//i.test(link) ||
-              !/^https:\\/\\//i.test(item.url || "") || description.length < 80 ||
+          if (!title || !tradeSlug || !tradeMap.has(tradeSlug) || !/^https:\/\//i.test(link) ||
+              !/^https:\/\//i.test(item.url || "") || description.length < 80 ||
               Number.isNaN(postedAt.getTime()) || postedAt.getTime() > now.getTime() + 86400000 ||
               now.getTime() - postedAt.getTime() > 60 * 86400000 || !identifier) {
             skipped++;
@@ -181,7 +181,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
 
           const data = {
             title,
-            description: `${description}\\n\\nData by YubHub (https://yubhub.co).`,
+            description: `${description}\n\nData by YubHub (https://yubhub.co).`,
             companyId: null,
             externalCompanyName: cleanText(item.hiringOrganization?.name || "") || "Employer not listed",
             source: "YUBHUB",
