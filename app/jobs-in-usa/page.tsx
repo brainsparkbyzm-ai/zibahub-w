@@ -51,6 +51,20 @@ export default async function CountryJobsPage() {
         <h2>Explore USA skilled-trades careers</h2>
         <p>Compare the employer, work location, pay currency, qualifications, employment type and application instructions on each listing. Requirements vary by role and location. Confirm right-to-work, licensing and certification requirements directly with the employer or relevant local authority before applying.</p>
       </section>
+      <section className="prose" aria-labelledby="usa-job-search-guide">
+        <h2 id="usa-job-search-guide">How to compare skilled-trade jobs in the United States</h2>
+        <p>Trade work can differ substantially between states, cities and employers. Before applying, compare the exact worksite, shift pattern, employment type, expected travel, tools supplied and whether the role is residential, commercial, industrial or maintenance-focused. Read the full vacancy rather than relying on the job title alone.</p>
+        <h3>Qualifications, safety and pay</h3>
+        <p>Electrical, plumbing, HVAC and other regulated work may have state or local licensing rules. Ask which licence, registration, apprenticeship hours or safety credentials are required for the specific duties and location. Compare salary or hourly pay on the same basis, and check whether overtime, benefits, per diem or travel costs are included.</p>
+        <h3>Prepare before you apply</h3>
+        <ul>
+          <li>Tailor your resume to the trade, equipment, systems and project types named in the vacancy.</li>
+          <li>List current certifications, relevant training, apprenticeship experience and verifiable work history.</li>
+          <li>Confirm the employer, work location, application route and whether the vacancy is still open.</li>
+          <li>Never pay an unverified recruiter for a promise of a job or guaranteed placement.</li>
+        </ul>
+        <p>Plan your next step with the <Link href="/trades">trade directory</Link>, compare available <Link href="/training">training courses</Link>, explore <Link href="/apprenticeships">apprenticeship pathways</Link> and review the <Link href="/salaries">salary context</Link>. These resources help with research; always confirm current requirements with the employer and the relevant state or local authority.</p>
+      </section>
     </div>
   );
 }
