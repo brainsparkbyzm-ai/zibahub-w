@@ -15,6 +15,7 @@ type JobCard = {
   employmentType: string;
   locationType: string;
   tier: string;
+  source?: string | null;
   isSeed: boolean;
   postedAt: Date;
   company?: { name: string; isSeed?: boolean } | null;
@@ -48,6 +49,7 @@ export function JobList({ jobs }: { jobs: JobCard[] }) {
                 ) : null}
 
                 {job.isSeed || job.company?.isSeed ? <SampleBadge /> : null}
+                {job.source === "YUBHUB" ? <a href="https://yubhub.co" target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: "var(--muted)", textDecoration: "underline" }}>Data by YubHub</a> : null}
 
                 <span
                   style={{
@@ -63,7 +65,7 @@ export function JobList({ jobs }: { jobs: JobCard[] }) {
                 </span>
 
                 <span style={{ fontSize: 12, color: "var(--muted)" }}>
-                  Posted {formatDate(job.postedAt)}
+                  {job.source === "YUBHUB" ? "Source updated" : "Posted"} {formatDate(job.postedAt)}
                 </span>
               </div>
 

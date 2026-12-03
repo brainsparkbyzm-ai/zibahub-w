@@ -1,0 +1,337 @@
+import { createHash } from "node:crypto";
+import { db } from "@/lib/db";
+import { uniqueSlug } from "@/lib/format";
+
+const COUNTRIES = [
+  { country: "Germany", code: "DE", currency: "EUR" },
+  { country: "France", code: "FR", currency: "EUR" },
+] as const;
+
+const CATEGORY_FACETS = ["skilled-trades", "facilities & maintenance", "manufacturing", "engineering", "hospitality"] as const;
+
+const TRADE_RULES: Record<string, RegExp> = {
+  electrician: /\b(electrician|electrical fitter|electrical technician|elektriker|elektroinstallateur|elektroniker|electricien|technicien electricite)\b/i,
+  hvac: /\b(hvac|heating technician|ventilation technician|refrigeration technician|klimatechniker|kaeltetechniker|frigoriste|technicien cvc|installateur chauffage)\b/i,
+  plumber: /\b(plumber|plumbing technician|pipefitter|sanitarinstallateur|anlagenmechaniker shk|plombier|canalisateur)\b/i,
+  welder: /\b(welder|welding technician|schweisser|schweissfachkraft|soudeur|chaudronnier)\b/i,
+  construction: /\b(construction worker|construction operative|bauarbeiter|maurer|hochbauer|tiefbauer|macon|ouvrier btp|ouvrier du batiment)\b/i,
+  carpenter: /\b(carpenter|joiner|zimmerer|tischler|schreiner|menuisier|charpentier)\b/i,
+  mechanic: /\b(automotive mechanic|vehicle mechanic|automotive technician|kfz-mechatroniker|kfz-mechaniker|mecanicien automobile|technicien automobile)\b/i,
+  roofer: /\b(roofer|roofing technician|dachdecker|couvreur|etancheur)\b/i,
+  "heavy-equipment": /\b(heavy equipment operator|excavator operator|crane operator|baggerfahrer|kranfuhrer|conducteur d'engins|conducteur engins|grutier)\b/i,
+  "industrial-maintenance": /\b(industrial maintenance|maintenance technician|maintenance mechanic|maintenance agent|agent de maintenance|responsable maintenance|instandhalter|instandhaltungstechniker|technicien de maintenance|technicien maintenance|maintenance industrielle)\b/i,
+};
+
+type YubHubJob = {
+  id?: string;
+  title?: string;
+  company?: string | null;
+  location?: string | null;
+  salary_range?: string | null;
+  work_arrangement?: string | null;
+  experience_level?: string | null;
+  category?: string | null;
+  source_url?: string | null;
+  enriched_at?: number | string | null;
+  job_type?: string | null;
+  description?: string | null;
+  skills?: string | string[];
+};
+
+function extractJobs(payload: unknown): YubHubJob[] {
+  if (!payload || typeof payload !== "object") return [];
+  const value = payload as Record<string, unknown>;
+  const nested = value.data && typeof value.data === "object" ? value.data as Record<string, unknown> : null;
+  const candidates = [value.jobs, value.results, value.items, nested?.jobs, nested?.results, nested?.items, value.data];
+  return candidates.find(Array.isArray) as YubHubJob[] | undefined || [];
+}
+
+function cleanText(value: string): string {
+  return value
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#x([0-9a-f]+);/gi, (_match, code: string) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&#(\d+);/g, (_match, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+
+const DESCRIPTION_HOSTS = new Set([
+  "jobs.smartrecruiters.com",
+  "careers.tekever.com",
+  "gsk.wd5.myworkdayjobs.com",
+]);
+
+async function fetchEmployerDescription(sourceUrl: string): Promise<string | null> {
+  let current: URL;
+  try {
+    current = new URL(sourceUrl);
+  } catch {
+    return null;
+  }
+
+  for (let redirect = 0; redirect <= 2; redirect++) {
+    if (current.protocol !== "https:" || !DESCRIPTION_HOSTS.has(current.hostname)) return null;
+    try {
+      const response = await fetch(current, {
+        redirect: "manual",
+        headers: {
+          Accept: "text/html",
+          "User-Agent": "Mozilla/5.0 (compatible; ZibaHubJobAggregator/1.0; +https://zibahub.vercel.app)",
+        },
+        signal: AbortSignal.timeout(2000),
+        cache: "no-store",
+      });
+      if (response.status >= 300 && response.status < 400) {
+        const location = response.headers.get("location");
+        if (!location) return null;
+        current = new URL(location, current);
+        continue;
+      }
+      if (!response.ok || !response.headers.get("content-type")?.includes("text/html")) return null;
+      const html = await response.text();
+      const tags = html.match(/<meta\b[^>]*>/gi) || [];
+      const descriptionTag = tags.find((tag) => /\bname\s*=\s*["']description["']/i.test(tag))
+        || tags.find((tag) => /\bproperty\s*=\s*["']og:description["']/i.test(tag));
+      const content = descriptionTag?.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1];
+      const description = content ? cleanText(content) : "";
+      return description.length >= 80 ? description.slice(0, 12000) : null;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function normalizeTitle(value: string): string {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").toLowerCase();
+}
+
+function matchTrade(title: string): string | null {
+  const normalized = normalizeTitle(title);
+  if (/\b(manager|management|director|project manager|intern(ship)?|student)\b/i.test(normalized)) return null;
+  const matches = Object.entries(TRADE_RULES).filter(([, pattern]) => pattern.test(normalized));
+  return matches.length === 1 ? matches[0][0] : null;
+}
+function employmentType(value?: string | string[] | null) {
+  const text = (Array.isArray(value) ? value.join(" ") : value || "").toLowerCase();
+  if (text.includes("apprentice") || text.includes("ausbildung")) return "APPRENTICESHIP" as const;
+  if (text.includes("part")) return "PART_TIME" as const;
+  if (text.includes("contract")) return "CONTRACT" as const;
+  if (text.includes("temporary") || text.includes("temp")) return "TEMPORARY" as const;
+  if (text.includes("season")) return "SEASONAL" as const;
+  return "FULL_TIME" as const;
+}
+
+function salary(value: string | null | undefined, currency: string) {
+  if (!value) return { salaryMin: null, salaryMax: null, salaryCurrency: currency, salaryType: "UNSPECIFIED" as const };
+  const values = [...value.matchAll(/[\d,.]+\s*k?/gi)].map((match) => {
+    const raw = match[0].replace(/,/g, "").replace(/\s/g, "");
+    const multiplier = /k$/i.test(raw) ? 1000 : 1;
+    const number = Number(raw.replace(/k$/i, ""));
+    return Number.isFinite(number) ? Math.round(number * multiplier * 100) : null;
+  }).filter((item): item is number => item !== null && item > 0);
+  const salaryType = /hour|heure|stunde|\/h/i.test(value) ? "HOURLY" as const
+    : /day|jour|tag/i.test(value) ? "DAILY" as const
+    : /year|annuel|jährlich|jaehrlich|\/an/i.test(value) ? "ANNUAL" as const
+    : "UNSPECIFIED" as const;
+  return {
+    salaryMin: values.length ? Math.min(...values) : null,
+    salaryMax: values.length ? Math.max(...values) : null,
+    salaryCurrency: currency,
+    salaryType,
+  };
+}
+
+function locationType(job: YubHubJob): "REMOTE" | "HYBRID" | "ON_SITE" {
+  const value = (job.work_arrangement || "").toLowerCase();
+  if (value.includes("remote") || value.includes("telecommute")) return "REMOTE";
+  if (value.includes("hybrid")) return "HYBRID";
+  return "ON_SITE";
+}
+
+export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
+  const dryRun = options.dryRun ?? true;
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + 14 * 86400000);
+  const tradeRows = dryRun ? [] : await db.trade.findMany({
+    where: { slug: { in: Object.keys(TRADE_RULES) } },
+    select: { id: true, slug: true },
+  });
+  const tradeMap = new Map(tradeRows.map((row) => [row.slug, row.id]));
+  if (!dryRun && !tradeMap.has("industrial-maintenance")) {
+    const maintenanceTrade = await db.trade.upsert({
+      where: { slug: "industrial-maintenance" },
+      create: {
+        name: "Industrial Maintenance",
+        slug: "industrial-maintenance",
+        summary: "Find industrial maintenance and facilities technician roles across Europe.",
+        description: "Explore active industrial maintenance, facilities maintenance, and technical maintenance roles. Always check the employer's required qualifications, local language expectations, and any regulated trade certification before applying.",
+        status: "PUBLISHED",
+        isSeed: false,
+      },
+      update: {},
+      select: { id: true, slug: true },
+    });
+    tradeMap.set(maintenanceTrade.slug, maintenanceTrade.id);
+  }
+  const seen = new Set<string>();
+  const errors: string[] = [];
+  let fetched = 0;
+  let skipped = 0;
+  let imported = 0;
+  let updated = 0;
+  let searches = 0;
+  let matched = 0;
+  let descriptionFetches = 0;
+
+  for (const market of COUNTRIES) {
+    for (const facet of CATEGORY_FACETS) {
+      for (let page = 1; page <= 20; page++) {
+      try {
+        const url = new URL(`https://api.yubhub.co/stats/by-facet/category/${encodeURIComponent(facet)}`);
+        url.searchParams.set("country", market.code);
+        url.searchParams.set("page", String(page));
+        url.searchParams.set("perPage", "100");
+        const response = await fetch(url, {
+          headers: { Accept: "application/json", "User-Agent": "ZibaHub Job Aggregator (https://zibahub.vercel.app)" },
+          signal: AbortSignal.timeout(2500),
+          cache: "no-store",
+        });
+        if (!response.ok) {
+          errors.push(`YubHub ${market.country}/${facet} page ${page}: HTTP ${response.status}`);
+          break;
+        }
+        const payload: unknown = await response.json();
+        searches++;
+        const jobs = extractJobs(payload);
+        const payloadData = payload && typeof payload === "object" && "data" in payload
+          ? (payload as { data?: { totalPages?: number } }).data
+          : undefined;
+        const totalPages = Math.max(1, Number(payloadData?.totalPages) || 1);
+        fetched += jobs.length;
+        if (!jobs.length) break;
+
+        for (const item of jobs) {
+          const title = cleanText(item.title || "");
+          const tradeSlug = matchTrade(title);
+          const link = (item.source_url || "").trim();
+          const employer = cleanText(item.company || "") || "Employer not listed";
+          const locality = cleanText(item.location || "");
+          const postedAt = item.enriched_at
+            ? new Date(typeof item.enriched_at === "number" ? item.enriched_at : item.enriched_at)
+            : now;
+          const identifier = item.id || link;
+          const tradeAvailable = tradeSlug && (dryRun || tradeMap.has(tradeSlug));
+          if (!title || !tradeSlug || !tradeAvailable || !/^https:\/\//i.test(link) ||
+              Number.isNaN(postedAt.getTime()) || postedAt.getTime() > now.getTime() + 86400000 ||
+              now.getTime() - postedAt.getTime() > 120 * 86400000 || !identifier) {
+            skipped++;
+            continue;
+          }
+          let description = cleanText(item.description || "");
+          if (description.length < 80 && descriptionFetches < 6) {
+            descriptionFetches++;
+            description = cleanText(await fetchEmployerDescription(link) || "");
+          }
+          if (description.length < 80) {
+            skipped++;
+            continue;
+          }
+          if (seen.has(identifier)) {
+            skipped++;
+            continue;
+          }
+          seen.add(identifier);
+          matched++;
+
+          const externalId = createHash("sha256").update(identifier).digest("hex");
+          const locationParts = locality.split(",").map((part) => part.trim()).filter(Boolean);
+          const pay = salary(item.salary_range, market.currency);
+          const type = employmentType(item.job_type);
+          const skills = (Array.isArray(item.skills) ? item.skills : typeof item.skills === "string" ? item.skills.split(",") : [])
+            .map(cleanText).filter(Boolean).filter((value, index, all) => all.indexOf(value) === index).slice(0, 30);
+
+          const data = {
+            title,
+            description: `${description}\n\nData by YubHub (https://yubhub.co).`,
+            companyId: null,
+            externalCompanyName: employer,
+            source: "YUBHUB",
+            externalId,
+            sourceUrl: link,
+            tradeId: tradeMap.get(tradeSlug) || null,
+            country: market.country,
+            city: locationParts[0] || null,
+            region: locationParts.length > 1 ? locationParts.slice(1).join(", ") : null,
+            salaryMin: pay.salaryMin,
+            salaryMax: pay.salaryMax,
+            salaryCurrency: pay.salaryCurrency,
+            salaryType: pay.salaryType,
+            employmentType: type,
+            experience: item.experience_level || null,
+            skills,
+            requirements: null,
+            benefits: null,
+            locationType: locationType(item),
+            applicationMethod: "URL",
+            applicationTarget: link,
+            postedAt,
+            expiresAt,
+            tier: "FREE" as const,
+            status: "ACTIVE" as const,
+            isApprenticeship: type === "APPRENTICESHIP",
+            isSeed: false,
+          };
+
+          if (dryRun) continue;
+
+          try {
+            const existing = await db.job.findUnique({
+              where: { source_externalId: { source: "YUBHUB", externalId } },
+              select: { id: true },
+            });
+            await db.job.upsert({
+              where: { source_externalId: { source: "YUBHUB", externalId } },
+              create: { ...data, slug: uniqueSlug(title) },
+              update: data,
+            });
+            if (existing) updated++;
+            else imported++;
+          } catch (error) {
+            errors.push(`YubHub job ${externalId.slice(0, 12)}: ${error instanceof Error ? error.message : "Unknown error"}`);
+          }
+        }
+
+        if (page >= totalPages || jobs.length < 100) break;
+      } catch (error) {
+        errors.push(`YubHub ${market.country}/${facet} page ${page}: ${error instanceof Error ? error.message : "Unknown error"}`);
+        break;
+      }
+      }
+    }
+  }
+
+  return {
+    dryRun,
+    scope: dryRun ? "source-only" : "database-import",
+    fetched,
+    matched,
+    imported,
+    updated,
+    skipped,
+    searches,
+    descriptionFetches,
+    countries: COUNTRIES.map(({ country }) => country),
+    categories: CATEGORY_FACETS,
+    errors,
+  };
+}

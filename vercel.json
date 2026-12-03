@@ -8,6 +8,10 @@
     {
       "path": "/api/cron/alerts",
       "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/yubhub",
+      "schedule": "0 5 * * *"
     }
   ]
 }
