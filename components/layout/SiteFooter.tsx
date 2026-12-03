@@ -15,7 +15,7 @@ export function SiteFooter() {
       <FooterCol title="Employers & Industries" links={[["Industry Jobs", "/industries"], ["Hotels & Hospitality", "/jobs?sector=hotels"], ["Grocery Jobs", "/jobs?sector=grocery"], ["Fitness & Trainers", "/jobs?sector=trainers"], ["Post a Job", "/employer/jobs/new"], ["Employer Solutions", "/employers"], ["Pricing", "/pricing"], ["Employer Guide", "/for-employers"]]} />
       <FooterCol title="Career Tools" links={[["Salary & Pay Calculators", "/calculators"], ["Career Path Finder", "/trades"], ["Training Finder", "/training"], ["Resume Builder", "/dashboard/profile"]]} />
       <FooterCol title="Guides" links={[["Articles & Guest Posts", "/articles"], ["Career Guides", "/guides?category=Career%20Guides"], ["Industry Insights", "/guides"]]} />
-      <FooterCol title="Company" links={[["About ZibaHub", "/about"], ["Help Centre", "/help"], ["Write for ZibaHub", "/sponsored"], ["Privacy Policy", "/privacy"], ["Terms of Service", "/terms"]]} />
+      <FooterCol title="Company" links={[["About ZibaHub", "/about"], ["Help Centre", "/help"], ["Write for ZibaHub", "/sponsored"]]} />
       <div className="zh-footer-meta">
         <div className="zh-flags" aria-label="United States, United Kingdom, Canada, Germany, and France">
           <span><FlagUS /> US</span>
