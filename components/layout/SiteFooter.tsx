@@ -7,15 +7,15 @@ export function SiteFooter() {
       <div className="zh-footer-brand">
         <Link href="/" className="zh-brand" aria-label="ZibaHub home">
           <LogoMark size={36} />
-          <Wordmark />
+          <Wordmark tagline={false} />
         </Link>
       </div>
       <FooterCol title="Job Markets" links={[["USA Jobs", "/jobs-in-usa"], ["UK Jobs", "/jobs-in-uk"], ["Canada Jobs", "/jobs-in-canada"], ["Germany Jobs", "/jobs-in-germany"], ["France Jobs", "/jobs-in-france"]]} />
       <FooterCol title="Trade Directory" links={[["Electrician", "/jobs?q=Electrician"], ["HVAC Technician", "/jobs?q=HVAC"], ["Plumber", "/jobs?q=Plumber"], ["Welder", "/jobs?q=Welder"], ["Carpenter", "/jobs?q=Carpenter"], ["Construction", "/jobs?q=Construction"]]} split />
-      <FooterCol title="Employers & Industries" links={[["Industry Jobs", "/industries"], ["Hotels & Hospitality", "/jobs?sector=hotels"], ["Grocery Jobs", "/jobs?sector=grocery"], ["Fitness & Trainers", "/jobs?sector=trainers"], ["Post a Job", "/employer/jobs/new"], ["Employer Solutions", "/employers"], ["Pricing", "/pricing"], ["Training Finder", "/training"], ["Employer Guide", "/for-employers"], ["Help & FAQs", "/help"]]} />
-      <FooterCol title="Career Tools" links={[["Salary Calculator", "/calculators"], ["Career Path Finder", "/trades"], ["Training Finder", "/training"], ["Resume Builder", "/dashboard/profile"]]} />
-      <FooterCol title="Guides" links={[["Articles and Guest Posts", "/articles"], ["Career Guides", "/guides?category=Career%20Guides"], ["Industry Insights", "/guides"], ["Help Center", "/guides"]]} />
-      <FooterCol title="Company" links={[["About ZibaHub", "/about"], ["Browse Jobs", "/jobs"], ["Help Centre", "/help"], ["Write for ZibaHub", "/sponsored"]]} />
+      <FooterCol title="Employers & Industries" links={[["Industry Jobs", "/industries"], ["Hotels & Hospitality", "/jobs?sector=hotels"], ["Grocery Jobs", "/jobs?sector=grocery"], ["Fitness & Trainers", "/jobs?sector=trainers"], ["Post a Job", "/employer/jobs/new"], ["Employer Solutions", "/employers"], ["Pricing", "/pricing"], ["Employer Guide", "/for-employers"]]} />
+      <FooterCol title="Career Tools" links={[["Salary & Pay Calculators", "/calculators"], ["Career Path Finder", "/trades"], ["Training Finder", "/training"], ["Resume Builder", "/dashboard/profile"]]} />
+      <FooterCol title="Guides" links={[["Articles & Guest Posts", "/articles"], ["Career Guides", "/guides?category=Career%20Guides"], ["Industry Insights", "/guides"]]} />
+      <FooterCol title="Company" links={[["About ZibaHub", "/about"], ["Help Centre", "/help"], ["Write for ZibaHub", "/sponsored"], ["Privacy Policy", "/privacy"], ["Terms of Service", "/terms"]]} />
       <div className="zh-footer-meta">
         <div className="zh-flags" aria-label="United States, United Kingdom, Canada, Germany, and France">
           <span><FlagUS /> US</span>
