@@ -192,6 +192,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
   let searches = 0;
   let matched = 0;
   let descriptionFetches = 0;
+  const matchedSamples: Array<{ title: string; trade: string; country: string; city: string | null; company: string; salary: string | null; sourceUrl: string; descriptionPreview: string }> = [];
 
   for (const market of COUNTRIES) {
     for (const facet of CATEGORY_FACETS) {
@@ -252,6 +253,18 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           }
           seen.add(identifier);
           matched++;
+          if (matchedSamples.length < 10) {
+            matchedSamples.push({
+              title,
+              trade: tradeSlug,
+              country: market.country,
+              city: locationParts[0] || null,
+              company: employer,
+              salary: item.salary_range || null,
+              sourceUrl: link,
+              descriptionPreview: description.slice(0, 280),
+            });
+          }
 
           const externalId = createHash("sha256").update(identifier).digest("hex");
           const locationParts = locality.split(",").map((part) => part.trim()).filter(Boolean);
@@ -330,6 +343,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
     skipped,
     searches,
     descriptionFetches,
+    matchedSamples,
     countries: COUNTRIES.map(({ country }) => country),
     categories: CATEGORY_FACETS,
     errors,
