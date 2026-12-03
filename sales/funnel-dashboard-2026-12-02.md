@@ -20,7 +20,7 @@
 | Stage | Verified count | Notes |
 |---|---:|---|
 | Investor target objective | 250–300 | Target only; not an existing investor network or backing claim. |
-| Investor prospects researched | 40 | 36 funds / angel groups plus 4 ecosystem sourcing networks, from dated pipeline file. |
+| Investor prospects researched | 41 | 37 funds / angel groups plus 4 ecosystem sourcing networks; one conditional Canadian B2B fund added 3 Dec. |
 | Investor emails sent / replies / meetings | 0 / 0 / 0 | No investor email sent; founder approval and missing readiness facts remain outstanding. |
 | Soft circles / signed commitments / funds received | 0 / 0 / 0 | No commitments or funding verified. |
 
