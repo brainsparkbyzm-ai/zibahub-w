@@ -380,3 +380,21 @@ body.zh-app .zh-home-refresh .zh-hire { min-width: 0; border-radius: 14px; overf
   body.zh-app .zh-home-refresh .zh-directory-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
   body.zh-app .zh-home-refresh .zh-guide img { height: 180px; }
 }
+
+
+/* Keep the complete header visible on standard laptop widths. */
+@media (max-width: 1380px) {
+  body.zh-app .zh-nav-links { display: none !important; }
+  body.zh-app .zh-menu { display: inline-flex !important; align-items: center; justify-content: center; }
+}
+@media (max-width: 640px) {
+  body.zh-app .zh-nav { width: calc(100% - 16px) !important; gap: 6px !important; padding: 7px 9px !important; }
+  body.zh-app .zh-brand { gap: 6px; }
+  body.zh-app .zh-wordmark strong { font-size: 19px; }
+  body.zh-app .zh-nav-actions { gap: 4px; }
+  body.zh-app .zh-tool { min-width: 34px; padding: 0 7px; }
+  body.zh-app .zh-tool span { display: none; }
+  body.zh-app .zh-account-link { display: none !important; }
+  body.zh-app .zh-signin, body.zh-app .zh-post { min-height: 36px; padding-inline: 8px; font-size: 12px; }
+  body.zh-app .zh-menu { min-height: 36px; padding-inline: 8px; font-size: 12px; }
+}
