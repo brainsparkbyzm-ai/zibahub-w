@@ -57,7 +57,20 @@ body.zh-app .calc-result-pair { display: grid; grid-template-columns: repeat(2,m
 body.zh-app .calc-result-pair > div { display: grid; gap: 6px; min-width: 0; padding: 15px; border: 1px solid var(--zh-line); border-radius: 13px; background: #fbfaf7; }
 body.zh-app .calc-result-pair strong { font-size: clamp(19px,2vw,25px); }
 body.zh-app .calc-disclaimer { padding: 15px 18px; border-left: 3px solid #c87936; background: #fbfaf7; }
-@media (max-width: 980px) { body.zh-app .zh-footer { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+body.zh-app main > .split { width: min(var(--zh-page-width),calc(100% - (var(--zh-page-gutter) * 2))) !important; margin-inline: auto !important; align-items: start; }
+body.zh-app main > .split > :last-child { min-width: 0; }
+body.zh-app main > .split .side { position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow: auto; }
+body.zh-app main :where(table) { width: 100%; border-collapse: collapse; }
+body.zh-app main :where(th,td) { padding: 12px 14px; border-bottom: 1px solid var(--zh-line); text-align: left; vertical-align: middle; }
+body.zh-app main :where(.bars) { display: grid; gap: 14px; margin-top: 24px; }
+body.zh-app main :where(.bar) { height: 9px; overflow: hidden; border-radius: 99px; background: #eeede8; }
+body.zh-app main :where(.bar > span) { display: block; height: 100%; border-radius: inherit; background: #277b78; }
+@media (max-width: 980px) {
+  body.zh-app .zh-footer { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  body.zh-app main > .split { grid-template-columns: minmax(0,1fr) !important; }
+  body.zh-app main > .split .side { position: static; max-height: none; display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding: 10px; scrollbar-width: thin; }
+  body.zh-app main > .split .side a { flex: 0 0 auto; white-space: nowrap; }
+}
 @media (max-width: 760px) {
   body.zh-app .calc-workspace-head { align-items: stretch; flex-direction: column; }
   body.zh-app .calc-currency { min-width: 0; max-width: 100%; }
