@@ -77,8 +77,13 @@ export async function salaryBands(query: Record<string, string | undefined>) {
   const where: Prisma.SalaryBandWhereInput = {};
   if (query.trade) where.trade = { slug: query.trade };
   if (query.country) where.country = query.country;
-  if (query.region) where.region = query.region;
-  if (query.city) where.city = query.city;
+  if (query.region) {
+    where.OR = [
+      { region: { contains: query.region, mode: "insensitive" } },
+      { city: { contains: query.region, mode: "insensitive" } },
+    ];
+  }
+  if (query.city) where.city = { contains: query.city, mode: "insensitive" };
   if (query.experience) where.experience = query.experience;
   return db.salaryBand.findMany({ where, include: { trade: true }, take: 40, orderBy: { country: "asc" } });
 }
