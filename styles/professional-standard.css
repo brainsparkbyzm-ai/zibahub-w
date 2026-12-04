@@ -398,3 +398,9 @@ body.zh-app .zh-home-refresh .zh-hire { min-width: 0; border-radius: 14px; overf
   body.zh-app .zh-signin, body.zh-app .zh-post { min-height: 36px; padding-inline: 8px; font-size: 12px; }
   body.zh-app .zh-menu { min-height: 36px; padding-inline: 8px; font-size: 12px; }
 }
+
+/* Compact navigation before the primary actions can be pushed outside the viewport. */
+@media (max-width: 1600px) {
+  body.zh-app .zh-nav-links { display: none !important; }
+  body.zh-app .zh-menu { display: inline-flex !important; align-items: center; justify-content: center; }
+}
