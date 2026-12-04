@@ -540,9 +540,9 @@ body.zh-app :where(a,button,input,select,textarea):focus-visible {
 }
 
 
-/* Match NexoraHub typography: Inter for interface text, JetBrains Mono for code. */
+/* Keep code and technical labels on the site's shared monospace token. */
 body.zh-app :where(code, pre, kbd, samp, .font-mono) {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace !important;
+  font-family: var(--font-mono, Consolas), ui-monospace, monospace !important;
 }
 
 
