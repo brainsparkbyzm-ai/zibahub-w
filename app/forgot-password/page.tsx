@@ -1,5 +1,15 @@
-export const metadata = { robots: { index: false, follow: true } };
 import { ApiForm } from "@/components/forms/ApiForm";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata = {
+  ...pageMeta({
+    title: "Reset Your ZibaHub Password",
+    description: "Request a secure password reset for your ZibaHub account and get back to your skilled-trades job search.",
+    path: "/forgot-password",
+  }),
+  robots: { index: false, follow: true },
+};
+
 export default function ForgotPage() {
   return (
     <div className="shell page" style={{ maxWidth: 640 }}>
