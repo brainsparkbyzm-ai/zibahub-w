@@ -1,0 +1,287 @@
+/* ZibaHub professional design standard — final, shared layer */
+:root {
+  color-scheme: light;
+  --zh-page-width: 1240px;
+  --zh-page-gutter: clamp(16px, 3vw, 32px);
+  --zh-ink: #17232d;
+  --zh-body: #35434d;
+  --zh-muted: #65727b;
+  --zh-border: #e3e7e8;
+  --zh-surface: #ffffff;
+  --zh-canvas: #fdfcf9;
+  --zh-accent: #176b68;
+  --zh-accent-soft: #edf6f4;
+  --zh-shadow: 0 6px 22px rgba(24, 38, 45, .055);
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+body.zh-app {
+  margin: 0;
+  overflow-x: clip;
+  color: var(--zh-ink);
+  background: var(--zh-canvas) !important;
+  font-family: Calibri, "Segoe UI", Arial, sans-serif !important;
+  font-size: 16px;
+  line-height: 1.55;
+  font-weight: 400;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+body.zh-app::before,
+body.zh-app::after { content: none !important; display: none !important; }
+body.zh-app *,
+body.zh-app *::before,
+body.zh-app *::after { box-sizing: border-box; }
+body.zh-app :where(button,input,select,textarea) { font: inherit; }
+body.zh-app :where(h1,h2,h3,h4,h5,h6) {
+  margin-top: 0;
+  color: var(--zh-ink) !important;
+  font-family: Calibri, "Segoe UI", Arial, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -.018em;
+  line-height: 1.22 !important;
+  text-wrap: pretty;
+}
+body.zh-app h1 { font-size: clamp(32px, 3.2vw, 46px); letter-spacing: -.03em; }
+body.zh-app h2 { font-size: clamp(24px, 2.2vw, 32px); }
+body.zh-app h3 { font-size: 20px; }
+body.zh-app h4 { font-size: 17px; }
+body.zh-app :where(p,li,dd,dt,figcaption) {
+  color: var(--zh-body);
+  font-size: 15px;
+  line-height: 1.62;
+}
+body.zh-app :where(small,.muted,.muted-text,.text-muted,.subtle,.description,.subtitle,.helper-text,.form-hint,.lede) {
+  color: var(--zh-muted);
+}
+body.zh-app :where(label,legend) { color: #34434c; font-weight: 600; line-height: 1.4; }
+body.zh-app a { text-underline-offset: 3px; }
+body.zh-app :where(a,button,input,select,textarea,[tabindex]):focus-visible {
+  outline: 2px solid rgba(23,107,104,.65) !important;
+  outline-offset: 3px !important;
+}
+
+/* One content grid and consistent page gutters */
+body.zh-app main { width: 100%; min-width: 0; margin: 0 auto; background: var(--zh-canvas) !important; }
+body.zh-app main > :where(.shell,.page,.zh-page,.jobs-page,.zh-industry-page),
+body.zh-app main :where(.shell.page,.zh-page.zh-home-refresh,.zh-directory-page) {
+  width: min(var(--zh-page-width), calc(100% - (var(--zh-page-gutter) * 2))) !important;
+  max-width: var(--zh-page-width) !important;
+  min-width: 0;
+  margin-inline: auto !important;
+}
+body.zh-app main > :where(.shell,.page,.zh-page,.jobs-page,.zh-industry-page) {
+  padding-top: clamp(26px, 3vw, 42px);
+  padding-bottom: clamp(38px, 4vw, 58px);
+}
+body.zh-app main :where(.grid-2,.grid-3,.grid-4,.list,.filters) { min-width: 0; gap: 16px; }
+body.zh-app main :where(.grid-2) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+body.zh-app main :where(.grid-3) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+body.zh-app main :where(.grid-4) { grid-template-columns: repeat(4,minmax(0,1fr)); }
+body.zh-app main :where(.card,.panel,.surface,.job-row,.zh-panel,.zh-stat,.zh-job,.zh-trade,.zh-news,.filters,.side,.table-wrap,.notice,.empty,.error-box) {
+  min-width: 0;
+  border-color: var(--zh-border) !important;
+  border-radius: 14px;
+  box-shadow: var(--zh-shadow);
+}
+body.zh-app main :where(.card,.panel,.surface,.job-row,.zh-panel,.zh-stat,.zh-job,.zh-trade,.zh-news) {
+  background: var(--zh-surface) !important;
+  background-image: none !important;
+}
+body.zh-app main :where(.card,.panel,.surface) { padding: 22px; }
+body.zh-app main :where(.card h2,.card h3,.panel h2,.panel h3) { margin-bottom: 8px; }
+body.zh-app main :where(.card p,.panel p) { margin-top: 0; }
+body.zh-app main :where(.page-title) { margin: 0 0 12px; }
+body.zh-app main :where(.page-title + p) { max-width: 76ch; margin: 0 0 24px; }
+
+/* Plain, aligned controls and predictable button hierarchy */
+body.zh-app main :where(input:not([type=checkbox]):not([type=radio]),select,textarea) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--zh-ink) !important;
+  background: #fff !important;
+  border: 1px solid #cfd7da !important;
+  border-radius: 9px !important;
+  box-shadow: none !important;
+  font-size: 15px;
+  font-weight: 400 !important;
+}
+body.zh-app main textarea { min-height: 116px; resize: vertical; }
+body.zh-app main :where(input,select,textarea)::placeholder { color: #78858c; opacity: 1; }
+body.zh-app main :where(input,select,textarea):focus {
+  border-color: var(--zh-accent) !important;
+  box-shadow: 0 0 0 3px rgba(23,107,104,.10) !important;
+}
+body.zh-app main :where(button,.btn,.btn-amber,.btn-arc,.zh-post,.zh-gold) {
+  min-height: 42px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+body.zh-app main :where(table) { width: 100%; border-collapse: collapse; }
+body.zh-app main :where(th,td) {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--zh-border);
+  text-align: left;
+  vertical-align: middle;
+}
+body.zh-app main :where(th) { color: var(--zh-ink); background: #f5f7f6; font-weight: 700; }
+body.zh-app main :where(td) { color: var(--zh-body); }
+
+/* Shared header: same baseline, spacing and action heights on all routes */
+body.zh-app .zh-header {
+  position: sticky !important;
+  top: 0;
+  z-index: 100;
+  padding: 8px 0 !important;
+  background: rgba(253,252,249,.97) !important;
+  border-bottom: 1px solid var(--zh-border);
+  backdrop-filter: blur(12px);
+}
+body.zh-app .zh-nav {
+  position: relative;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  width: min(1360px, calc(100% - 32px)) !important;
+  min-height: 64px !important;
+  margin: 0 auto !important;
+  padding: 8px 14px !important;
+  border: 1px solid var(--zh-border) !important;
+  border-radius: 13px !important;
+  background: #fff !important;
+  box-shadow: 0 3px 14px rgba(24,38,45,.045) !important;
+  backdrop-filter: none !important;
+}
+body.zh-app .zh-brand { display: inline-flex; align-items: center; gap: 9px; min-width: 0; flex: 0 0 auto; }
+body.zh-app .zh-brand svg { flex: 0 0 auto; }
+body.zh-app .zh-wordmark strong { color: var(--zh-ink) !important; font-size: 22px; font-weight: 800; letter-spacing: -.04em; }
+body.zh-app .zh-wordmark small { color: var(--zh-muted) !important; font-size: 8px; letter-spacing: .1em; }
+body.zh-app .zh-nav-links {
+  display: flex !important;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+body.zh-app .zh-nav-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  color: #34434c !important;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+body.zh-app .zh-nav-links a:hover,
+body.zh-app .zh-nav-links a[aria-current=page] { color: var(--zh-accent) !important; background: var(--zh-accent-soft); }
+body.zh-app .zh-nav-actions { display: flex; align-items: center; justify-content: flex-end; gap: 7px; flex: 0 0 auto; }
+body.zh-app .zh-tool,
+body.zh-app .zh-account-link,
+body.zh-app .zh-signin,
+body.zh-app .zh-post {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--zh-ink) !important;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+body.zh-app .zh-signin { border-color: #cfd7da; background: #fff; }
+body.zh-app .zh-post { padding-inline: 15px; border-color: #155e5b; color: #fff !important; background: #176b68; }
+body.zh-app .zh-menu { display: none; min-height: 38px; padding: 0 12px; border: 1px solid #cfd7da; border-radius: 8px; color: var(--zh-ink); background: #fff; font-weight: 700; }
+body.zh-app .zh-drawer {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 110;
+  display: grid;
+  width: min(320px, calc(100vw - 28px));
+  max-height: min(72vh, 620px);
+  overflow: auto;
+  gap: 3px;
+  padding: 10px;
+  border: 1px solid var(--zh-border);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 14px 34px rgba(24,38,45,.13);
+}
+body.zh-app .zh-drawer[hidden] { display: none !important; }
+body.zh-app .zh-drawer a { display: flex; align-items: center; min-height: 42px; padding: 8px 12px; border-radius: 7px; color: var(--zh-ink); font-weight: 600; }
+body.zh-app .zh-drawer a:hover,
+body.zh-app .zh-drawer a[aria-current=page] { background: var(--zh-accent-soft); color: var(--zh-accent); }
+
+/* Footer: regular columns, aligned headings and a single compact legal row */
+body.zh-app .zh-footer {
+  display: grid !important;
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  gap: 26px 20px !important;
+  width: min(var(--zh-page-width),calc(100% - (var(--zh-page-gutter) * 2))) !important;
+  margin: 42px auto 0 !important;
+  padding: 30px 0 22px !important;
+  border-top: 1px solid var(--zh-border) !important;
+  background: transparent !important;
+}
+body.zh-app .zh-footer-brand { grid-column: 1 / -1; margin: 0 !important; }
+body.zh-app .zh-foot-col { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+body.zh-app .zh-foot-col > strong { margin: 0 0 3px; color: var(--zh-ink); font-size: 13px; font-weight: 700; }
+body.zh-app .zh-foot-col a { color: var(--zh-muted); font-size: 13px; line-height: 1.45; }
+body.zh-app .zh-foot-col a:hover { color: var(--zh-accent); }
+body.zh-app .zh-footer-meta { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 16px; border-top: 1px solid var(--zh-border); }
+body.zh-app .zh-flags { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+body.zh-app .zh-flags > * { display: inline-flex; align-items: center; gap: 6px; color: var(--zh-muted); font-size: 12px; }
+body.zh-app .zh-footer-meta small { color: var(--zh-muted); font-size: 12px; }
+
+/* Responsive layout: remove cramped nav rows and prevent overflow */
+@media (max-width: 1180px) {
+  body.zh-app .zh-nav { width: calc(100% - 24px) !important; }
+  body.zh-app .zh-nav-links { display: none !important; }
+  body.zh-app .zh-menu { display: inline-flex !important; align-items: center; justify-content: center; }
+}
+@media (max-width: 900px) {
+  body.zh-app main :where(.grid-3,.grid-4) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body.zh-app .zh-footer { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 640px) {
+  body.zh-app { font-size: 15px; }
+  body.zh-app main > :where(.shell,.page,.zh-page,.jobs-page,.zh-industry-page),
+  body.zh-app main :where(.shell.page,.zh-page.zh-home-refresh,.zh-directory-page) {
+    width: calc(100% - 28px) !important;
+  }
+  body.zh-app main > :where(.shell,.page,.zh-page,.jobs-page,.zh-industry-page) { padding-top: 26px; padding-bottom: 38px; }
+  body.zh-app main :where(.grid-2,.grid-3,.grid-4,.filters) { grid-template-columns: minmax(0,1fr); }
+  body.zh-app main :where(.card,.panel,.surface) { padding: 17px; }
+  body.zh-app main :where(.page-title) { font-size: clamp(29px,8vw,36px); }
+  body.zh-app .zh-header { padding: 6px 0 !important; }
+  body.zh-app .zh-nav { width: calc(100% - 16px) !important; min-height: 58px !important; padding: 6px 9px !important; gap: 7px !important; }
+  body.zh-app .zh-wordmark strong { font-size: 20px; }
+  body.zh-app .zh-nav-actions { gap: 3px; }
+  body.zh-app .zh-tool { min-height: 36px; padding-inline: 7px; }
+  body.zh-app .zh-tool span { display: none; }
+  body.zh-app .zh-signin { min-height: 36px; padding-inline: 9px; font-size: 12px; }
+  body.zh-app .zh-post { min-height: 36px; padding-inline: 10px; font-size: 12px; }
+  body.zh-app .zh-menu { min-height: 36px; padding-inline: 9px; font-size: 12px; }
+  body.zh-app .zh-footer { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px 14px !important; }
+  body.zh-app .zh-footer-meta { align-items: flex-start; flex-direction: column; }
+  body.zh-app main :where(table) { min-width: 600px; }
+  body.zh-app main :where(.table-wrap) { overflow-x: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.zh-app *, body.zh-app *::before, body.zh-app *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
