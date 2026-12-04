@@ -152,11 +152,11 @@ export default async function HomePage() {
                 <button type="submit">Explore Salaries</button>
               </form>
             </div>
-            <div className="zh-bars" aria-label="Illustrative salary comparison categories">
-              <div><b>Trade</b><span style={{ height: "76%" }} /><small>Compare</small></div>
-              <div><b>Region</b><span style={{ height: "58%" }} /><small>Filter</small></div>
-              <div><b>Level</b><span style={{ height: "88%" }} /><small>Experience</small></div>
-              <div><b>Source</b><span style={{ height: "68%" }} /><small>Review</small></div>
+            <div className="zh-salary-factors" aria-label="Salary comparison factors">
+              <div><b>Trade</b><span>Compare pay across skilled occupations.</span></div>
+              <div><b>Location</b><span>Check country, city and regional differences.</span></div>
+              <div><b>Experience</b><span>Review entry-level and experienced roles.</span></div>
+              <div><b>Source</b><span>Check the date and source behind each range.</span></div>
             </div>
             <div className="zh-insight">
               <p><b>Compare with confidence</b></p>
