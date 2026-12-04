@@ -20,7 +20,7 @@ export function Calculators() {
   const [gapMonths, setGapMonths] = useState(2);
   const annual = hourly * hours * weeks;
   const overtimePay = useMemo(() => overtimeHours * hourly * premium, [overtimeHours, hourly, premium]);
-  const weekly = hourly * Math.min(hours, country === "United States" ? 40 : hours) + overtimePay;
+  const weekly = hourly * hours + overtimePay;
   const takeHome = annual * (1 - tax / 100);
   const training = tuition + materials + travel + lostWeeks * hourly * hours;
   const careerChange = training + tools + gapMonths * (annual / 12);
