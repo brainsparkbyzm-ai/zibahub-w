@@ -185,7 +185,7 @@ export default async function HomePage() {
           <Link href="/guides">Read all guides <span aria-hidden="true">→</span></Link>
         </div>
         <div className="zh-guides zh-guides-grid">
-          {(guides ? guides.map((guide) => ({ kicker: guide.category, title: guide.title, image: guideCards[index]?.image || guideCards[0].image, href: `/guides/${guide.slug}` })) : guideCards).map((guide) => (
+          {(guides ? guides.map((guide, index) => ({ kicker: guide.category, title: guide.title, image: guideCards[index]?.image || guideCards[0].image, href: `/guides/${guide.slug}` })) : guideCards).map((guide) => (
             <Link key={guide.title} href={guide.href} className="zh-guide">
               <Image src={guide.image} alt="" width={480} height={240} />
               <small>{guide.kicker}</small>
