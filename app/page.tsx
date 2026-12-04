@@ -26,7 +26,7 @@ const tradeCards = [
 
 const guideCards = [
   { kicker: "Career advice", title: "How to Become an Electrician (Complete Guide)", image: "/brand/guide-electrician.jpg", href: "/guides" },
-  { kicker: "Industry insights", title: "Top 10 High-Paying Trades in 2025", image: "/brand/guide-tools.jpg", href: "/guides" },
+  { kicker: "Industry insights", title: "High-Paying Skilled Trades: Salary & Career Guide", image: "/brand/guide-tools.jpg", href: "/guides" },
   { kicker: "Skills & training", title: "Resume Tips for Skilled Trades Professionals", image: "/brand/guide-resume.jpg", href: "/guides" },
 ];
 
@@ -43,7 +43,7 @@ export default async function HomePage() {
         <div className="zh-hero-copy">
           <p className="zh-region"><span className="zh-bolt">ϟ</span> Build Your Skilled Career with ZibaHub</p>
           <h1>Skilled Trades Jobs<br/>for a <em>Better Tomorrow</em></h1>
-          <p className="zh-lede">Discover top job opportunities, grow your skills, and build a rewarding career in skilled trades worldwide.</p>
+          <p className="zh-lede">Find skilled-trade jobs, training and career resources across the USA, UK, Canada and selected European markets.</p>
           <form className="zh-search" action="/jobs">
             <label>
               <Briefcase />
@@ -161,7 +161,7 @@ export default async function HomePage() {
             <div className="zh-insight">
               <p><b>Compare with confidence</b></p>
               <p>Browse salary bands by trade, country and experience. Check each listing's source note before making career decisions.</p>
-              <Link href="/salaries">View Salary Data →</Link>
+              
             </div>
           </div>
         </article>
@@ -185,7 +185,7 @@ export default async function HomePage() {
           <Link href="/guides">Read all guides <span aria-hidden="true">→</span></Link>
         </div>
         <div className="zh-guides zh-guides-grid">
-          {(guides ? guides.map((guide) => ({ kicker: guide.category, title: guide.title, image: guideCards[0].image, href: `/guides/${guide.slug}` })) : guideCards).map((guide) => (
+          {(guides ? guides.map((guide) => ({ kicker: guide.category, title: guide.title, image: guideCards[index]?.image || guideCards[0].image, href: `/guides/${guide.slug}` })) : guideCards).map((guide) => (
             <Link key={guide.title} href={guide.href} className="zh-guide">
               <Image src={guide.image} alt="" width={480} height={240} />
               <small>{guide.kicker}</small>
