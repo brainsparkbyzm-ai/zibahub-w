@@ -15,7 +15,8 @@ const links = [
   ["/search", "Search"],
   ["/jobs/saved", "Saved jobs"],
   ["/employers", "Employers"],
-  ["/calculators", "Tools"],
+  ["/tools", "Tools"],
+  ["/calculators", "Calculators"],
 ];
 
 export function MobileNav({
