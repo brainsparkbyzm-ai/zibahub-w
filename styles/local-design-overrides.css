@@ -270,6 +270,9 @@ body.zh-app :where(a,button,input,select,textarea):focus-visible {
   body.zh-app .zh-nav-links {
     display: none !important;
   }
+  body.zh-app .zh-nav-actions > .zh-tool span {
+    display: none !important;
+  }
   body.zh-app .zh-menu {
     display: inline-flex !important;
   }
