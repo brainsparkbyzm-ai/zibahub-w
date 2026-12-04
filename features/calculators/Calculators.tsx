@@ -35,7 +35,7 @@ export function Calculators() {
           <div className="calc-card-heading"><span>01</span><div><h2>Hourly & annual pay</h2><p>Estimate gross earnings from your normal working schedule.</p></div></div>
           <div className="calc-fields">
             <label>Hourly rate<input type="number" min="0" step="0.5" value={hourly} onChange={(event) => setHourly(Math.max(0, Number(event.target.value) || 0))} /></label>
-            <label>Hours per week<input type="number" min="1" max="168" value={hours} onChange={(event) => setHours(Math.min(168, Math.max(1, Number(event.target.value) || 1)))} /></label>
+            <label>Regular hours before overtime<input type="number" min="1" max="168" value={hours} onChange={(event) => setHours(Math.min(168, Math.max(1, Number(event.target.value) || 1)))} /></label>
             <label>Working weeks per year<input type="number" min="1" max="52" value={weeks} onChange={(event) => setWeeks(Math.min(52, Math.max(1, Number(event.target.value) || 1)))} /></label>
           </div>
           <div className="calc-result"><span>Estimated gross annual pay</span><strong>{money(annual, currency)}</strong><small>{money(hourly * hours, currency)} per week before overtime</small></div>
