@@ -148,7 +148,7 @@ export default async function HomePage() {
               <span>Compare available salary ranges and review the source notes.</span>
               <form action="/salaries">
                 <select name="trade" aria-label="Trade" defaultValue="electrician"><option value="electrician">Electrician</option>{popular.map((item) => <option key={item} value={item.toLowerCase()}>{item}</option>)}</select>
-                <select name="country" aria-label="Country" defaultValue="United States"><option>United States</option><option>United Kingdom</option><option>Canada</option></select>
+                <select name="country" aria-label="Country" defaultValue="United States"><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Germany</option><option>France</option><option>Netherlands</option><option>Ireland</option><option>Spain</option><option>Italy</option></select>
                 <button type="submit">Explore Salaries</button>
               </form>
             </div>
@@ -202,7 +202,7 @@ export default async function HomePage() {
             <h2>Hire Skilled Talent Faster.</h2>
             <p>Reach qualified tradespeople across the US, UK and Canada.</p>
             <div className="zh-hire-actions">
-              <Link className="zh-gold" href="/employer/jobs/new">Post a Job</Link>
+              <Link className="zh-gold" href="/for-employers">Post a Job</Link>
               <Link className="zh-ghost" href="/employers">Explore Employers</Link>
             </div>
           </div>
