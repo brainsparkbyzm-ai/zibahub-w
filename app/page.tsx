@@ -147,7 +147,7 @@ export default async function HomePage() {
               <b>Salary data by trade</b>
               <span>Compare available salary ranges and review the source notes.</span>
               <form action="/salaries">
-                <select name="trade" aria-label="Trade" defaultValue="electrician"><option value="electrician">Electrician</option>{popular.map((item) => <option key={item} value={item.toLowerCase()}>{item}</option>)}</select>
+                <select name="trade" aria-label="Trade" defaultValue="electrician">{(trades || tradeCards.map(([name]) => ({ name, slug: name.toLowerCase().replaceAll(" ", "-") }))).map((trade) => <option key={trade.slug} value={trade.slug}>{trade.name}</option>)}</select>
                 <select name="country" aria-label="Country" defaultValue="United States"><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Germany</option><option>France</option><option>Netherlands</option><option>Ireland</option><option>Spain</option><option>Italy</option></select>
                 <button type="submit">Explore Salaries</button>
               </form>
