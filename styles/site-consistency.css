@@ -2,6 +2,7 @@
 :root { --zh-page-width: 1240px; --zh-page-gutter: clamp(18px, 3vw, 32px); --zh-ink: #172b3a; --zh-muted: #64727a; --zh-line: #e8e6df; }
 html, body, body.zh-app, body.zh-app main { background: #fdfcf9 !important; background-image: none !important; }
 body.zh-app { color: var(--zh-ink) !important; }
+body.zh-app .zh-nav { width: min(1240px, calc(100% - 32px)) !important; }
 body.zh-app main > .shell, body.zh-app main > .shell.page, body.zh-app main > .zh-page, body.zh-app .zh-page.zh-home-refresh {
   width: min(var(--zh-page-width), calc(100% - (var(--zh-page-gutter) * 2))) !important; max-width: var(--zh-page-width) !important; margin-inline: auto !important;
 }
