@@ -79,3 +79,14 @@ body.zh-app main :where(.bar > span) { display: block; height: 100%; border-radi
   body.zh-app .zh-footer-meta { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 420px) { body.zh-app .calc-card { padding: 18px !important; } body.zh-app .calc-fields, body.zh-app .calc-result-pair { grid-template-columns: minmax(0,1fr); } }
+
+/* Neutralize legacy blue-tinted section surfaces while retaining brand accents. */
+body.zh-app main :where(.zh-destination,.zh-employer-band,.zh-industry-hero,.zh-industry-note,.jobs-hero,.filters.glass,.zh-directory-intro) {
+  background: #fff !important;
+  background-image: none !important;
+  border-color: var(--zh-line) !important;
+  box-shadow: 0 8px 24px rgba(31,43,48,.04) !important;
+}
+body.zh-app main :where(.zh-destination,.zh-employer-band,.zh-industry-hero,.zh-industry-note,.jobs-hero) :where(h1,h2,h3,p) {
+  text-shadow: none !important;
+}
