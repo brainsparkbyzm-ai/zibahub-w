@@ -12,7 +12,7 @@ export const metadata = pageMeta({
 export default async function PricingPage() {
   const pricing = await getJobPricing().catch(() => defaultPricing);
   return (
-    <main className="shell page">
+    <div className="shell page">
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <p className="kicker jobs-kicker">ZibaHub · Employer plans</p>
@@ -68,6 +68,6 @@ export default async function PricingPage() {
         <p>Prices are loaded from ZibaHub's current site settings and may change. The amount and currency shown at checkout are the amounts submitted for payment. A payment is only marked successful after confirmation from the payment provider.</p>
         <p><Link href="/for-employers">Employer information</Link> · <Link href="/employer/billing">Existing employer? Manage billing</Link></p>
       </section>
-    </main>
+    </div>
   );
 }
