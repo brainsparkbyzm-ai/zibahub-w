@@ -22,6 +22,7 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
         <label>Experience<select name="experience" defaultValue={query.experience || ""}><option value="">Any</option><option>Entry</option><option>Journeyman</option><option>Senior</option></select></label>
         <button className="btn" type="submit">Show bands</button>
       </form>
+      <h2>Published salary estimates</h2>
       {!result.ok ? <DatabaseNotice /> : result.data[0].length === 0 ? <EmptyState title="No bands for that filter" body="Add verified datasets later. The calculator still works without them." href="/calculators" action="Open calculators" /> : (
         <div className="table-wrap"><table><thead><tr><th>Trade</th><th>Place</th><th>Experience</th><th>Low</th><th>Mid</th><th>High</th><th>Note</th></tr></thead><tbody>
           {result.data[0].map((band) => <tr key={band.id}><td>{band.trade ? <Link href={`/salaries/${band.trade.slug}`}>{band.trade.name}</Link> : "Trade"}</td><td>{[band.city, band.region, band.country].filter(Boolean).join(", ")}</td><td>{band.experience}</td><td>{money(band.lowCents, band.currency)}</td><td>{money(band.midCents, band.currency)}</td><td>{money(band.highCents, band.currency)}</td><td>{band.sourceNote}</td></tr>)}
