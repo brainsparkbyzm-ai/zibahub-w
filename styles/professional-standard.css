@@ -388,3 +388,11 @@ body.zh-app .zh-home-refresh .zh-salary-factors > div { display:grid; gap:4px; m
 body.zh-app .zh-home-refresh .zh-salary-factors b { color:var(--zh-ink); font-size:13px; }
 body.zh-app .zh-home-refresh .zh-salary-factors span { color:var(--zh-muted); font-size:12px; line-height:1.45; }
 @media (max-width:640px) { body.zh-app .zh-home-refresh .zh-salary-factors { grid-template-columns:minmax(0,1fr); } }
+
+/* Final typography guard: keep custom page-title and hero heading rules on Calibri. */
+body.zh-app main :where(h1,h2,h3,h4,h5,h6,.page-title),
+body.zh-app .zh-home-refresh :where(.zh-hero h1,.zh-head h2,.zh-directory-heading h2,.zh-feature-heading h2),
+body.zh-app .zh-wordmark strong,
+body.zh-app .zh-foot-col > strong {
+  font-family: Calibri, "Segoe UI", Arial, sans-serif !important;
+}
