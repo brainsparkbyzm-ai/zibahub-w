@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const article = await db.article.findFirst({ where: { slug, status: "PUBLISHED" } });
+  const article = await db.article.findFirst({ where: { slug, status: "PUBLISHED", isSeed: false } });
   if (!article) notFound();
   return (
     <div className="shell page">
