@@ -23,7 +23,7 @@ export default async function IndustriesPage() {
         <span className="zh-eyebrow">EXPLORE MORE CAREER PATHS</span>
         <h1 className="page-title">More industries. More ways to move forward.</h1>
         <p>ZibaHub is expanding beyond the skilled trades. Explore hospitality, grocery retail and fitness roles in one place, with listings drawn from the same live job directory.</p>
-        <div className="zh-industry-hero-meta"><span>03 industry areas</span><span>Live listings only</span><span>US · UK · Canada</span></div>
+        <div className="zh-industry-hero-meta"><span>03 industry areas</span><span>Live listings only</span><span>US · UK · Canada · Europe</span></div>
       </header>
       {!result.ok ? <DatabaseNotice /> : null}
       <section className="zh-industry-grid" aria-label="Industry job categories">
