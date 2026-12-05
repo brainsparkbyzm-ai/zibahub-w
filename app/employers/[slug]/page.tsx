@@ -1,14 +1,13 @@
 ﻿import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { JobList } from "@/components/jobs/JobList";
-import { SampleBadge } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
 
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const company = await db.company.findFirst({
-    where: { slug, status: "PUBLISHED" },
+    where: { slug, status: "PUBLISHED", isSeed: false },
   });
 
   if (!company) {
@@ -37,8 +36,7 @@ export default async function EmployerPage({ params }: { params: Promise<{ slug:
   return (
     <div className="shell page">
       <h1 className="page-title">{company.name}</h1>
-      <p>{[company.city, company.region, company.country].filter(Boolean).join(", ")} {company.isSeed ? <SampleBadge /> : null}</p>
-      {company.isSeed ? <div className="notice">Sample employer. Not a verified company.</div> : null}
+      <p>{[company.city, company.region, company.country].filter(Boolean).join(", ")}</p>
       <p>{company.description}</p>
       {company.website ? <p><a href={company.website} rel="nofollow noopener noreferrer">Website</a></p> : null}
       {company.jobs.length ? <JobList jobs={company.jobs} /> : <p>No active jobs.</p>}
