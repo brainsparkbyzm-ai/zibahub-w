@@ -11,7 +11,7 @@ export const metadata = pageMeta({ title: "Trade Training Courses & Certificatio
 export default async function TrainingPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;
   const query = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value || ""]));
-  const result = await load(() => Promise.all([listCourses(query), db.certification.findMany({ where: { status: "PUBLISHED" }, take: 20 })]));
+  const result = await load(() => Promise.all([listCourses(query), db.certification.findMany({ where: { status: "PUBLISHED", isSeed: false }, take: 20 })]));
   return (
     <div className="shell page zh-directory-page zh-page-training">
       <h1 className="page-title">Training and certifications</h1>
