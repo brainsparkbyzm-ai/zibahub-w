@@ -12,9 +12,9 @@ function getRuntimeDatabaseUrl() {
     // Keep serverless function instances from opening Prisma's default
     // multi-connection pool each. A single connection per warm instance
     // reduces aggregate pressure on small hosted PostgreSQL plans.
-    if (!url.searchParams.has("connection_limit")) {
-      url.searchParams.set("connection_limit", "1");
-    }
+    // Enforce the serverless-safe cap even when the supplied URL contains
+    // an older explicit value such as connection_limit=5.
+    url.searchParams.set("connection_limit", "1");
     if (!url.searchParams.has("pool_timeout")) {
       url.searchParams.set("pool_timeout", "20");
     }
