@@ -57,7 +57,7 @@ export async function listProducts(category?: string) {
 }
 
 export async function recordAffiliateClick(slug: string, userId?: string | null) {
-  const product = await db.affiliateProduct.findFirst({ where: { slug, status: "PUBLISHED" } });
+  const product = await db.affiliateProduct.findFirst({ where: { slug, status: "PUBLISHED", isSeed: false } });
   if (!product) throw new AppError(404, "not_found", "Product not found.");
   if (!product.affiliateUrl) throw new AppError(409, "link_not_configured", "An affiliate link has not been configured for this product.");
   let destination: URL;
