@@ -11,7 +11,7 @@ export async function tradeBySlug(slug: string) {
   return db.trade.findFirst({
     where: { slug, status: "PUBLISHED" },
     include: {
-      jobs: { where: { status: "ACTIVE", isSeed: false, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }], AND: [{ OR: [{ companyId: null }, { company: { status: "PUBLISHED" } }] }] }, take: 50, include: { company: true }, orderBy: { postedAt: "desc" } },
+      jobs: { where: { status: "ACTIVE", isSeed: false, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }], AND: [{ OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] }] }, take: 50, include: { company: true }, orderBy: { postedAt: "desc" } },
       salaryBands: { where: { isSeed: false }, take: 6 },
     },
   });
@@ -99,7 +99,7 @@ export async function globalSearch(q: string) {
         isSeed: false,
         AND: [
           { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
-          { OR: [{ companyId: null }, { company: { status: "PUBLISHED" } }] },
+          { OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] },
           { OR: [{ title: contains }, { city: contains }] },
         ],
       },
@@ -126,7 +126,7 @@ export async function homeData() {
         isSeed: false,
         AND: [
           { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
-          { OR: [{ companyId: null }, { company: { status: "PUBLISHED" } }] },
+          { OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] },
         ],
       },
       include: { company: true, trade: true },
@@ -146,7 +146,7 @@ export async function homeData() {
         isSeed: false,
         AND: [
           { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
-          { OR: [{ companyId: null }, { company: { status: "PUBLISHED" } }] },
+          { OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] },
         ],
       },
     }),
@@ -169,7 +169,7 @@ export async function homeData() {
 export async function metrics() {
   const [users, employers, jobs, applications, views, clicks, posts, payments, reports, subscriptions] = await Promise.all([
     db.user.count(),
-    db.company.count(),
+    db.company.count({ where: { isSeed: false } }),
     db.job.count(),
     db.application.count(),
     db.job.aggregate({ _sum: { viewCount: true } }),
