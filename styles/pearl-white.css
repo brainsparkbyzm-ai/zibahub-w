@@ -16,11 +16,7 @@ body.zh-app {
   background-image: none !important;
 }
 
-body.zh-app::before,
-body.zh-app::after {
-  content: none !important;
-  display: none !important;
-}
+
 
 body.zh-app main {
   min-height: 60vh;
