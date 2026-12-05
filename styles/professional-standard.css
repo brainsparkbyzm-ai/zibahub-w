@@ -495,3 +495,18 @@ body.zh-app main > * {
   body.zh-app main > * { animation: none !important; }
   body.zh-app :where(a,button,.btn,.card,.panel,.surface,input,select,textarea) { transition: none !important; }
 }
+
+
+/* Site-wide removal of ornamental depth and floating/bubble effects */
+body.zh-app *,
+body.zh-app *::before,
+body.zh-app *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+body.zh-app main :where(section,article,aside) {
+  background-image: none;
+}
+body.zh-app main :where(.card,.panel,.surface,.notice,.empty,.error-box,.search-panel,.results-panel,.data-panel,.zh-panel,.zh-job,.zh-trade,.zh-stat,.zh-news) {
+  transform: none !important;
+}
