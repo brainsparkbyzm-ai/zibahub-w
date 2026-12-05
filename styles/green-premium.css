@@ -260,3 +260,141 @@ body.zh-app main :where(.badge,.chip,.tag,.pill) { border-color: #d5f1de; color:
     scroll-behavior: auto !important; transition-duration: .01ms !important;
   }
 }
+
+
+/* Cross-route polish: shared hierarchy, controls, content rhythm and mobile safety */
+body.zh-app main {
+  min-width: 0;
+  overflow-x: clip;
+}
+body.zh-app main > .zh-route-enter {
+  width: 100%;
+  min-width: 0;
+}
+body.zh-app main :where(h1.page-title, .page-title, .jobs-hero h1) {
+  max-width: 18ch;
+  margin: 0 0 16px;
+  font-size: clamp(2rem, 4.1vw, 3.35rem) !important;
+  line-height: 1.08 !important;
+}
+body.zh-app main :where(h2) {
+  margin-block: 30px 14px;
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  line-height: 1.2;
+}
+body.zh-app main :where(h3) {
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  line-height: 1.3;
+}
+body.zh-app main :where(p) {
+  max-width: 76ch;
+  line-height: 1.72;
+}
+body.zh-app main :where(section, article, form, .table-wrap, .list) {
+  min-width: 0;
+}
+body.zh-app main :where(.filters, .jobs-filter-panel, .search-panel, .form-panel) {
+  border: 1px solid var(--zh-border);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: var(--zh-shadow);
+}
+body.zh-app main :where(.filters, .jobs-filter-form) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  align-items: end;
+  gap: 16px;
+}
+body.zh-app main :where(label) {
+  min-width: 0;
+}
+body.zh-app main :where(label > span, .jobs-field > span) {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--zh-ink);
+  font-size: .875rem;
+  font-weight: 650;
+}
+body.zh-app main :where(button, .btn, .button, input, select, textarea) {
+  max-width: 100%;
+}
+body.zh-app main :where(button, .btn, .button, .btn-primary) {
+  min-height: 44px;
+  cursor: pointer;
+}
+body.zh-app main :where(.table-wrap) {
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  border: 1px solid var(--zh-border);
+  border-radius: 14px;
+}
+body.zh-app main :where(table) {
+  width: 100%;
+  border-collapse: collapse;
+}
+body.zh-app main :where(th, td) {
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: top;
+}
+body.zh-app main :where(.list) {
+  display: grid;
+  gap: 14px;
+}
+body.zh-app main :where(.list > article, .card, .zh-job, .zh-trade) {
+  overflow-wrap: anywhere;
+}
+body.zh-app main :where(a:not(.btn):not(.button):not(.zh-post)) {
+  text-decoration-thickness: .08em;
+}
+body.zh-app main :where(.empty, .notice, .error-box, [role="alert"]) {
+  border: 1px solid var(--zh-border);
+  border-radius: 14px;
+  background: var(--zh-accent-wash);
+  padding: 16px 18px;
+}
+body.zh-app .zh-route-enter {
+  animation: zh-route-in .42s ease both;
+}
+@keyframes zh-route-in {
+  from { opacity: .0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 760px) {
+  body.zh-app main > :where(.shell, .page, .zh-page, .jobs-page, .zh-industry-page),
+  body.zh-app main :where(.shell.page, .zh-page, .zh-directory-page) {
+    width: calc(100% - 28px) !important;
+  }
+  body.zh-app main :where(.jobs-hero, .jobs-filter-heading) {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+  body.zh-app main :where(.jobs-filter-form, .filters) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.zh-app main :where(.table-wrap table) {
+    min-width: 600px;
+  }
+  body.zh-app .zh-footer {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 420px) {
+  body.zh-app .zh-nav { width: calc(100% - 20px) !important; }
+  body.zh-app main > :where(.shell, .page, .zh-page, .jobs-page, .zh-industry-page),
+  body.zh-app main :where(.shell.page, .zh-page, .zh-directory-page) {
+    width: calc(100% - 24px) !important;
+  }
+  body.zh-app main :where(button, .btn, .button, .btn-primary) {
+    max-width: 100%;
+    white-space: normal;
+  }
+  body.zh-app .zh-footer {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.zh-app .zh-route-enter { animation: none !important; }
+}
