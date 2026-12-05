@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { listApprenticeships } from "@/services/content";
 import { load } from "@/lib/safe";
-import { DatabaseNotice, EmptyState, SampleBadge } from "@/components/ui/States";
+import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({ title: "Skilled Trades Apprenticeships", description: "Compare skilled-trade apprenticeships by country, trade, provider, city, duration and paid status. Check requirements before applying.", path: "/apprenticeships" });
@@ -37,7 +37,7 @@ export default async function ApprenticeshipsPage({ searchParams }: { searchPara
       </form>
       <h2>Available programmes</h2>
       {!result.ok ? <DatabaseNotice /> : result.data.length === 0 ? <EmptyState title="No apprenticeships" body="Published programmes will appear here." /> : (
-        <div className="list">{result.data.map((item) => <article key={item.id} className="card"><h3><Link href={`/apprenticeships/${item.slug}`}>{item.title}</Link></h3><p>{item.providerName} · {item.country} · {item.paid ? "Paid" : "Unpaid"} {item.isSeed ? <SampleBadge /> : null}</p></article>)}</div>
+        <div className="list">{result.data.map((item) => <article key={item.id} className="card"><h3><Link href={`/apprenticeships/${item.slug}`}>{item.title}</Link></h3><p>{item.providerName} · {item.country} · {item.paid ? "Paid" : "Unpaid"}</p></article>)}</div>
       )}
     </div>
   );
