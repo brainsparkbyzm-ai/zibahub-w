@@ -9,10 +9,7 @@
   --canvas-subtle: #f8f7f3;
   --paper: #ffffff;
 }
-html, body, body.zh-app, body.zh-app main {
-  background: #fdfcf9 !important;
-  background-image: none !important;
-}
+
 body.zh-app, body.zh-app * {
   font-family: Calibri, "Segoe UI", Arial, sans-serif !important;
 }
@@ -239,10 +236,7 @@ body.zh-app main :where(img,svg,video,canvas) {
   max-width: 100%;
 }
 
-body.zh-app main :where(table) {
-  width: 100%;
-  border-collapse: collapse;
-}
+
 
 body.zh-app main :where(th) {
   font-weight: 700 !important;
