@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 export default async function TradeSalaryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const trade = await db.trade.findFirst({ where: { slug, status: "PUBLISHED" }, include: { salaryBands: true } });
+  const trade = await db.trade.findFirst({ where: { slug, status: "PUBLISHED" }, include: { salaryBands: { where: { isSeed: false } } } });
   if (!trade) notFound();
   return (
     <div className="shell page">
