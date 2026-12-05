@@ -41,9 +41,9 @@ export default async function HomePage() {
     <div className="zh-page zh-home-refresh">
       <section className="zh-hero">
         <div className="zh-hero-copy">
-          <p className="zh-region"><span className="zh-bolt">ϟ</span> Build Your Skilled Career with ZibaHub</p>
-          <h1>Skilled Trades Jobs<br/>for a <em>Better Tomorrow</em></h1>
-          <p className="zh-lede">Find skilled-trade jobs, training and career resources across the USA, UK, Canada and selected European markets.</p>
+          <p className="zh-region"><span className="zh-bolt">ϟ</span> Skilled Trades. Stronger Futures.</p>
+          <h1>Build a career<br/>with your <em>skills.</em></h1>
+          <p className="zh-lede">Discover skilled-trade jobs, apprenticeships, training and career resources across the United States, United Kingdom and Canada, with selected European opportunities too.</p>
           <form className="zh-search" action="/jobs">
             <label>
               <Briefcase />
@@ -250,7 +250,7 @@ function jobType(value: string) {
 function HeroVisual() {
   return (
     <div className="zh-visual zh-visual-clean" aria-label="Skilled trades professional at work">
-      <Image src="/brand/hero-worker.jpg" alt="Skilled trades professional wearing a hard hat at a construction site" width={1200} height={900} priority />
+      <Image src="/brand/hero-worker.jpg" alt="Skilled trades professional wearing a hard hat at a construction site" width={1200} height={900} priority /><div className="zh-hero-float zh-hero-float-top"><span className="zh-hero-float-icon">✓</span><span><strong>Find your next opportunity</strong><small>Jobs across skilled trades</small></span></div><div className="zh-hero-float zh-hero-float-bottom"><span className="zh-hero-float-icon">↗</span><span><strong>Build your career path</strong><small>Apprenticeships · Training · Guides</small></span></div>
     </div>
   );
 }
