@@ -2,7 +2,7 @@ import Link from "next/link";
 import { listCourses } from "@/services/content";
 import { db } from "@/lib/db";
 import { load } from "@/lib/safe";
-import { DatabaseNotice, EmptyState, SampleBadge } from "@/components/ui/States";
+import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { money } from "@/lib/format";
 import { pageMeta } from "@/lib/seo";
 
@@ -26,7 +26,7 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
       {!result.ok ? <DatabaseNotice /> : (
         <>
           <h2>Available courses</h2>
-          {result.data[0].length === 0 ? <EmptyState title="No courses published" body="Providers and admins add courses. Affiliate URLs stay empty until configured." /> : <div className="grid-3">{result.data[0].map((course) => <article key={course.id} className="card"><h3><Link href={`/training/${course.slug}`}>{course.title}</Link></h3><p>{course.provider?.name || "Provider"} · {course.delivery} · {course.priceCents != null ? money(course.priceCents, course.currency) : "Price not listed"} {course.isSeed ? <SampleBadge /> : null}</p></article>)}</div>}
+          {result.data[0].length === 0 ? <EmptyState title="No courses published" body="Providers and admins add courses. Affiliate URLs stay empty until configured." /> : <div className="grid-3">{result.data[0].map((course) => <article key={course.id} className="card"><h3><Link href={`/training/${course.slug}`}>{course.title}</Link></h3><p>{course.provider?.name || "Provider"} · {course.delivery} · {course.priceCents != null ? money(course.priceCents, course.currency) : "Price not listed"}</p></article>)}</div>}
           <h2>Certifications</h2>
           <div className="list">{result.data[1].map((item) => <article key={item.id} className="card"><h3>{item.name}</h3><p>{item.body} · {item.country} {item.isSeed ? <SampleBadge /> : null}</p><p>{item.description}</p></article>)}</div>
         </>
