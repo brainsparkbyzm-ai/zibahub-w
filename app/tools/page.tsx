@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { listProducts } from "@/services/content";
 import { load } from "@/lib/safe";
-import { DatabaseNotice, EmptyState, SampleBadge } from "@/components/ui/States";
+import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { productCategories } from "@/config/navigation";
 import { pageMeta } from "@/lib/seo";
 
@@ -18,7 +18,7 @@ export default async function ToolsPage({ searchParams }: { searchParams: Promis
       <p>Use this directory as a comparison starting point, not a substitute for task-specific safety guidance or employer-issued equipment standards. Affiliate destinations are only available when an administrator has configured a valid link.</p>
       <div className="chips">{productCategories.map((item) => <Link className="chip" key={item} href={`/tools?category=${encodeURIComponent(item)}`}>{item}</Link>)}</div>
       {!result.ok ? <DatabaseNotice /> : result.data.length === 0 ? <EmptyState title="No published products" body="Publish a product from the admin panel after the affiliate URL is set." /> : (
-        <div className="grid-3">{result.data.map((product) => <article key={product.id} className="card"><h3><Link href={`/tools/${product.slug}`}>{product.name}</Link></h3><p>{product.brand} · {product.category} · {product.priceDisplay || "Price not listed"} {product.isSeed ? <SampleBadge /> : null}</p></article>)}</div>
+        <div className="grid-3">{result.data.map((product) => <article key={product.id} className="card"><h3><Link href={`/tools/${product.slug}`}>{product.name}</Link></h3><p>{product.brand} · {product.category} · {product.priceDisplay || "Price not listed"}</p></article>)}</div>
       )}
     </div>
   );
