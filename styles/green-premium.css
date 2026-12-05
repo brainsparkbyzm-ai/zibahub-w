@@ -21,13 +21,13 @@ html, body, body.zh-app, body.zh-app main {
   color: var(--zh-ink) !important;
 }
 body.zh-app {
-  font-family: Inter, Calibri, "Segoe UI", Arial, sans-serif !important;
+  font-family: Calibri, "Segoe UI", Arial, sans-serif !important;
   font-size: 16px;
   line-height: 1.6;
 }
 body.zh-app :where(h1,h2,h3,h4,h5,h6,.page-title) {
   color: var(--zh-ink) !important;
-  font-family: Inter, Calibri, "Segoe UI", Arial, sans-serif !important;
+  font-family: Calibri, "Segoe UI", Arial, sans-serif !important;
   font-weight: 750 !important;
   letter-spacing: -.035em !important;
 }
@@ -398,3 +398,14 @@ body.zh-app .zh-route-enter {
 @media (prefers-reduced-motion: reduce) {
   body.zh-app .zh-route-enter { animation: none !important; }
 }
+
+
+/* Published-content fallback: do not present editorial placeholders as real articles. */
+body.zh-app .zh-page.zh-home-refresh .zh-guides-empty {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  padding: 22px 24px; border: 1px solid var(--zh-border); border-radius: 16px;
+  background: var(--zh-accent-wash);
+}
+body.zh-app .zh-page.zh-home-refresh .zh-guides-empty p { margin: 0; color: var(--zh-body); }
+body.zh-app .zh-page.zh-home-refresh .zh-guides-empty a { flex: 0 0 auto; color: var(--zh-accent-strong); font-weight: 700; text-decoration: none; }
+@media (max-width: 640px) { body.zh-app .zh-page.zh-home-refresh .zh-guides-empty { align-items: flex-start; flex-direction: column; } }
