@@ -1,7 +1,7 @@
 /* ZibaHub site-wide layout and component consistency */
 :root { --zh-page-width: 1240px; --zh-page-gutter: clamp(18px, 3vw, 32px); --zh-ink: #172b3a; --zh-muted: #64727a; --zh-line: #e8e6df; }
 html, body, body.zh-app, body.zh-app main { background: #fdfcf9 !important; background-image: none !important; }
-body.zh-app::before, body.zh-app::after { content: none !important; display: none !important; }
+
 body.zh-app main { background-color: #fdfcf9 !important; background-image: none !important; }
 body.zh-app { color: var(--zh-ink) !important; }
 body.zh-app .zh-nav { width: min(1240px, calc(100% - 32px)) !important; }
@@ -21,7 +21,7 @@ body.zh-app .zh-footer {
   width: min(var(--zh-page-width),calc(100% - (var(--zh-page-gutter) * 2))) !important; margin: 54px auto 0 !important;
   padding: 34px 0 24px !important; border-top: 1px solid var(--zh-line) !important; background: transparent !important; color: var(--zh-ink) !important;
 }
-body.zh-app .zh-footer-brand { grid-column: 1 / -1; margin: 0 !important; }
+
 body.zh-app .zh-footer-brand .zh-brand { display: inline-flex; align-items: center; gap: 10px; }
 body.zh-app .zh-foot-col { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; min-width: 0; }
 body.zh-app .zh-foot-col > strong { margin: 0 0 5px; color: #172b3a; font-size: 13px; font-weight: 750; }
@@ -60,7 +60,7 @@ body.zh-app .calc-disclaimer { padding: 15px 18px; border-left: 3px solid #c8793
 body.zh-app main > .split { width: min(var(--zh-page-width),calc(100% - (var(--zh-page-gutter) * 2))) !important; margin-inline: auto !important; align-items: start; }
 body.zh-app main > .split > :last-child { min-width: 0; }
 body.zh-app main > .split .side { position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow: auto; }
-body.zh-app main :where(table) { width: 100%; border-collapse: collapse; }
+
 body.zh-app main :where(th,td) { padding: 12px 14px; border-bottom: 1px solid var(--zh-line); text-align: left; vertical-align: middle; }
 body.zh-app main :where(.bars) { display: grid; gap: 14px; margin-top: 24px; }
 body.zh-app main :where(.bar) { height: 9px; overflow: hidden; border-radius: 99px; background: #eeede8; }
