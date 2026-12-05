@@ -3,8 +3,8 @@ import Link from "next/link";
 export function DatabaseNotice() {
   return (
     <div className="notice" role="status">
-      <strong>Database is not connected.</strong>
-      <p>Set DATABASE_URL, run migrations, then seed development data. Nothing here is being invented to fill the gap.</p>
+      <strong>Listings are temporarily unavailable.</strong>
+      <p>We’re having trouble loading live information right now. Please refresh in a few minutes.</p>
     </div>
   );
 }
