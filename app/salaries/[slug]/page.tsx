@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const trade = await db.trade.findFirst({
     where: { slug, status: "PUBLISHED" },
-    include: { salaryBands: true },
+    include: { salaryBands: { where: { isSeed: false } } },
   });
 
   if (!trade) {
@@ -36,8 +36,8 @@ export default async function TradeSalaryPage({ params }: { params: Promise<{ sl
   return (
     <div className="shell page">
       <h1 className="page-title">{trade.name} pay context</h1>
-      <p>These rows are stored estimates. {trade.salaryBands.some((band) => band.isSeed) ? "Sample rows are not a wage survey." : ""}</p>
-      <div className="list">{trade.salaryBands.map((band) => <article key={band.id} className="card"><strong>{band.country}</strong> · {band.experience}<p>{money(band.lowCents, band.currency)} – {money(band.highCents, band.currency)}. {band.sourceNote}</p></article>)}</div>
+      <p>These are published salary estimates. Check each row’s source note, currency and experience level; estimates are not official government wage claims.</p>
+      {trade.salaryBands.length ? <div className="list">{trade.salaryBands.map((band) => <article key={band.id} className="card"><strong>{band.country}</strong> · {band.experience}<p>{money(band.lowCents, band.currency)} – {money(band.highCents, band.currency)}. {band.sourceNote}</p></article>)}</div> : <p>No verified salary estimates are published for this trade yet.</p>}
       <Link className="btn" href="/calculators">Run a calculator</Link>
     </div>
   );
