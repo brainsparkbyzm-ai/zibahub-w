@@ -409,3 +409,171 @@ body.zh-app .zh-page.zh-home-refresh .zh-guides-empty {
 body.zh-app .zh-page.zh-home-refresh .zh-guides-empty p { margin: 0; color: var(--zh-body); }
 body.zh-app .zh-page.zh-home-refresh .zh-guides-empty a { flex: 0 0 auto; color: var(--zh-accent-strong); font-weight: 700; text-decoration: none; }
 @media (max-width: 640px) { body.zh-app .zh-page.zh-home-refresh .zh-guides-empty { align-items: flex-start; flex-direction: column; } }
+
+
+/* Final visual correction pass: stronger contrast, calm navigation and aligned filters */
+:root {
+  --zh-ink: #101820;
+  --zh-body: #202a34;
+  --zh-muted: #475569;
+  --zh-border: #e3ebe5;
+}
+body.zh-app { color: #101820 !important; }
+body.zh-app :where(p,li,dd,dt,figcaption,label,legend,span) { color: #202a34; }
+body.zh-app :where(small,.muted,.muted-text,.text-muted,.subtle,.description,.subtitle,.helper-text,.form-hint,.lede) { color: #475569 !important; }
+body.zh-app main :where(label > span,.jobs-field > span,th,strong,b) { color: #101820 !important; }
+body.zh-app main :where(input,select,textarea)::placeholder { color: #64748b !important; opacity: 1; }
+
+/* Keep one quiet nav capsule; actions remain plain and do not form a second bubble */
+body.zh-app .zh-nav-actions,
+body.zh-app .zh-header-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.zh-app .zh-tool {
+  min-height: 40px;
+  padding: 8px 9px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #101820 !important;
+}
+body.zh-app .zh-tool:hover { color: #079447 !important; background: #eaf9ef !important; }
+body.zh-app .zh-signin {
+  min-height: 44px !important;
+  padding: 0 15px !important;
+  border: 1px solid #dce8df !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  color: #101820 !important;
+}
+body.zh-app .zh-post {
+  min-height: 44px !important;
+  padding: 0 17px !important;
+  border-radius: 10px !important;
+  box-shadow: 0 5px 13px rgba(7,148,71,.13) !important;
+}
+body.zh-app .zh-nav-links a {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 11px !important;
+  border-radius: 9px !important;
+  color: #202a34 !important;
+}
+body.zh-app .zh-nav-links a[aria-current="page"],
+body.zh-app .zh-nav-links a[aria-current="true"],
+body.zh-app .zh-nav-links a:hover {
+  color: #067b3e !important;
+  background: #eaf9ef !important;
+  box-shadow: inset 0 0 0 1px #ccefd8 !important;
+}
+
+/* Job search: align every field and keep the featured toggle/action row readable */
+body.zh-app .jobs-filter-panel { padding: clamp(18px,2.2vw,28px) !important; }
+body.zh-app .jobs-filter-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+body.zh-app .jobs-filter-form {
+  display: grid !important;
+  grid-template-columns: repeat(5,minmax(0,1fr)) !important;
+  align-items: end !important;
+  gap: 18px 16px !important;
+}
+body.zh-app .jobs-field { display: grid; align-content: end; gap: 7px; min-width: 0; }
+body.zh-app .jobs-field > span { display: block; margin: 0 !important; font-size: 14px; font-weight: 700; }
+body.zh-app .jobs-field-help { display: block; color: #475569 !important; line-height: 1.35; }
+body.zh-app .jobs-filter-footer {
+  grid-column: 1 / -1;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding-top: 18px;
+  border-top: 1px solid #e3ebe5;
+}
+body.zh-app .jobs-featured-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0;
+  color: #101820 !important;
+}
+body.zh-app .jobs-featured-toggle input { width: 20px !important; height: 20px !important; min-height: 20px !important; margin: 0; accent-color: #079447; flex: 0 0 auto; }
+body.zh-app .jobs-featured-toggle > span { display: grid; gap: 2px; }
+body.zh-app .jobs-featured-toggle strong { color: #101820 !important; font-size: 14px; }
+body.zh-app .jobs-featured-toggle small { color: #475569 !important; font-size: 12px; }
+body.zh-app .jobs-filter-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+body.zh-app .jobs-filter-actions > * { min-width: 132px; }
+
+/* Trade and job cards: equal rhythm and predictable content alignment */
+body.zh-app .zh-block { align-items: start; gap: 30px; }
+body.zh-app .zh-job-grid { align-items: stretch; }
+body.zh-app .zh-job { min-height: 100%; display: flex; flex-direction: column; gap: 18px; }
+body.zh-app .zh-job-top { min-width: 0; align-items: flex-start; gap: 12px; }
+body.zh-app .zh-job-top > div { min-width: 0; }
+body.zh-app .zh-job-top h3 { overflow-wrap: anywhere; }
+body.zh-app .zh-job-actions { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+body.zh-app .zh-trade-grid { align-items: stretch; }
+body.zh-app .zh-trade { min-height: 142px; display: grid; align-content: start; justify-items: start; gap: 10px; }
+body.zh-app .zh-trade > span:last-child { color: #344252 !important; line-height: 1.45; }
+
+/* Training page filter controls: four aligned columns, consistent labels and button */
+body.zh-app .zh-page-training > form.filters {
+  display: grid !important;
+  grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+  align-items: end !important;
+  gap: 16px !important;
+  padding: 24px !important;
+  margin: 28px 0 34px !important;
+}
+body.zh-app .zh-page-training > form.filters label { display: grid; gap: 8px; min-width: 0; color: #101820 !important; font-weight: 700; }
+body.zh-app .zh-page-training > form.filters label input,
+body.zh-app .zh-page-training > form.filters label select { width: 100%; min-height: 48px; }
+body.zh-app .zh-page-training > form.filters button { width: 100%; min-height: 48px; }
+body.zh-app .zh-page-training :where(h2) { margin: 30px 0 14px !important; }
+body.zh-app .zh-page-training .empty { margin: 0 0 20px; }
+body.zh-app .zh-page-training .list:empty { display: none; }
+
+/* Homepage section headings and fallback remain visible even when no real guide records exist */
+body.zh-app .zh-page.zh-home-refresh .zh-guides-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 22px;
+  border: 1px solid #e3ebe5;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: none;
+}
+body.zh-app .zh-page.zh-home-refresh .zh-guides-empty p { margin: 0; color: #202a34 !important; }
+body.zh-app .zh-page.zh-home-refresh .zh-guides-empty a { color: #067b3e !important; font-weight: 700; white-space: nowrap; }
+
+@media (max-width: 1050px) {
+  body.zh-app .jobs-filter-form { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
+  body.zh-app .zh-page-training > form.filters { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+}
+@media (max-width: 720px) {
+  body.zh-app .zh-nav-actions { gap: 4px !important; }
+  body.zh-app .zh-tool span { display: none; }
+  body.zh-app .jobs-filter-heading { align-items: flex-start; flex-direction: column; }
+  body.zh-app .jobs-filter-form { grid-template-columns: minmax(0,1fr) !important; }
+  body.zh-app .jobs-filter-footer { align-items: stretch !important; flex-direction: column; }
+  body.zh-app .jobs-filter-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  body.zh-app .zh-page-training > form.filters { grid-template-columns: minmax(0,1fr) !important; padding: 18px !important; }
+  body.zh-app .zh-page.zh-home-refresh .zh-guides-empty { align-items: flex-start; flex-direction: column; }
+}
