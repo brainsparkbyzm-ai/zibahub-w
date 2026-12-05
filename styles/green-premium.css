@@ -695,3 +695,46 @@ body.zh-app .zh-page.zh-home-refresh .zh-guides-empty { display:flex !important;
   body.zh-app .jobs-filter-actions > * { flex:1 1 140px; }
   body.zh-app .zh-nav { border-radius:12px !important; }
 }
+
+
+/* Final header safety: keep Sign In visible and prevent action-row clipping. */
+body.zh-app .zh-header .zh-nav-actions {
+  min-width: 0 !important;
+  flex-wrap: nowrap !important;
+}
+body.zh-app .zh-header .zh-nav-actions > a.zh-signin {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  flex: 0 0 auto !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+@media (max-width: 640px) {
+  body.zh-app .zh-header .zh-nav {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+  }
+  body.zh-app .zh-header .zh-brand {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  body.zh-app .zh-header .zh-nav-actions {
+    flex: 0 0 auto !important;
+    margin-left: auto !important;
+    gap: 6px !important;
+  }
+  body.zh-app .zh-header .zh-nav-actions > a.zh-signin {
+    min-width: 60px !important;
+    min-height: 36px !important;
+    padding: 0 9px !important;
+    font-size: 12px !important;
+  }
+  body.zh-app .zh-header .zh-nav-actions > button.zh-menu {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    min-width: 54px !important;
+  }
+}
