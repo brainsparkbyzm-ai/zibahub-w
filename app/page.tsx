@@ -24,17 +24,13 @@ const tradeCards = [
   ["Construction", "Build & maintain structures", "crane"],
 ] as const;
 
-const guideCards = [
-  { kicker: "Career advice", title: "How to Become an Electrician (Complete Guide)", image: "/brand/guide-electrician.jpg", href: "/guides" },
-  { kicker: "Industry insights", title: "High-Paying Skilled Trades: Salary & Career Guide", image: "/brand/guide-tools.jpg", href: "/guides" },
-  { kicker: "Skills & training", title: "Resume Tips for Skilled Trades Professionals", image: "/brand/guide-resume.jpg", href: "/guides" },
-];
+const guideImages = ["/brand/guide-electrician.jpg", "/brand/guide-tools.jpg", "/brand/guide-resume.jpg"] as const;
 
 export default async function HomePage() {
   const result = await load(homeData);
   const jobs = result.ok ? result.data.jobs.slice(0, 4) : [];
   const trades = result.ok && result.data.trades.length ? result.data.trades.slice(0, 6) : null;
-  const guides = result.ok && result.data.guides.length ? result.data.guides.slice(0, 3) : null;
+  const guides = result.ok ? result.data.guides.slice(0, 3) : [];
   const highlights = result.ok ? result.data.highlights : null;
 
   return (
@@ -184,16 +180,23 @@ export default async function HomePage() {
           <div><span>ADVICE FOR YOUR CAREER</span><h2>Career Guides</h2><p>Helpful, practical guidance for training, applications and long-term career growth.</p></div>
           <Link href="/guides">Read all guides <span aria-hidden="true">→</span></Link>
         </div>
-        <div className="zh-guides zh-guides-grid">
-          {(guides ? guides.map((guide, index) => ({ kicker: guide.category, title: guide.title, image: guideCards[index]?.image || guideCards[0].image, href: `/guides/${guide.slug}` })) : guideCards).map((guide) => (
-            <Link key={guide.title} href={guide.href} className="zh-guide">
-              <Image src={guide.image} alt="" width={480} height={240} />
-              <small>{guide.kicker}</small>
-              <strong>{guide.title}</strong>
-              <em>Read Guide →</em>
-            </Link>
-          ))}
-        </div>
+        {guides.length ? (
+          <div className="zh-guides zh-guides-grid">
+            {guides.map((guide, index) => (
+              <Link key={guide.id} href={`/guides/${guide.slug}`} className="zh-guide">
+                <Image src={guideImages[index % guideImages.length]} alt="" width={480} height={240} />
+                <small>{guide.category}</small>
+                <strong>{guide.title}</strong>
+                <em>Read Guide →</em>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="zh-guides-empty">
+            <p>No published career guides are available right now. Explore current training and apprenticeship opportunities instead.</p>
+            <Link href="/training">Explore training <span aria-hidden="true">→</span></Link>
+          </div>
+        )}
       </section>
 
       <section className="zh-bottom">
