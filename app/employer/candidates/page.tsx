@@ -4,8 +4,8 @@ import { EmptyState } from "@/components/ui/States";
 
 export default async function CandidatesPage() {
   const user = await getCurrentUser();
-  const applicants = user ? await db.application.findMany({ where: { job: { company: { ownerId: user.id } }, status: { in: ["SHORTLISTED", "REVIEWING"] } }, include: { user: true, job: true } }) : [];
-  const saved = user ? await db.savedCandidate.findMany({ where: { employerId: user.id }, include: { candidate: true } }) : [];
+  const applicants = user ? await db.application.findMany({ where: { job: { company: { ownerId: user.id } }, status: { in: ["SHORTLISTED", "REVIEWING"] } }, include: { user: { select: { id: true, name: true, headline: true } }, job: { select: { title: true } } }, orderBy: { createdAt: "desc" }, take: 100 }) : [];
+  const saved = user ? await db.savedCandidate.findMany({ where: { employerId: user.id }, include: { candidate: { select: { id: true, name: true } } }, orderBy: { createdAt: "desc" }, take: 100 }) : [];
   return (
     <div>
       <h1 className="page-title">Candidates</h1>
@@ -16,7 +16,7 @@ export default async function CandidatesPage() {
         </article>
       ))}
       <h2>Saved</h2>
-      {saved.map((row) => <p key={row.id}>{row.candidate.name} · {row.candidate.email}</p>)}
+      {saved.map((row) => <p key={row.id}>{row.candidate.name}</p>)}
     </div>
   );
 }
