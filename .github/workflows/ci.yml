@@ -19,6 +19,20 @@ jobs:
     name: Lint, typecheck, schema validation and production build
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: zibahub
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d zibahub"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/zibahub?schema=public
       AUTH_SECRET: ci-only-secret-not-for-production-0000000000000000
@@ -42,6 +56,8 @@ jobs:
         run: npm run lint
       - name: Prisma schema validation
         run: npx prisma validate
+      - name: Prepare test database
+        run: npx prisma db push --skip-generate
       - name: TypeScript check
         run: npm run typecheck
       - name: Production build
