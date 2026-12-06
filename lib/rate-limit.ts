@@ -27,10 +27,6 @@ export async function rateLimit(key: string, limit: number, windowMs: number): P
 
   const count = Number(rows[0]?.count ?? 1);
 
-  // Opportunistically expire stale buckets without adding a cleanup query to every request.
-  if (count === 1) {
-    await db.rateBucket.deleteMany({ where: { windowStart: { lt: new Date(now.getTime() - 24 * 60 * 60 * 1000) } } });
-  }
   if (count > limit) {
     throw new AppError(429, "rate_limited", "Too many attempts. Wait a few minutes and try again.");
   }
