@@ -29,7 +29,8 @@ export async function createSession(user: { id: string; email: string; name: str
       ip: meta?.ip ? hashToken(meta.ip) : null,
     },
   });
-  const token = await new SignJWT({ sid: session.id, role: user.role, email: user.email, name: user.name })
+  // Keep personal data out of the readable JWT payload; the server session is authoritative.
+  const token = await new SignJWT({ sid: session.id, role: user.role })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(user.id)
     .setIssuedAt()
@@ -57,8 +58,6 @@ export async function readClaims(): Promise<SessionClaims | null> {
       sub: payload.sub,
       sid: payload.sid,
       role: payload.role as Role,
-      email: String(payload.email || ""),
-      name: String(payload.name || ""),
     };
   } catch {
     return null;
