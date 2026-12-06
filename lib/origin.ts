@@ -14,5 +14,9 @@ export function assertSameOrigin(request: Request) {
 }
 
 export function clientIp(request: Request) {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  // Prefer the hosting edge-provided client IP; do not trust the left-most user-supplied X-Forwarded-For value.
+  const trusted = request.headers.get("x-real-ip")?.trim();
+  if (trusted) return trusted;
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",").map((value) => value.trim()).filter(Boolean);
+  return forwarded?.at(-1) || "local";
 }
