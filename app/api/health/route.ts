@@ -1,18 +1,14 @@
 import { db } from "@/lib/db";
-import { paymentsConfigured } from "@/lib/payments";
 
 export async function GET() {
   try {
     await db.$queryRaw`SELECT 1`;
-    return Response.json({
-      ok: true,
-      database: "up",
-      email: Boolean(process.env.SMTP_HOST && process.env.EMAIL_FROM),
-      payments: paymentsConfigured(),
-      jooble: Boolean(process.env.JOOBLE_API_KEY),
-      cron: Boolean(process.env.CRON_SECRET),
-    });
+    // Keep the public health response deliberately minimal; do not reveal enabled vendors or secrets.
+    return Response.json(
+      { ok: true },
+      { headers: { "Cache-Control": "public, s-maxage=10, stale-while-revalidate=30" } },
+    );
   } catch {
-    return Response.json({ ok: false, database: "down" }, { status: 503 });
+    return Response.json({ ok: false }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }
