@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/ui/States";
 
 export default async function EmployerApplications() {
   const user = await getCurrentUser();
-  const rows = user ? await db.application.findMany({ where: { job: { company: { ownerId: user.id } } }, include: { job: true, user: true }, orderBy: { createdAt: "desc" } }) : [];
+  const rows = user ? await db.application.findMany({ where: { job: { company: { ownerId: user.id } } }, include: { job: { select: { title: true } }, user: { select: { name: true, email: true } } }, orderBy: { createdAt: "desc" }, take: 100 }) : [];
   return (
     <div>
       <h1 className="page-title">Applications</h1>
