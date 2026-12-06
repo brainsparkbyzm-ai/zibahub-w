@@ -3,7 +3,7 @@ import { AppError } from "@/lib/errors";
 import { audit } from "@/lib/audit";
 import { sendTransactionalEmail, emailConfig } from "@/lib/email";
 import { hashPassword, hashToken, randomToken, verifyPassword } from "@/lib/password";
-import { rateLimit } from "@/lib/rate-limit";
+import { clearRateLimit, rateLimit } from "@/lib/rate-limit";
 import { clearSession, createSession } from "@/lib/session";
 import { uniqueSlug } from "@/lib/format";
 import { brand } from "@/config/brand";
@@ -65,7 +65,8 @@ export async function loginUser(input: z.infer<typeof loginSchema>, meta: { ip: 
     throw new AppError(401, "invalid_credentials", "Email or password is incorrect.");
   }
   if (user.status !== "ACTIVE") throw new AppError(403, "suspended", "This account is suspended.");
-  await db.rateBucket.deleteMany({ where: { key: accountRateKey } });
+  // The stored bucket key is hashed (and may live in Redis), so clear it through the shared limiter adapter.
+  await clearRateLimit(accountRateKey).catch(() => undefined);
   await createSession(user, meta);
   await audit(user.id, "user.login", "User", user.id);
   return { id: user.id, role: user.role };
