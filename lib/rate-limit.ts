@@ -81,3 +81,32 @@ export async function rateLimit(key: string, limit: number, windowMs: number): P
   }
   return count;
 }
+
+
+/** Remove a specific rate-limit bucket after a successful authenticated action. */
+export async function clearRateLimit(key: string): Promise<void> {
+  const bucketKey = hashToken(key);
+  const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+
+  if (redisUrl && redisToken) {
+    const endpoint = new URL(redisUrl);
+    if (endpoint.protocol !== "https:") {
+      throw new AppError(503, "rate_limiter_not_configured", "The distributed rate limiter endpoint is invalid.");
+    }
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${redisToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(["DEL", `zibahub:rl:${bucketKey}`]),
+      signal: AbortSignal.timeout(2000),
+      cache: "no-store",
+    });
+    if (!response.ok) throw new AppError(503, "rate_limiter_unavailable", "Security protection is temporarily unavailable.");
+    return;
+  }
+
+  await db.rateBucket.deleteMany({ where: { key: bucketKey } });
+}
