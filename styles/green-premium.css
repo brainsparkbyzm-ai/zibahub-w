@@ -804,3 +804,13 @@ body.zh-app main :where(form) > * {
     transition-duration: .01ms !important;
   }
 }
+
+/* Accessibility: preserve a clear keyboard focus indicator after legacy shadow resets. */
+body.zh-app :where(a,button,input,select,textarea,[tabindex]):focus-visible {
+  outline: 3px solid #176d68 !important;
+  outline-offset: 3px !important;
+  box-shadow: none !important;
+}
+body.zh-app :where(a,button,input,select,textarea,[tabindex]):focus:not(:focus-visible) {
+  outline: none !important;
+}
