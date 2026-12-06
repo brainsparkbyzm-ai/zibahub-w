@@ -10,7 +10,10 @@ export async function GET(request: Request) {
     await rateLimit(`search:${hashToken(ip)}`, 40, 60 * 1000);
 
     const q = (new URL(request.url).searchParams.get("q") || "").trim().slice(0, 100);
-    return Response.json({ ok: true, data: await globalSearch(q) });
+    return Response.json(
+      { ok: true, data: await globalSearch(q) },
+      { headers: { "Cache-Control": "public, s-maxage=20, stale-while-revalidate=90" } },
+    );
   } catch (error) {
     return fail(error);
   }
