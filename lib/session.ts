@@ -24,8 +24,9 @@ export async function createSession(user: { id: string; email: string; name: str
       userId: user.id,
       tokenHash: hashToken(raw),
       expiresAt,
-      userAgent: meta?.userAgent || null,
-      ip: meta?.ip || null,
+      userAgent: meta?.userAgent?.slice(0, 256) || null,
+      // Store a one-way fingerprint rather than a raw personal IP address.
+      ip: meta?.ip ? hashToken(meta.ip) : null,
     },
   });
   const token = await new SignJWT({ sid: session.id, role: user.role, email: user.email, name: user.name })
