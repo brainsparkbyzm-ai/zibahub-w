@@ -26,7 +26,16 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
       {!result.ok ? <DatabaseNotice /> : (
         <>
           <h2>Available courses</h2>
-          {result.data[0].length === 0 ? <EmptyState title="No courses published" body="Providers and admins add courses. Affiliate URLs stay empty until configured." /> : <div className="grid-3">{result.data[0].map((course) => <article key={course.id} className="card"><h3><Link href={`/training/${course.slug}`}>{course.title}</Link></h3><p>{course.provider?.name || "Provider"} · {course.delivery} · {course.priceCents != null ? money(course.priceCents, course.currency) : "Price not listed"}</p></article>)}</div>}
+          {result.data[0].length === 0 ? (
+            <>
+              <EmptyState title="No ZibaHub courses published yet" body="We do not list a course until a provider and its details can be checked. These official directories can help you find current training in the meantime." />
+              <div className="grid-3">
+                <article className="card"><h3>United States</h3><p>Find registered apprenticeship pathways that combine paid work and structured learning.</p><a href="https://www.apprenticeship.gov/apprenticeship-job-finder" target="_blank" rel="noopener noreferrer">Apprenticeship Job Finder ↗</a></article>
+                <article className="card"><h3>United Kingdom</h3><p>Search apprenticeship vacancies and review eligibility and application information.</p><a href="https://www.gov.uk/apply-apprenticeship" target="_blank" rel="noopener noreferrer">Find an apprenticeship ↗</a></article>
+                <article className="card"><h3>Canada</h3><p>Explore Red Seal trades, apprenticeship pathways and official trade resources.</p><a href="https://red-seal.ca/eng/resources/related-sites.shtml" target="_blank" rel="noopener noreferrer">Red Seal resources ↗</a></article>
+              </div>
+            </>
+          ) : <div className="grid-3">{result.data[0].map((course) => <article key={course.id} className="card"><h3><Link href={`/training/${course.slug}`}>{course.title}</Link></h3><p>{course.provider?.name || "Provider"} · {course.delivery} · {course.priceCents != null ? money(course.priceCents, course.currency) : "Price not listed"}</p></article>)}</div>}
           <h2>Certifications</h2>
           {result.data[1].length ? <div className="list">{result.data[1].map((item) => <article key={item.id} className="card"><h3>{item.name}</h3><p>{item.body} · {item.country}</p><p>{item.description}</p></article>)}</div> : <EmptyState title="No certifications published" body="Verified certification providers and admins can publish recognized programmes here. Check the relevant trade regulator before enrolling." href="/apprenticeships" action="Explore apprenticeships" /> }
         </>
