@@ -2,11 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: ["**"]
   push:
-    branches:
-      - main
-      - "seo/**"
+    branches: ["**"]
   workflow_dispatch:
 
 permissions:
@@ -18,9 +16,9 @@ concurrency:
 
 jobs:
   verify:
-    name: Typecheck and production build
+    name: Lint, typecheck, schema validation and production build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/zibahub?schema=public
       AUTH_SECRET: ci-only-secret-not-for-production-0000000000000000
@@ -40,6 +38,10 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Prisma schema validation
+        run: npx prisma validate
       - name: TypeScript check
         run: npm run typecheck
       - name: Production build
