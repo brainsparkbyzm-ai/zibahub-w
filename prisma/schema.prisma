@@ -290,6 +290,7 @@ model Job {
   @@index([tradeId])
   @@index([postedAt])
   @@index([tier, status])
+  @@index([status, tier, postedAt])
   @@index([source])
   @@unique([source, externalId])
 }
@@ -662,5 +663,7 @@ model RateBucket {
   key         String   @id
   count       Int
   windowStart DateTime
+
+  @@index([windowStart])
 }
 
