@@ -738,3 +738,11 @@ body.zh-app .zh-header .zh-nav-actions > a.zh-signin {
     min-width: 54px !important;
   }
 }
+
+
+/* Mobile header: keep primary actions readable; Search and Saved remain in the drawer. */
+@media (max-width: 640px) {
+  body.zh-app .zh-header .zh-nav-actions > a.zh-tool {
+    display: none !important;
+  }
+}
