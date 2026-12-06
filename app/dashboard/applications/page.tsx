@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/ui/States";
 export default async function ApplicationsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in?next=/dashboard/applications");
-  const rows = await db.application.findMany({ where: { userId: user.id }, include: { job: { include: { company: true } } }, orderBy: { createdAt: "desc" } });
+  const rows = await db.application.findMany({ where: { userId: user.id }, include: { job: { select: { slug: true, title: true, externalCompanyName: true, company: { select: { name: true } } } } }, orderBy: { createdAt: "desc" }, take: 100 });
   return (
     <div className="shell page">
       <h1 className="page-title">Applications</h1>
