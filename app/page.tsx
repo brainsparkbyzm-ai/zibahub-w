@@ -193,7 +193,12 @@ export default async function HomePage() {
           </div>
         ) : (
           <div className="zh-guides-empty">
-            <p>No published career guides are available right now. Explore current training and apprenticeship opportunities instead.</p>
+            <p>Our ZibaHub editorial library is being prepared. Start with official career information while new guides are reviewed and published.</p>
+            <div className="zh-guide-resource-links">
+              <Link href="https://www.bls.gov/ooh/" target="_blank">US occupation outlook ↗</Link>
+              <Link href="https://nationalcareers.service.gov.uk/explore-careers" target="_blank">UK career profiles ↗</Link>
+              <Link href="https://www.jobbank.gc.ca/career-planning" target="_blank">Canada career planning ↗</Link>
+            </div>
             <Link href="/training">Explore training <span aria-hidden="true">→</span></Link>
           </div>
         )}
