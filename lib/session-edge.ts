@@ -13,8 +13,6 @@ export async function verifySessionToken(token: string | undefined): Promise<Ses
       sub: payload.sub,
       sid: payload.sid,
       role: payload.role as Role,
-      email: String(payload.email || ""),
-      name: String(payload.name || ""),
     };
   } catch {
     return null;
