@@ -746,3 +746,61 @@ body.zh-app .zh-header .zh-nav-actions > a.zh-signin {
     display: none !important;
   }
 }
+
+
+/* Site-wide responsive safety net — shared grids, tables, media and reduced motion. */
+body.zh-app main,
+body.zh-app main :where(section,article,aside,form,.card,.panel,.surface) {
+  min-width: 0;
+}
+body.zh-app main :where(img,video,canvas,svg) {
+  max-width: 100%;
+}
+body.zh-app main :where(.grid-2,.grid-3,.grid-4,.pricing-grid,.calc-grid) {
+  min-width: 0;
+  align-items: stretch;
+}
+body.zh-app main :where(.grid-2,.grid-3,.grid-4,.pricing-grid,.calc-grid) > * {
+  min-width: 0;
+}
+body.zh-app main :where(form) > * {
+  min-width: 0;
+}
+@media (max-width: 980px) {
+  body.zh-app main :where(.grid-3,.grid-4,.pricing-grid) {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  }
+}
+@media (max-width: 760px) {
+  body.zh-app main :where(.table-wrap) {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-inline: contain;
+  }
+  body.zh-app main .table-wrap > table {
+    min-width: 560px;
+  }
+}
+@media (max-width: 640px) {
+  body.zh-app main :where(.grid-2,.grid-3,.grid-4,.pricing-grid,.calc-grid) {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  body.zh-app main :where(.card,.panel,.surface,.zh-panel,.zh-job,.zh-trade,.zh-news,.salary-card,.calc-card) {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.zh-app *,
+  body.zh-app *::before,
+  body.zh-app *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
