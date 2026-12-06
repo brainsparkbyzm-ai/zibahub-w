@@ -1,4 +1,5 @@
 ﻿import { createHash } from "node:crypto";
+import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { uniqueSlug } from "@/lib/format";
 
@@ -164,7 +165,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
   let searches = 0;
   const errors: string[] = [];
   const seenExternalIds = new Set<string>();
-  const candidates: { externalId: string; title: string; data: any }[] = [];
+  const candidates: { externalId: string; title: string; data: Omit<Prisma.JobUncheckedCreateInput, "slug"> }[] = [];
 
   let trades;
   try {
