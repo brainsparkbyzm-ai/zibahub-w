@@ -56,3 +56,18 @@ test("invalid SMTP port safely falls back to 587", () => {
     assert.equal(config.port, 587);
   });
 });
+
+test("email configuration rejects invalid DNS host labels", () => {
+  withEnv({ SMTP_HOST: "a".repeat(64), EMAIL_FROM: "jobs@example.com" }, () => {
+    assert.deepEqual(emailConfig(), { configured: false });
+  });
+});
+
+test("email configuration accepts a literal IP address as an SMTP host", () => {
+  withEnv({ SMTP_HOST: "127.0.0.1", EMAIL_FROM: "jobs@example.com" }, () => {
+    const config = emailConfig();
+    assert.equal(config.configured, true);
+    if (!config.configured) return;
+    assert.equal(config.host, "127.0.0.1");
+  });
+});
