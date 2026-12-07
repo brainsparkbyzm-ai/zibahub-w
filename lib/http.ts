@@ -35,6 +35,11 @@ async function readLimitedBytes(request: Request, limit: number): Promise<Uint8A
   return body;
 }
 
+export async function readTextBody(request: Request, limit = JSON_BODY_LIMIT) {
+  const bytes = await readLimitedBytes(request, limit);
+  return new TextDecoder().decode(bytes);
+}
+
 export async function readBody(request: Request) {
   const origin = request.headers.get("origin");
   const host = request.headers.get("host");
