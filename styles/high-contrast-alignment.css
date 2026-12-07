@@ -204,3 +204,30 @@ body.zh-app main .zh-industry-card-bottom a {
 body.zh-app main .zh-industry-card-bottom small {
   color: #536b5b !important;
 }
+
+
+/* Employer and admin workspaces: keep nested content usable on narrow screens */
+body.zh-app main .split > :last-child {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  body.zh-app main .split > :last-child {
+    width: 100%;
+    min-width: 0;
+  }
+  body.zh-app main .split > :last-child table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.zh-app main .split > :last-child :where(input,select,textarea) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  body.zh-app main .split > :last-child > .card + .card {
+    margin-top: 14px;
+  }
+}
