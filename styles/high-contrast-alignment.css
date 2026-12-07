@@ -72,8 +72,8 @@ body.zh-app .zh-wordmark strong { font-weight: 900 !important; }
 body.zh-app .zh-post, body.zh-app .zh-gold, body.zh-app .zh-search button,
 body.zh-app main :where(.btn,.button,.btn-primary,.btn-amber,.btn-arc,.zh-hire) {
   color: #fff !important;
-  background: linear-gradient(135deg, #16c65b 0%, #078b43 100%) !important;
-  border: 1px solid #06783b !important;
+  background: linear-gradient(135deg, #087b3f 0%, #056b35 100%) !important;
+  border: 1px solid #04562a !important;
   border-radius: 10px !important;
   font-weight: 850 !important;
   box-shadow: 0 5px 14px rgba(7,148,71,.2) !important;
