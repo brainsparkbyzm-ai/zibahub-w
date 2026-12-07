@@ -12,11 +12,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 
   if (!item) {
-    return pageMeta({
+    return { ...pageMeta({
       title: "Apprenticeship Not Found | ZibaHub",
       description: "Explore skilled-trade apprenticeships and career opportunities on ZibaHub.",
       path: `/apprenticeships/${slug}`,
-    });
+    }), robots: { index: false, follow: true } };
   }
 
   const description = (item.description || `Explore the ${item.title} apprenticeship programme on ZibaHub.`)
