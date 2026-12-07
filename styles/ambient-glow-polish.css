@@ -184,4 +184,31 @@ body.zh-app :where(
     transition: none;
     transform: none;
   }
+
+  body.zh-app :where(
+    .zh-job,
+    .zh-trade,
+    .zh-stat,
+    .job-row,
+    .zh-guide,
+    .zh-industry-card,
+    .calc-card,
+    .salary-card,
+    .zh-news,
+    .card,
+    .zh-post,
+    .zh-signin,
+    .zh-tool,
+    .zh-search button,
+    .btn,
+    .button,
+    .btn-primary,
+    .btn-amber,
+    .btn-arc,
+    .zh-hire,
+    .zh-gold
+  ):hover {
+    transition: none !important;
+    transform: none !important;
+  }
 }
