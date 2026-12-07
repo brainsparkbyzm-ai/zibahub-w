@@ -4,6 +4,9 @@ import { SESSION_COOKIE, verifySessionToken } from "@/lib/session-edge";
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (pathname === "/employers/post") {
+    return NextResponse.redirect(new URL("/employer/jobs/new", request.url));
+  }
   const claims = await verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value);
   if (!claims) {
     const url = request.nextUrl.clone();
@@ -17,5 +20,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard", "/dashboard/:path*", "/jobs/saved", "/jobs/alerts", "/jobs/:slug/apply", "/employer", "/employer/:path*", "/admin", "/admin/:path*"],
+  matcher: ["/dashboard", "/dashboard/:path*", "/jobs/saved", "/jobs/alerts", "/jobs/:slug/apply", "/employers/post", "/employer", "/employer/:path*", "/admin", "/admin/:path*"],
 };
