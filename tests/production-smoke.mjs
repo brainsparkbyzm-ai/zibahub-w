@@ -152,6 +152,13 @@ for (const [sector, expectedSlug] of [
   assert.ok(!slugs.includes(sectorFixtureSlugs[3]), "a hotel mentioned only in an HVAC description must not classify as a hotel job");
 }
 
+const jobDetail = await get(`/jobs/${sectorFixtureSlugs[0]}`);
+assert.equal(jobDetail.status, 200, "a published job should have a working detail page");
+const jobDetailHtml = await jobDetail.text();
+assert.match(jobDetailHtml, /Hotel Housekeeper/, "job detail should render the correct listing");
+assert.match(jobDetailHtml, /"@type":"JobPosting"/, "published job detail should include JobPosting structured data");
+assert.match(jobDetailHtml, /rel="canonical"/, "job detail should publish a canonical URL");
+
 const search = await get("/api/search?q=welder");
 assert.equal(search.status, 200, "search API should return HTTP 200");
 assert.equal((await search.json()).ok, true, "search API should return ok=true");
@@ -162,7 +169,9 @@ assert.match(await robots.text(), /Sitemap:\s*https:\/\//i, "robots.txt should p
 
 const sitemap = await get("/sitemap.xml");
 assert.equal(sitemap.status, 200, "sitemap.xml should return HTTP 200");
-assert.match(await sitemap.text(), /<urlset[\s>]/, "sitemap.xml should contain a URL set");
+const sitemapXml = await sitemap.text();
+assert.match(sitemapXml, /<urlset[\s>]/, "sitemap.xml should contain a URL set");
+assert.ok(sitemapXml.includes(`/jobs/${sectorFixtureSlugs[0]}`), "sitemap should include active non-seed jobs");
 
 const protectedRoutes = [
   "/dashboard",
