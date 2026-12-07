@@ -4,6 +4,7 @@ import { renderMarkdown } from "@/lib/markdown";
 import { formatDate } from "@/lib/format";
 import { brand } from "@/config/brand";
 import { pageMeta } from "@/lib/seo";
+import { serializeJsonLd } from "@/lib/json-ld";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -31,7 +32,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const schema = guide.isSeed ? null : { "@context": "https://schema.org", "@type": "Article", headline: guide.title, datePublished: guide.publishedAt?.toISOString(), author: guide.author?.name || "ZibaHub" };
   return (
     <div className="shell page">
-      {schema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /> : null}
+      {schema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} /> : null}
       <p className="kicker">{guide.category}</p>
       <h1 className="page-title">{guide.title}</h1>
       <p>{guide.author?.name || "ZibaHub"} · {formatDate(guide.publishedAt)}</p>

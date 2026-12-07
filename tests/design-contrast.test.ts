@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { serializeJsonLd } from "../lib/json-ld";
 
 const css = readFileSync(new URL("../styles/high-contrast-alignment.css", import.meta.url), "utf8");
 
@@ -39,4 +40,19 @@ test("sitewide CSS contains tablet and phone layout breakpoints", () => {
   assert.match(css, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/i, "tablet grids should collapse to two columns");
   assert.match(css, /grid-template-columns:\s*minmax\(0,\s*1fr\)/i, "phone grids should collapse to one column");
   assert.match(css, /overflow-x:\s*auto/i, "wide tables should remain scrollable on small screens");
+});
+
+
+test("JSON-LD safely escapes HTML-sensitive characters before script embedding", () => {
+  const serialized = serializeJsonLd({
+    headline: "</script><script>alert(1)</script>&\u2028\u2029",
+  });
+
+  assert.equal(serialized.includes("<"), false);
+  assert.equal(serialized.includes(">"), false);
+  assert.equal(serialized.includes("&"), false);
+  assert.ok(serialized.includes("\\u003c/script\\u003e"));
+  assert.ok(serialized.includes("\\u0026"));
+  assert.ok(serialized.includes("\\u2028"));
+  assert.ok(serialized.includes("\\u2029"));
 });

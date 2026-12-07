@@ -8,6 +8,7 @@ import { salaryRange, titleCaseEnum, formatDate } from "@/lib/format";
 import { brand } from "@/config/brand";
 import { ShareBar } from "@/features/jobs/ShareBar";
 import { pageMeta } from "@/lib/seo";
+import { serializeJsonLd } from "@/lib/json-ld";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -143,8 +144,8 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
   };
   return (
     <div className="shell page">
-      {schema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /> : null}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      {schema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} /> : null}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }} />
       <p className="kicker">{job.trade?.name || "Trade role"}</p>
       <h1 className="page-title">{job.title}</h1>
       <p className="meta">
