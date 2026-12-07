@@ -46,3 +46,15 @@ npm run build
 - Payments are not marked successful unless Stripe confirms them or an admin records a manual decision in the audit log.
 - Affiliate buttons do not invent merchant URLs.
 - Empty directories stay empty.
+
+
+## Production database pooling
+
+The Prisma runtime defaults to one connection per warm serverless worker. The optional
+`DATABASE_POOL_CONNECTION_LIMIT` setting accepts values from 1 to 5, and
+`DATABASE_POOL_TIMEOUT_SECONDS` accepts values from 1 to 60 (default 20).
+Only raise the connection limit after confirming the database provider's pooled
+connection budget. Use a provider-supported pooled runtime URL where available,
+and keep migration/direct database credentials separate from the runtime URL.
+Preview deployments should use their own staging database, never the production
+database URL.
