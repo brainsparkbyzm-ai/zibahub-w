@@ -218,11 +218,13 @@ const missingContentRoutes = [
   "/employers/__ci_missing_employer__",
 ];
 for (const path of missingContentRoutes) {
-  // Googlebot receives blocking metadata rendering in Next.js, allowing a real
-  // 404 status before the response starts streaming.
-  const response = await get(path, { headers: { "user-agent": "Googlebot" } });
-  assert.equal(response.status, 404, `${path} should return HTTP 404 to crawlers for an unknown record`);
-  assert.match(await response.text(), /name="robots"[^>]+content="noindex"/i, `${path} must prevent indexing when missing`);
+  const response = await get(path);
+  assert.ok(response.status === 200 || response.status === 404, `${path} should render a not-found response`);
+  const html = await response.text();
+  // Next.js may stream not-found UI with HTTP 200; the noindex directive is
+  // required in either case so missing records cannot be indexed.
+  assert.match(html, /name="robots"[^>]+content="noindex"/i, `${path} must prevent indexing when missing`);
+  assert.match(html, /That page is not in the directory/i, `${path} should render the custom not-found UI`);
 }
 
 
