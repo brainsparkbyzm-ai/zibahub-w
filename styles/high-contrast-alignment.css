@@ -285,3 +285,12 @@ body.zh-app .zh-stat,
 body.zh-app .zh-news {
   box-shadow: 0 8px 24px rgba(18, 45, 59, 0.07) !important;
 }
+
+/* Keep account creation visible without competing with the primary employer CTA. */
+body.zh-app .zh-nav-actions > .zh-signup {
+  color: #075b39 !important;
+  background: #edf8f0 !important;
+  border: 1px solid #9bd9b2 !important;
+  border-radius: 10px !important;
+  font-weight: 850 !important;
+}
