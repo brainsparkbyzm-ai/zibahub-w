@@ -152,15 +152,7 @@ body.zh-app .zh-footer :where(a,strong,small,p) {
 body.zh-app .zh-footer :where(strong) { color: #101b2a !important; font-weight: 850 !important; }
 body.zh-app .zh-nav-links a,
 body.zh-app .zh-nav-actions a { font-weight: 800 !important; }
-body.zh-app main :where(.card,.panel,.surface,.zh-panel,.zh-job,.zh-trade,.zh-stat,.zh-news,.calc-card) {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  min-width: 0;
-}
-body.zh-app main :where(.card,.panel,.surface,.zh-panel,.zh-job,.zh-trade,.zh-stat,.zh-news,.calc-card) > :last-child {
-  margin-bottom: 0;
-}
+body.zh-app main :where(.card,.panel,.surface,.zh-panel,.zh-job,.zh-trade,.zh-stat,.zh-news,.calc-card) { min-width: 0; align-content: start; }
 @media (max-width: 760px) {
   body.zh-app .zh-footer { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
   body.zh-app main :where(.calc-workspace-head) { align-items: stretch !important; flex-direction: column !important; }
