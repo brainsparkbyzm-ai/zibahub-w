@@ -20,7 +20,6 @@ const publicPages = [
   "/training",
   "/tools",
   "/employers",
-  "/employers/post",
   "/for-employers",
   "/forgot-password",
   "/about",
@@ -122,6 +121,10 @@ for (const path of protectedRoutes) {
   assert.match(response.headers.get("location") || "", /\/sign-in/, `${path} should redirect to sign-in`);
 }
 
+const employerPostRedirect = await get("/employers/post", { redirect: "manual" });
+assert.equal(employerPostRedirect.status, 307, "employer posting shortcut should redirect to the protected posting workflow");
+assert.match(employerPostRedirect.headers.get("location") || "", /\/employer\/jobs\/new/, "employer posting shortcut should target the new-job workflow");
+
 const missingContentRoutes = [
   "/jobs/__ci_missing_job__",
   "/trades/__ci_missing_trade__",
@@ -193,4 +196,4 @@ const billingApi = await get("/api/billing/checkout", {
 });
 assert.equal(billingApi.status, 401, "billing checkout should require an authenticated employer");
 
-console.log(`Production smoke checks passed: ${publicPages.length} public pages, ${protectedRoutes.length} protected routes, ${missingContentRoutes.length} dynamic 404 routes, core APIs, sitemap, robots and security headers.`);
+console.log(`Production smoke checks passed: ${publicPages.length} public pages, ${protectedRoutes.length} protected routes, ${missingContentRoutes.length} dynamic 404 routes, employer-post redirect, core APIs, sitemap, robots and security headers.`);
