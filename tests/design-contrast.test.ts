@@ -26,8 +26,9 @@ test("white CTA text meets WCAG AA contrast against both green gradient stops", 
 });
 
 test("core text colors meet WCAG AA normal-text contrast on white", () => {
-  const colors = ["#101b2a", "#26384a", "#43566b", "#075b39"];
+  const colors = ["#101b2a", "#26384a", "#43566b", "#17283b", "#075b39", "#5a6c7d", "#34485a", "#176b3d", "#08783d"];
   for (const color of colors) {
+    assert.ok(css.toLowerCase().includes(color), `shared stylesheet should retain tested text color ${color}`);
     assert.ok(contrastRatio(color, "#ffffff") >= 4.5, `text contrast is too low for ${color}`);
   }
 });
