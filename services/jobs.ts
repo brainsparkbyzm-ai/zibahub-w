@@ -71,7 +71,9 @@ export async function listJobs(query: Record<string, string | undefined>) {
     });
   }
   const where = { AND: filters };
-  const [total, jobs] = await Promise.all([
+  // Keep both reads on one pooled connection. This matters on serverless
+  // deployments where the Prisma pool is intentionally small.
+  const [total, jobs] = await db.$transaction([
     db.job.count({ where }),
     db.job.findMany({
       where,
