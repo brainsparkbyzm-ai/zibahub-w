@@ -11,6 +11,10 @@
   --zh-accent-dark: #056b35;
 }
 html, body.zh-app { color: var(--zh-ink) !important; }
+body.zh-app :where(h1,h2,h3,h4,h5,h6) { color: #101b2a !important; font-weight: 850 !important; letter-spacing: -.025em !important; line-height: 1.13 !important; }
+body.zh-app :where(p,li,dd,dt,figcaption) { color: #26384a !important; font-weight: 600 !important; line-height: 1.62 !important; }
+body.zh-app :where(small,.muted,.muted-text,.text-muted,.subtle,.description,.subtitle,.helper-text,.form-hint,.lede) { color: #43566b !important; font-weight: 600 !important; }
+body.zh-app :where(label,legend,th) { color: #17283b !important; font-weight: 800 !important; }
 body.zh-app, body.zh-app button, body.zh-app input, body.zh-app select,
 body.zh-app textarea, body.zh-app label {
   font-family: Calibri, "Segoe UI", Arial, sans-serif !important;
@@ -116,4 +120,49 @@ body.zh-app :where(a,button,input,select,textarea,[tabindex]):focus-visible {
   body.zh-app main :where(.grid-2,.grid-3,.grid-4,.pricing-grid,.calc-grid,.zh-job-grid,.zh-trade-grid,.zh-guides,.zh-train) {
     grid-template-columns: minmax(0,1fr) !important;
   }
+}
+
+
+/* Route-level rhythm and consistent card alignment */
+body.zh-app main > .shell.page,
+body.zh-app main > .page,
+body.zh-app main > .zh-page,
+body.zh-app main > .jobs-page,
+body.zh-app main > .zh-industry-page,
+body.zh-app main :where(.shell.page,.zh-directory-page) {
+  width: min(1320px, calc(100% - 2 * var(--zh-page-gutter))) !important;
+  max-width: 1320px !important;
+  margin-inline: auto !important;
+}
+body.zh-app main :where(.page-title) {
+  margin: 0 0 14px !important;
+  max-width: 24ch;
+}
+body.zh-app main :where(.page-title + p,.jobs-intro,.lede) {
+  max-width: 78ch;
+  color: #34485a !important;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  margin-bottom: 26px !important;
+}
+body.zh-app .zh-footer :where(a,strong,small,p) {
+  color: #26384a !important;
+  font-weight: 650 !important;
+}
+body.zh-app .zh-footer :where(strong) { color: #101b2a !important; font-weight: 850 !important; }
+body.zh-app .zh-nav-links a,
+body.zh-app .zh-nav-actions a { font-weight: 800 !important; }
+body.zh-app main :where(.card,.panel,.surface,.zh-panel,.zh-job,.zh-trade,.zh-stat,.zh-news,.calc-card) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+body.zh-app main :where(.card,.panel,.surface,.zh-panel,.zh-job,.zh-trade,.zh-stat,.zh-news,.calc-card) > :last-child {
+  margin-bottom: 0;
+}
+@media (max-width: 760px) {
+  body.zh-app .zh-footer { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  body.zh-app main :where(.calc-workspace-head) { align-items: stretch !important; flex-direction: column !important; }
+  body.zh-app main :where(.calc-currency) { min-width: 0 !important; width: 100% !important; }
 }
