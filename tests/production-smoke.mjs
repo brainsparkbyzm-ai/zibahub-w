@@ -140,4 +140,49 @@ const invalidRegistration = await get("/api/auth/register", {
 });
 assert.equal(invalidRegistration.status, 400, "registration should reject invalid input");
 
+
+const csrfRejected = await get("/api/auth/register", {
+  method: "POST",
+  headers: {
+    "content-type": "application/json",
+    origin: "https://evil.example",
+  },
+  body: JSON.stringify({ name: "Smoke Test", email: "smoke@example.com", password: "StrongPass123", role: "USER" }),
+});
+assert.equal(csrfRejected.status, 403, "registration should reject cross-origin requests");
+
+const oversizedRegistration = await get("/api/auth/register", {
+  method: "POST",
+  headers: {
+    "content-type": "application/json",
+    origin: baseUrl,
+  },
+  body: JSON.stringify({ payload: "x".repeat(1024 * 1024 + 32) }),
+});
+assert.equal(oversizedRegistration.status, 413, "registration should reject oversized JSON payloads");
+
+for (const path of [
+  "/api/cron/jooble",
+  "/api/cron/yubhub",
+  "/api/cron/alerts",
+  "/api/cron/cleanup",
+]) {
+  const response = await get(path);
+  assert.equal(response.status, 401, `${path} should reject requests without the cron bearer token`);
+}
+
+const employerApi = await get("/api/employer/jobs", {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: baseUrl },
+  body: JSON.stringify({}),
+});
+assert.equal(employerApi.status, 401, "employer job creation should require an authenticated role");
+
+const billingApi = await get("/api/billing/checkout", {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: baseUrl },
+  body: JSON.stringify({ tier: "FEATURED", jobId: "ci-smoke-job" }),
+});
+assert.equal(billingApi.status, 401, "billing checkout should require an authenticated employer");
+
 console.log(`Production smoke checks passed: ${publicPages.length} public pages, ${protectedRoutes.length} protected routes, ${missingContentRoutes.length} dynamic 404 routes, core APIs, sitemap, robots and security headers.`);
