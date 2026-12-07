@@ -13,11 +13,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 
   if (!trade) {
-    return pageMeta({
+    return { ...pageMeta({
       title: "Salary Guide Not Found | ZibaHub",
       description: "Explore skilled-trade salary guides and pay estimates on ZibaHub.",
       path: `/salaries/${slug}`,
-    });
+    }), robots: { index: false, follow: true } };
   }
 
   const countries = [...new Set(trade.salaryBands.map((band) => band.country))];
