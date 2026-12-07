@@ -5,7 +5,7 @@ function isValidSmtpHost(host: string) {
   const candidate = host.startsWith("[") && host.endsWith("]") ? host.slice(1, -1) : host;
   if (isIP(candidate) !== 0) return true;
 
-  if (!host || host.length > 253 || /[\\s/:?#@]/.test(host)) return false;
+  if (!host || host.length > 253 || /[\s/:?#@]/.test(host)) return false;
   const normalized = host.endsWith(".") ? host.slice(0, -1) : host;
   if (normalized.toLowerCase() === "localhost") return true;
 
