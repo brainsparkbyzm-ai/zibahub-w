@@ -32,3 +32,11 @@ test("core text colors meet WCAG AA normal-text contrast on white", () => {
     assert.ok(contrastRatio(color, "#ffffff") >= 4.5, `text contrast is too low for ${color}`);
   }
 });
+
+test("sitewide CSS contains tablet and phone layout breakpoints", () => {
+  assert.match(css, /@media\s*\(max-width:\s*980px\)/i, "tablet breakpoint should be present");
+  assert.match(css, /@media\s*\(max-width:\s*640px\)/i, "phone breakpoint should be present");
+  assert.match(css, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/i, "tablet grids should collapse to two columns");
+  assert.match(css, /grid-template-columns:\s*minmax\(0,\s*1fr\)/i, "phone grids should collapse to one column");
+  assert.match(css, /overflow-x:\s*auto/i, "wide tables should remain scrollable on small screens");
+});
