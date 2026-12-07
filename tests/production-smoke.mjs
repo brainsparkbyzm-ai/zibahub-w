@@ -1,0 +1,97 @@
+import assert from "node:assert/strict";
+
+const baseUrl = (process.env.SMOKE_BASE_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
+const publicPages = [
+  "/",
+  "/jobs",
+  "/jobs-in-canada",
+  "/jobs-in-usa",
+  "/jobs-in-uk",
+  "/jobs-in-germany",
+  "/jobs-in-france",
+  "/jobs-in-netherlands",
+  "/jobs-in-ireland",
+  "/jobs-in-spain",
+  "/jobs-in-italy",
+  "/industries",
+  "/trades",
+  "/apprenticeships",
+  "/salaries",
+  "/training",
+  "/tools",
+  "/employers",
+  "/for-employers",
+  "/about",
+  "/contact",
+  "/privacy",
+  "/terms",
+  "/help",
+  "/pricing",
+  "/guides",
+  "/articles",
+  "/calculators",
+  "/sponsored",
+  "/sign-in",
+  "/sign-up",
+];
+
+async function get(path, options) {
+  const response = await fetch(new URL(path, baseUrl), options);
+  assert.ok(response.status < 500, `${path} returned HTTP ${response.status}`);
+  return response;
+}
+
+for (const path of publicPages) {
+  const response = await get(path);
+  assert.equal(response.status, 200, `${path} should resolve successfully (final URL: ${response.url})`);
+}
+
+const root = await get("/");
+for (const [header, expected] of [
+  ["strict-transport-security", "max-age="],
+  ["x-frame-options", "DENY"],
+  ["x-content-type-options", "nosniff"],
+  ["referrer-policy", "strict-origin-when-cross-origin"],
+  ["content-security-policy", "object-src 'none'"],
+]) {
+  const value = root.headers.get(header) || "";
+  assert.ok(value.toLowerCase().includes(expected.toLowerCase()), `Missing or weak ${header} header`);
+}
+
+const health = await get("/api/health");
+assert.equal(health.status, 200, "health endpoint should return HTTP 200");
+assert.equal((await health.json()).ok, true, "health endpoint should report ok=true");
+
+const jobs = await get("/api/jobs?country=Canada");
+assert.equal(jobs.status, 200, "jobs API should return HTTP 200");
+const jobsBody = await jobs.json();
+assert.equal(jobsBody.ok, true, "jobs API should return ok=true");
+assert.ok(Array.isArray(jobsBody.data?.jobs), "jobs API should return a jobs array");
+
+const search = await get("/api/search?q=welder");
+assert.equal(search.status, 200, "search API should return HTTP 200");
+assert.equal((await search.json()).ok, true, "search API should return ok=true");
+
+const robots = await get("/robots.txt");
+assert.equal(robots.status, 200, "robots.txt should return HTTP 200");
+assert.match(await robots.text(), /Sitemap:\s*https:\/\//i, "robots.txt should publish the sitemap URL");
+
+const sitemap = await get("/sitemap.xml");
+assert.equal(sitemap.status, 200, "sitemap.xml should return HTTP 200");
+assert.match(await sitemap.text(), /<urlset[\s>]/, "sitemap.xml should contain a URL set");
+
+const protectedResponse = await get("/dashboard", { redirect: "manual" });
+assert.equal(protectedResponse.status, 307, "dashboard should redirect unauthenticated visitors");
+assert.match(protectedResponse.headers.get("location") || "", /\/sign-in/, "dashboard should redirect to sign-in");
+
+const invalidRegistration = await get("/api/auth/register", {
+  method: "POST",
+  headers: {
+    "content-type": "application/json",
+    origin: baseUrl,
+  },
+  body: JSON.stringify({ email: "not-an-email", password: "short" }),
+});
+assert.equal(invalidRegistration.status, 400, "registration should reject invalid input");
+
+console.log(`Production smoke checks passed: ${publicPages.length} public pages, jobs/search/health APIs, sitemap, robots, security headers and auth guard.`);
