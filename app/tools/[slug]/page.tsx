@@ -10,11 +10,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 
   if (!product) {
-    return pageMeta({
+    return { ...pageMeta({
       title: "Product Guide Not Found | ZibaHub",
       description: "Explore skilled-trade tools, equipment and product guides on ZibaHub.",
       path: `/tools/${slug}`,
-    });
+    }), robots: { index: false, follow: true } };
   }
 
   const description = (product.description || `Explore ${product.name} by ${product.brand} on ZibaHub.`)
