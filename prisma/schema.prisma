@@ -287,6 +287,7 @@ model Job {
   reports           Report[]
 
   @@index([status, country])
+  @@index([status, country, tier, postedAt])
   @@index([tradeId])
   @@index([postedAt])
   @@index([tier, status])
