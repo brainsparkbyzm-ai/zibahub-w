@@ -20,7 +20,11 @@ function isValidSmtpHost(host: string) {
 export function emailConfig() {
   const host = process.env.SMTP_HOST?.trim();
   const from = process.env.EMAIL_FROM?.trim();
-  if (!host || !from || !isValidSmtpHost(host)) return { configured: false as const };
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS;
+  if (!host || !from || !isValidSmtpHost(host) || Boolean(user) !== Boolean(pass)) {
+    return { configured: false as const };
+  }
 
   const configuredPort = Number(process.env.SMTP_PORT || 587);
   const port = Number.isInteger(configuredPort) && configuredPort > 0 && configuredPort <= 65535
@@ -32,8 +36,8 @@ export function emailConfig() {
     host,
     from,
     port,
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
+    user: user || undefined,
+    pass: user ? pass : undefined,
   };
 }
 
@@ -41,17 +45,17 @@ export async function sendTransactionalEmail(input: { to: string; subject: strin
   const config = emailConfig();
   if (!config.configured) return { sent: false as const, reason: "not_configured" as const };
 
-  try {
-    const transport = nodemailer.createTransport({
-      host: config.host,
-      port: config.port,
-      secure: config.port === 465,
-      auth: config.user ? { user: config.user, pass: config.pass } : undefined,
-      connectionTimeout: 5_000,
-      greetingTimeout: 5_000,
-      socketTimeout: 10_000,
-    });
+  const transport = nodemailer.createTransport({
+    host: config.host,
+    port: config.port,
+    secure: config.port === 465,
+    auth: config.user ? { user: config.user, pass: config.pass } : undefined,
+    connectionTimeout: 5_000,
+    greetingTimeout: 5_000,
+    socketTimeout: 10_000,
+  });
 
+  try {
     await transport.sendMail({
       from: config.from,
       to: input.to,
@@ -63,7 +67,16 @@ export async function sendTransactionalEmail(input: { to: string; subject: strin
   } catch (error) {
     // Do not expose SMTP hostnames, credentials, recipient addresses, or provider responses.
     const name = error instanceof Error ? error.name : "UnknownError";
-    console.error("[email] Transactional delivery failed", { errorType: name });
+    const code =
+      error && typeof error === "object" && "code" in error && typeof error.code === "string"
+        ? error.code
+        : undefined;
+    console.error("[email] Transactional delivery failed", {
+      errorType: name,
+      ...(code ? { errorCode: code } : {}),
+    });
     return { sent: false as const, reason: "send_failed" as const };
+  } finally {
+    transport.close();
   }
 }
