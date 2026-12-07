@@ -13,11 +13,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 
   if (!course) {
-    return pageMeta({
+    return { ...pageMeta({
       title: "Training Course Not Found | ZibaHub",
       description: "Explore skilled-trade training and career development courses on ZibaHub.",
       path: `/training/${slug}`,
-    });
+    }), robots: { index: false, follow: true } };
   }
 
   const description = course.description
