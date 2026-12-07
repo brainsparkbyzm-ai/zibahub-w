@@ -1,9 +1,26 @@
+import { isIP } from "node:net";
 import nodemailer from "nodemailer";
+
+function isValidSmtpHost(host: string) {
+  const candidate = host.startsWith("[") && host.endsWith("]") ? host.slice(1, -1) : host;
+  if (isIP(candidate) !== 0) return true;
+
+  if (!host || host.length > 253 || /[\\s/:?#@]/.test(host)) return false;
+  const normalized = host.endsWith(".") ? host.slice(0, -1) : host;
+  if (normalized.toLowerCase() === "localhost") return true;
+
+  const labels = normalized.split(".");
+  return labels.length >= 2 && labels.every((label) =>
+    label.length >= 1 &&
+    label.length <= 63 &&
+    /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(label)
+  );
+}
 
 export function emailConfig() {
   const host = process.env.SMTP_HOST?.trim();
   const from = process.env.EMAIL_FROM?.trim();
-  if (!host || !from) return { configured: false as const };
+  if (!host || !from || !isValidSmtpHost(host)) return { configured: false as const };
 
   const configuredPort = Number(process.env.SMTP_PORT || 587);
   const port = Number.isInteger(configuredPort) && configuredPort > 0 && configuredPort <= 65535
