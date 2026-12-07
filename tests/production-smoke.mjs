@@ -98,6 +98,7 @@ const protectedRoutes = [
   "/employer",
   "/employer/jobs",
   "/employer/jobs/new",
+  "/employer/jobs/__ci_missing_job__/edit",
   "/employer/applications",
   "/employer/candidates",
   "/employer/analytics",
@@ -139,4 +140,4 @@ const invalidRegistration = await get("/api/auth/register", {
 });
 assert.equal(invalidRegistration.status, 400, "registration should reject invalid input");
 
-console.log(`Production smoke checks passed: ${publicPages.length} public pages, ${protectedRoutes.length} protected routes, jobs/search/health APIs, sitemap, robots and security headers.`);
+console.log(`Production smoke checks passed: ${publicPages.length} public pages, ${protectedRoutes.length} protected routes, ${missingContentRoutes.length} dynamic 404 routes, core APIs, sitemap, robots and security headers.`);
