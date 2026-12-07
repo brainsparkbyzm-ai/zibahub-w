@@ -54,6 +54,8 @@ jobs:
         run: npm ci
       - name: Lint
         run: npm run lint
+      - name: Unit tests
+        run: npm test
       - name: Prisma schema validation
         run: npx prisma validate
       - name: Prepare test database
