@@ -122,4 +122,4 @@ const invalidRegistration = await get("/api/auth/register", {
 });
 assert.equal(invalidRegistration.status, 400, "registration should reject invalid input");
 
-console.log(`Production smoke checks passed: ${publicPages.length} public pages, jobs/search/health APIs, sitemap, robots, security headers and undefined`);
+console.log(`Production smoke checks passed: ${publicPages.length} public pages, ${protectedRoutes.length} protected routes, jobs/search/health APIs, sitemap, robots and security headers.`);
