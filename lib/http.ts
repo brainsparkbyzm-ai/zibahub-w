@@ -81,7 +81,10 @@ export async function readBody(request: Request) {
   }
 
   try {
-    const form = await new Response(bytes, { headers: { "content-type": type } }).formData();
+    // Copy into a concrete ArrayBuffer for compatible BodyInit typing.
+    const formBytes = new ArrayBuffer(bytes.byteLength);
+    new Uint8Array(formBytes).set(bytes);
+    const form = await new Response(formBytes, { headers: { "content-type": type } }).formData();
     return Object.fromEntries(form.entries()) as Record<string, unknown>;
   } catch {
     throw new AppError(400, "invalid_body", "The submitted form is invalid.");
