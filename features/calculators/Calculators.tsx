@@ -27,8 +27,8 @@ export function Calculators() {
   return (
     <div className="calc-workspace">
       <div className="calc-workspace-head">
-        <div><span className="calc-eyebrow">CAREER PLANNING TOOLS</span><h2>Estimate your numbers</h2><p>Change the inputs to see each estimate update instantly. Figures use your entries, not live payroll or tax data.</p></div>
-        <label className="calc-currency">Display currency<select value={currency} onChange={(event) => setCurrency(event.target.value)}><option value="USD">USD — US Dollar</option><option value="GBP">GBP — Pound Sterling</option><option value="CAD">CAD — Canadian Dollar</option></select></label>
+        <div><span className="calc-eyebrow">CAREER PLANNING TOOLS</span><h2>Estimate your numbers</h2><p>Change the inputs to see each estimate update instantly. All money inputs and results use the selected currency; no exchange-rate conversion or live payroll/tax data is applied.</p></div>
+        <label className="calc-currency">Currency for amounts and results<select value={currency} onChange={(event) => setCurrency(event.target.value)}><option value="USD">USD — US Dollar</option><option value="GBP">GBP — Pound Sterling</option><option value="CAD">CAD — Canadian Dollar</option></select></label>
       </div>
       <div className="calc-grid">
         <section className="card calc-card">
