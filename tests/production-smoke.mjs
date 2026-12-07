@@ -55,6 +55,11 @@ const root = await get("/");
 const homeHtml = await root.text();
 assert.match(homeHtml, /href="\/sign-in"/i, "home header should show Sign In");
 assert.match(homeHtml, /href="\/sign-up"/i, "home header should show Sign Up");
+const primaryNav = homeHtml.match(/<nav[^>]*aria-label="Primary"[^>]*>[\\s\\S]*?<\\/nav>/i);
+assert.ok(primaryNav, "homepage should render its primary navigation");
+for (const label of ["Jobs", "Industries", "Trades", "Apprenticeships", "Salaries", "Training", "Guides"]) {
+  assert.ok(primaryNav[0].includes(`>${label}<`), `primary navigation should include ${label}`);
+}
 for (const [header, expected] of [
   ["strict-transport-security", "max-age="],
   ["x-frame-options", "DENY"],
