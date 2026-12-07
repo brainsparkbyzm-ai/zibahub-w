@@ -213,6 +213,82 @@ for (const path of missingContentRoutes) {
   assert.equal(response.status, 404, `${path} should return a clean 404 for an unknown record`);
 }
 
+
+const smokeCandidateEmail = "ci-smoke-candidate@example.invalid";
+const smokeEmployerEmail = "ci-smoke-employer@example.invalid";
+const smokeJobSlug = "__ci_employer_job_submission__";
+const smokeAccounts = [];
+
+const candidateRegistration = await get("/api/auth/register", {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: baseUrl },
+  body: JSON.stringify({
+    name: "CI Smoke Candidate",
+    email: smokeCandidateEmail,
+    password: "StrongPass123",
+    role: "USER",
+  }),
+});
+assert.equal(candidateRegistration.status, 200, "valid candidate registration should succeed even without SMTP");
+const candidateRegistrationBody = await candidateRegistration.json();
+assert.equal(candidateRegistrationBody.ok, true, "candidate registration should return a successful result");
+assert.match(candidateRegistrationBody.message, /email delivery is unavailable/i, "SMTP outage should return a clear recovery message");
+assert.equal("devLink" in candidateRegistrationBody, false, "verification links must not be exposed in the production API response");
+const candidateCookie = candidateRegistration.headers.get("set-cookie")?.split(";")[0];
+assert.ok(candidateCookie, "candidate registration should create a session cookie");
+const candidate = await prisma.user.findUnique({ where: { email: smokeCandidateEmail } });
+assert.ok(candidate, "candidate account should be persisted");
+smokeAccounts.push(candidate.id);
+
+const candidateDashboard = await get("/dashboard", { headers: { cookie: candidateCookie } });
+assert.equal(candidateDashboard.status, 200, "registered candidate should be able to open their dashboard");
+const candidateEmployerGuard = await get("/employer/jobs", { redirect: "manual", headers: { cookie: candidateCookie } });
+assert.equal(candidateEmployerGuard.status, 307, "candidate role should not access employer workspace");
+assert.match(candidateEmployerGuard.headers.get("location") || "", /\/dashboard/, "candidate employer access should redirect to dashboard");
+
+const employerRegistration = await get("/api/auth/register", {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: baseUrl },
+  body: JSON.stringify({
+    name: "CI Smoke Employer",
+    email: smokeEmployerEmail,
+    password: "StrongPass123",
+    role: "EMPLOYER",
+    companyName: "CI Smoke Trades Ltd",
+  }),
+});
+assert.equal(employerRegistration.status, 200, "valid employer registration should create an account");
+assert.equal((await employerRegistration.json()).ok, true, "employer registration should return a successful result");
+const employerCookie = employerRegistration.headers.get("set-cookie")?.split(";")[0];
+assert.ok(employerCookie, "employer registration should create a session cookie");
+const employer = await prisma.user.findUnique({ where: { email: smokeEmployerEmail }, include: { company: true } });
+assert.ok(employer?.company, "employer registration should create a company profile");
+assert.equal(employer.company.status, "PENDING", "new employer company must await approval");
+smokeAccounts.push(employer.id);
+
+const employerWorkspace = await get("/employer", { headers: { cookie: employerCookie } });
+assert.equal(employerWorkspace.status, 200, "registered employer should be able to open the hiring workspace");
+const jobSubmission = await get("/api/employer/jobs", {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: baseUrl, cookie: employerCookie },
+  body: JSON.stringify({
+    title: "CI Test Electrician",
+    description: "A full-time electrician role for a test company in the Canadian market.",
+    country: "Canada",
+    city: "Toronto",
+    employmentType: "FULL_TIME",
+    locationType: "ON_SITE",
+    applicationMethod: "URL",
+    applicationTarget: "https://example.invalid/apply",
+  }),
+});
+assert.equal(jobSubmission.status, 200, "authenticated employer should be able to submit a valid job");
+const jobSubmissionBody = await jobSubmission.json();
+assert.equal(jobSubmissionBody.ok, true, "employer job submission should succeed");
+const createdSmokeJob = await prisma.job.findFirst({ where: { title: "CI Test Electrician", companyId: employer.company.id } });
+assert.ok(createdSmokeJob, "employer job should be stored for review");
+assert.equal(createdSmokeJob.status, "PENDING", "employer-submitted jobs must await review");
+
 const invalidRegistration = await get("/api/auth/register", {
   method: "POST",
   headers: {
@@ -269,6 +345,10 @@ const billingApi = await get("/api/billing/checkout", {
 assert.equal(billingApi.status, 401, "billing checkout should require an authenticated employer");
 
 await prisma.job.deleteMany({ where: { slug: { in: sectorFixtureSlugs } } });
+if (smokeAccounts.length) {
+  await prisma.auditLog.deleteMany({ where: { actorId: { in: smokeAccounts } } });
+  await prisma.user.deleteMany({ where: { id: { in: smokeAccounts } } });
+}
 await prisma.$disconnect();
 
-console.log(`Production smoke checks passed: ${publicPages.length} public pages, ${protectedRoutes.length} protected routes, ${missingContentRoutes.length} dynamic 404 routes, employer-post redirect, core APIs, sitemap, robots and security headers.`);
+console.log(`Production smoke checks passed: ${publicPages.length} public pages, ${protectedRoutes.length} protected routes, dynamic 404s, candidate/employer registration, dashboard roles, employer job submission, sector filters, cron/API security, sitemap and security headers.`);
