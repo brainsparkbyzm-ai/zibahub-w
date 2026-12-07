@@ -18,11 +18,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     .trim()
     .slice(0, 160);
 
-  return pageMeta({
+  const metadata = pageMeta({
     title,
     description,
     path: `/guides/${slug}`,
   });
+  return guide ? metadata : { ...metadata, robots: { index: false, follow: true } };
 }
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
