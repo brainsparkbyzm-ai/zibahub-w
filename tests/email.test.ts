@@ -71,3 +71,21 @@ test("email configuration accepts a literal IP address as an SMTP host", () => {
     assert.equal(config.host, "127.0.0.1");
   });
 });
+
+
+test("email configuration rejects a single-label SMTP host", () => {
+  withEnv({ SMTP_HOST: "smtpserver", EMAIL_FROM: "jobs@example.com" }, () => {
+    assert.deepEqual(emailConfig(), { configured: false });
+  });
+});
+
+test("email configuration requires both SMTP username and password when auth is used", () => {
+  withEnv({
+    SMTP_HOST: "smtp.example.com",
+    EMAIL_FROM: "jobs@example.com",
+    SMTP_USER: "mailer",
+    SMTP_PASS: undefined,
+  }, () => {
+    assert.deepEqual(emailConfig(), { configured: false });
+  });
+});
