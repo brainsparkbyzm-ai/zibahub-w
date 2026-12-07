@@ -1,15 +1,13 @@
 import { guestPostSchema } from "@/validation/content";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
-import { hashToken } from "@/lib/password";
+import { clientIp } from "@/lib/origin";
 import { rateLimit } from "@/lib/rate-limit";
 import { fail, readBody } from "@/lib/http";
 
 export async function POST(request: Request) {
   try {
-    const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-    const ip = forwarded || request.headers.get("x-real-ip") || "unknown";
-    await rateLimit(`guest-post:${hashToken(ip)}`, 3, 60 * 60 * 1000);
+    await rateLimit(`guest-post:${clientIp(request)}`, 3, 60 * 60 * 1000);
 
     const body = await readBody(request);
     const parsed = guestPostSchema.safeParse({ ...body, sponsored: body.sponsored === "true" || body.sponsored === true });
