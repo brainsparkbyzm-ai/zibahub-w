@@ -13,13 +13,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const result = await load(() => getPublicJob(slug));
 
-  if (!result.ok || !result.data) {
+  if (!result.ok) {
     return pageMeta({
       title: "Skilled Trade Job | ZibaHub",
       description: "Explore skilled-trade job opportunities across the United States, United Kingdom and Canada.",
       path: `/jobs/${slug}`,
+      robots: { index: false, follow: true },
     });
   }
+  if (!result.data) notFound();
 
   const job = result.data;
   const location = [job.city, job.region, job.country].filter(Boolean).join(", ");
