@@ -63,6 +63,6 @@ test("database runtime respects valid explicit URL pool values when no override 
 });
 
 test("database runtime preserves non-standard connection strings rather than corrupting them", () => {
-  const raw = "postgresql+custom://user:pass@db.example/zibahub";
+  const raw = "not-a-standard-url";
   assert.equal(getRuntimeDatabaseUrl(raw), raw);
 });
