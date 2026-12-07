@@ -2,6 +2,7 @@ import Stripe from "stripe";
 import { getStripe } from "@/lib/payments";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
+import { readTextBody } from "@/lib/http";
 
 export async function POST(request: Request) {
   const stripe = getStripe();
@@ -15,7 +16,7 @@ export async function POST(request: Request) {
 
   let event: Stripe.Event;
   try {
-    event = stripe.webhooks.constructEvent(await request.text(), signature, secret);
+    event = stripe.webhooks.constructEvent(await readTextBody(request), signature, secret);
   } catch {
     return Response.json({ ok: false, error: { message: "Invalid webhook signature." } }, { status: 400 });
   }
