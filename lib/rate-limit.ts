@@ -42,7 +42,14 @@ export async function rateLimit(key: string, limit: number, windowMs: number): P
     if (!response.ok) {
       throw new AppError(503, "rate_limiter_unavailable", "Security protection is temporarily unavailable. Please retry shortly.");
     }
-    const payload = await response.json() as { result?: number | string; error?: string };
+    let payload: { result?: number | string; error?: string };
+    try {
+      const parsed: unknown = await response.json();
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid Redis response.");
+      payload = parsed as { result?: number | string; error?: string };
+    } catch {
+      throw new AppError(503, "rate_limiter_unavailable", "Security protection is temporarily unavailable. Please retry shortly.");
+    }
     if (payload.error || payload.result == null) {
       throw new AppError(503, "rate_limiter_unavailable", "Security protection is temporarily unavailable. Please retry shortly.");
     }
