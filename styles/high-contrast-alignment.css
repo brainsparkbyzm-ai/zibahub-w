@@ -160,3 +160,47 @@ body.zh-app main :where(.card,.panel,.surface,.zh-panel,.zh-job,.zh-trade,.zh-st
   body.zh-app main :where(.calc-workspace-head) { align-items: stretch !important; flex-direction: column !important; }
   body.zh-app main :where(.calc-currency) { min-width: 0 !important; width: 100% !important; }
 }
+
+
+/* Industry directory cards: remove legacy pale-blue treatment and align with pearl/green system */
+body.zh-app main .zh-industry-grid .zh-industry-card {
+  min-width: 0;
+  border: 1px solid #dce6df !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  background-image: none !important;
+  box-shadow: 0 6px 20px rgba(16, 40, 25, .045) !important;
+  color: #26384a !important;
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+body.zh-app main .zh-industry-grid .zh-industry-card:hover {
+  border-color: #9bd9b2 !important;
+  box-shadow: 0 12px 28px rgba(7, 148, 71, .10) !important;
+  transform: translateY(-2px);
+}
+body.zh-app main .zh-industry-card-top,
+body.zh-app main .zh-industry-card-top i {
+  color: #176b3d !important;
+}
+body.zh-app main .zh-industry-card-top i {
+  border: 1px solid #d5efde !important;
+  border-radius: 11px !important;
+  background: #f0faf3 !important;
+}
+body.zh-app main .zh-industry-roles span {
+  border: 1px solid #e0e8e2 !important;
+  border-radius: 8px !important;
+  background: #f7faf8 !important;
+  color: #344b3d !important;
+  font-weight: 650 !important;
+}
+body.zh-app main .zh-industry-card-bottom {
+  border-top: 1px solid #e1e9e3 !important;
+}
+body.zh-app main .zh-industry-card-bottom > strong,
+body.zh-app main .zh-industry-card-bottom a {
+  color: #08783d !important;
+}
+body.zh-app main .zh-industry-card-bottom small {
+  color: #536b5b !important;
+}
