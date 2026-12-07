@@ -11,11 +11,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 
   if (!company) {
-    return pageMeta({
+    return { ...pageMeta({
       title: "Employer Not Found | ZibaHub",
       description: "Explore skilled-trade employers and career opportunities on ZibaHub.",
       path: `/employers/${slug}`,
-    });
+    }), robots: { index: false, follow: true } };
   }
 
   const description = (company.description || `Explore jobs and company information for ${company.name} on ZibaHub.`)
