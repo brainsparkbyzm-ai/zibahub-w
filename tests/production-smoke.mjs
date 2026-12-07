@@ -20,7 +20,9 @@ const publicPages = [
   "/training",
   "/tools",
   "/employers",
+  "/employers/post",
   "/for-employers",
+  "/forgot-password",
   "/about",
   "/contact",
   "/privacy",
@@ -31,8 +33,11 @@ const publicPages = [
   "/articles",
   "/calculators",
   "/sponsored",
+  "/search",
   "/sign-in",
   "/sign-up",
+  "/reset-password",
+  "/verify-email",
 ];
 
 async function get(path, options) {
@@ -80,9 +85,32 @@ const sitemap = await get("/sitemap.xml");
 assert.equal(sitemap.status, 200, "sitemap.xml should return HTTP 200");
 assert.match(await sitemap.text(), /<urlset[\s>]/, "sitemap.xml should contain a URL set");
 
-const protectedResponse = await get("/dashboard", { redirect: "manual" });
-assert.equal(protectedResponse.status, 307, "dashboard should redirect unauthenticated visitors");
-assert.match(protectedResponse.headers.get("location") || "", /\/sign-in/, "dashboard should redirect to sign-in");
+const protectedRoutes = [
+  "/dashboard",
+  "/dashboard/profile",
+  "/dashboard/settings",
+  "/dashboard/alerts",
+  "/dashboard/applications",
+  "/dashboard/notifications",
+  "/jobs/saved",
+  "/jobs/alerts",
+  "/employer",
+  "/employer/jobs",
+  "/employer/jobs/new",
+  "/employer/applications",
+  "/employer/candidates",
+  "/employer/analytics",
+  "/employer/billing",
+  "/employer/profile",
+  "/employer/settings",
+  "/admin",
+  "/admin/jobs",
+];
+for (const path of protectedRoutes) {
+  const response = await get(path, { redirect: "manual" });
+  assert.equal(response.status, 307, `${path} should redirect unauthenticated visitors`);
+  assert.match(response.headers.get("location") || "", /\/sign-in/, `${path} should redirect to sign-in`);
+}
 
 const invalidRegistration = await get("/api/auth/register", {
   method: "POST",
@@ -94,4 +122,4 @@ const invalidRegistration = await get("/api/auth/register", {
 });
 assert.equal(invalidRegistration.status, 400, "registration should reject invalid input");
 
-console.log(`Production smoke checks passed: ${publicPages.length} public pages, jobs/search/health APIs, sitemap, robots, security headers and auth guard.`);
+console.log(`Production smoke checks passed: ${publicPages.length} public pages, jobs/search/health APIs, sitemap, robots, security headers and undefined`);
