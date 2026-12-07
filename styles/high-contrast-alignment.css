@@ -244,3 +244,44 @@ body.zh-app::after {
   display: none !important;
   content: none !important;
 }
+
+/* Typography and contrast standard requested for every ZibaHub route. */
+body.zh-app,
+body.zh-app button,
+body.zh-app input,
+body.zh-app select,
+body.zh-app textarea {
+  font-family: Calibri, "Segoe UI", Arial, sans-serif !important;
+}
+body.zh-app h1,
+body.zh-app h2,
+body.zh-app h3,
+body.zh-app h4,
+body.zh-app h5,
+body.zh-app h6 {
+  color: #102d3b !important;
+  font-family: Calibri, "Segoe UI", Arial, sans-serif !important;
+  font-weight: 850 !important;
+  letter-spacing: -0.025em;
+}
+body.zh-app p,
+body.zh-app li,
+body.zh-app label,
+body.zh-app small,
+body.zh-app .lede {
+  color: #263a40;
+}
+body.zh-app .nav-links a,
+body.zh-app .zh-primary-nav a,
+body.zh-app .zh-header-actions a {
+  color: #18343c !important;
+  font-weight: 750 !important;
+}
+body.zh-app .card,
+body.zh-app .zh-card,
+body.zh-app .zh-job,
+body.zh-app .zh-trade,
+body.zh-app .zh-stat,
+body.zh-app .zh-news {
+  box-shadow: 0 8px 24px rgba(18, 45, 59, 0.07) !important;
+}
