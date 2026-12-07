@@ -95,7 +95,7 @@ export const guestPostSchema = z.object({
   content: z.string().trim().min(80).max(20000),
   category: z.string().trim().min(2).max(80),
   website: z.string().url().optional().or(z.literal("")),
-  requestedDate: z.string().optional(),
+  requestedDate: z.string().trim().max(40).optional().refine((value) => !value || Number.isFinite(Date.parse(value)), "Enter a valid requested publication date."),
   sponsored: z.coerce.boolean().optional(),
 });
 
