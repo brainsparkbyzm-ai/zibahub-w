@@ -99,6 +99,10 @@ export const guestPostSchema = z.object({
   sponsored: z.coerce.boolean().optional(),
 });
 
+export const applicationSchema = z.object({
+  coverLetter: z.string().trim().max(2000).optional(),
+});
+
 export const reportSchema = z.object({
   reason: z.string().trim().min(3).max(80),
   details: z.string().max(1000).optional(),
