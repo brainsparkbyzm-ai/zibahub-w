@@ -231,3 +231,16 @@ body.zh-app main .split > :last-child {
     margin-top: 14px;
   }
 }
+
+/* Final sitewide pearl-white canvas: remove legacy grid/blue-tint overlays. */
+html,
+body.zh-app,
+body.zh-app main {
+  background: #fdfcf9 !important;
+  background-image: none !important;
+}
+body.zh-app::before,
+body.zh-app::after {
+  display: none !important;
+  content: none !important;
+}
