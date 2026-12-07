@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { PrismaClient } from "@prisma/client";
 
 const baseUrl = (process.env.SMOKE_BASE_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
 const publicPages = [
@@ -79,6 +80,77 @@ assert.equal(jobs.status, 200, "jobs API should return HTTP 200");
 const jobsBody = await jobs.json();
 assert.equal(jobsBody.ok, true, "jobs API should return ok=true");
 assert.ok(Array.isArray(jobsBody.data?.jobs), "jobs API should return a jobs array");
+
+const prisma = new PrismaClient();
+const sectorFixtureSlugs = [
+  "__ci_sector_hotel__",
+  "__ci_sector_grocery__",
+  "__ci_sector_trainer__",
+  "__ci_sector_hvac_hotel_description_only__",
+];
+await prisma.job.createMany({
+  data: [
+    {
+      slug: sectorFixtureSlugs[0],
+      title: "Hotel Housekeeper",
+      description: "Housekeeping role at a hotel.",
+      country: "Canada",
+      employmentType: "FULL_TIME",
+      locationType: "ON_SITE",
+      applicationMethod: "URL",
+      status: "ACTIVE",
+      externalCompanyName: "CI Smoke Employer",
+    },
+    {
+      slug: sectorFixtureSlugs[1],
+      title: "Grocery Clerk",
+      description: "Stock and serve customers in a grocery store.",
+      country: "Canada",
+      employmentType: "PART_TIME",
+      locationType: "ON_SITE",
+      applicationMethod: "URL",
+      status: "ACTIVE",
+      externalCompanyName: "CI Smoke Employer",
+    },
+    {
+      slug: sectorFixtureSlugs[2],
+      title: "Fitness Trainer",
+      description: "Coach members in strength and conditioning.",
+      country: "Canada",
+      employmentType: "FULL_TIME",
+      locationType: "ON_SITE",
+      applicationMethod: "URL",
+      status: "ACTIVE",
+      externalCompanyName: "CI Smoke Employer",
+    },
+    {
+      slug: sectorFixtureSlugs[3],
+      title: "HVAC Technician",
+      description: "Maintain heating systems in hotel buildings.",
+      country: "Canada",
+      employmentType: "FULL_TIME",
+      locationType: "ON_SITE",
+      applicationMethod: "URL",
+      status: "ACTIVE",
+      externalCompanyName: "CI Smoke Employer",
+    },
+  ],
+  skipDuplicates: true,
+});
+
+for (const [sector, expectedSlug] of [
+  ["hotels", sectorFixtureSlugs[0]],
+  ["grocery", sectorFixtureSlugs[1]],
+  ["trainers", sectorFixtureSlugs[2]],
+]) {
+  const response = await get(`/api/jobs?country=Canada&sector=${sector}`);
+  assert.equal(response.status, 200, `${sector} filter should return HTTP 200`);
+  const payload = await response.json();
+  assert.equal(payload.ok, true, `${sector} filter should return a successful response`);
+  const slugs = payload.data.jobs.map((job) => job.slug);
+  assert.ok(slugs.includes(expectedSlug), `${sector} filter should include its matching fixture`);
+  assert.ok(!slugs.includes(sectorFixtureSlugs[3]), "a hotel mentioned only in an HVAC description must not classify as a hotel job");
+}
 
 const search = await get("/api/search?q=welder");
 assert.equal(search.status, 200, "search API should return HTTP 200");
@@ -195,5 +267,8 @@ const billingApi = await get("/api/billing/checkout", {
   body: JSON.stringify({ tier: "FEATURED", jobId: "ci-smoke-job" }),
 });
 assert.equal(billingApi.status, 401, "billing checkout should require an authenticated employer");
+
+await prisma.job.deleteMany({ where: { slug: { in: sectorFixtureSlugs } } });
+await prisma.$disconnect();
 
 console.log(`Production smoke checks passed: ${publicPages.length} public pages, ${protectedRoutes.length} protected routes, ${missingContentRoutes.length} dynamic 404 routes, employer-post redirect, core APIs, sitemap, robots and security headers.`);
