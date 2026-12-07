@@ -218,8 +218,11 @@ const missingContentRoutes = [
   "/employers/__ci_missing_employer__",
 ];
 for (const path of missingContentRoutes) {
-  const response = await get(path);
-  assert.equal(response.status, 404, `${path} should return a clean 404 for an unknown record`);
+  // Googlebot receives blocking metadata rendering in Next.js, allowing a real
+  // 404 status before the response starts streaming.
+  const response = await get(path, { headers: { "user-agent": "Googlebot" } });
+  assert.equal(response.status, 404, `${path} should return HTTP 404 to crawlers for an unknown record`);
+  assert.match(await response.text(), /name="robots"[^>]+content="noindex"/i, `${path} must prevent indexing when missing`);
 }
 
 
