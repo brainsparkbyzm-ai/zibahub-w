@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+const css = readFileSync(new URL("../styles/high-contrast-alignment.css", import.meta.url), "utf8");
+
+function luminance(hex: string) {
+  const channels = hex.slice(1).match(/.{2}/g)!.map((part) => {
+    const value = Number.parseInt(part, 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrastRatio(foreground: string, background: string) {
+  const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
+
+test("white CTA text meets WCAG AA contrast against both green gradient stops", () => {
+  const gradient = css.match(/background:\s*linear-gradient\(135deg,\s*(#[0-9a-f]{6})\s+0%,\s*(#[0-9a-f]{6})\s+100%\)/i);
+  assert.ok(gradient, "the shared CTA gradient should define two explicit colors");
+  for (const color of [gradient[1], gradient[2]]) {
+    assert.ok(contrastRatio("#ffffff", color) >= 4.5, `white CTA text contrast is too low on ${color}`);
+  }
+});
+
+test("core text colors meet WCAG AA normal-text contrast on white", () => {
+  const colors = ["#101b2a", "#26384a", "#43566b", "#075b39"];
+  for (const color of colors) {
+    assert.ok(contrastRatio(color, "#ffffff") >= 4.5, `text contrast is too low for ${color}`);
+  }
+});
