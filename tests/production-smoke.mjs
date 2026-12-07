@@ -94,6 +94,7 @@ const protectedRoutes = [
   "/dashboard/notifications",
   "/jobs/saved",
   "/jobs/alerts",
+  "/jobs/__ci_missing_job__/apply",
   "/employer",
   "/employer/jobs",
   "/employer/jobs/new",
@@ -110,6 +111,22 @@ for (const path of protectedRoutes) {
   const response = await get(path, { redirect: "manual" });
   assert.equal(response.status, 307, `${path} should redirect unauthenticated visitors`);
   assert.match(response.headers.get("location") || "", /\/sign-in/, `${path} should redirect to sign-in`);
+}
+
+const missingContentRoutes = [
+  "/jobs/__ci_missing_job__",
+  "/trades/__ci_missing_trade__",
+  "/apprenticeships/__ci_missing_apprenticeship__",
+  "/articles/__ci_missing_article__",
+  "/guides/__ci_missing_guide__",
+  "/salaries/__ci_missing_salary__",
+  "/tools/__ci_missing_tool__",
+  "/training/__ci_missing_course__",
+  "/employers/__ci_missing_employer__",
+];
+for (const path of missingContentRoutes) {
+  const response = await get(path);
+  assert.equal(response.status, 404, `${path} should return a clean 404 for an unknown record`);
 }
 
 const invalidRegistration = await get("/api/auth/register", {
