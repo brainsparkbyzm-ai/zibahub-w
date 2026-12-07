@@ -97,6 +97,8 @@ body.zh-app main :where(.grid-2,.grid-3,.grid-4,.pricing-grid,.calc-grid,.zh-job
 }
 body.zh-app main :where(.grid-2,.grid-3,.grid-4,.pricing-grid,.calc-grid,.zh-job-grid,.zh-trade-grid,.zh-guides,.zh-train) > * {
   min-width: 0;
+}
+body.zh-app main :where(.grid-2,.grid-3,.grid-4,.pricing-grid,.calc-grid,.zh-job-grid,.zh-trade-grid,.zh-guides,.zh-train) > :where(.card,.panel,.surface,.zh-panel,.zh-job,.zh-trade,.zh-stat,.zh-news,.calc-card) {
   height: 100%;
 }
 body.zh-app main :where(img,video,canvas,svg) { max-width: 100%; }
