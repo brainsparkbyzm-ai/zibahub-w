@@ -34,19 +34,30 @@ test("CSP nonce is fresh per request and the script policy blocks inline handler
 });
 
 test("same-origin guard rejects cross-origin and missing Origin requests", () => {
-  const sameOrigin = new Request("https://zibahub.vercel.app/api/profile", {
+  const sameOrigin = new Request("http://internal-service:3000/api/profile", {
     method: "POST",
-    headers: { origin: "https://zibahub.vercel.app" },
+    headers: {
+      origin: "https://zibahub.vercel.app",
+      host: "zibahub.vercel.app",
+      "x-forwarded-proto": "https",
+    },
   });
   assert.doesNotThrow(() => assertSameOrigin(sameOrigin));
 
-  const crossOrigin = new Request("https://zibahub.vercel.app/api/profile", {
+  const crossOrigin = new Request("https://internal-service/api/profile", {
     method: "POST",
-    headers: { origin: "https://attacker.example" },
+    headers: {
+      origin: "https://attacker.example",
+      host: "zibahub.vercel.app",
+      "x-forwarded-proto": "https",
+    },
   });
   assert.throws(() => assertSameOrigin(crossOrigin));
 
-  const missingOrigin = new Request("https://zibahub.vercel.app/api/profile", { method: "POST" });
+  const missingOrigin = new Request("https://zibahub.vercel.app/api/profile", {
+    method: "POST",
+    headers: { host: "zibahub.vercel.app" },
+  });
   assert.throws(() => assertSameOrigin(missingOrigin));
 });
 
