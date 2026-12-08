@@ -1,8 +1,11 @@
 import { verifyEmail, resendVerification } from "@/services/auth";
 import { requireUser } from "@/lib/session";
 import { fail, readBody } from "@/lib/http";
+import { clientIp } from "@/lib/origin";
+import { rateLimit } from "@/lib/rate-limit";
 export async function POST(request: Request) {
   try {
+    await rateLimit(`email-verify:${clientIp(request)}`, 12, 60 * 60 * 1000);
     const body = await readBody(request);
     if (body.resend) {
       const user = await requireUser();
