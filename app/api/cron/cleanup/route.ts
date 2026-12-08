@@ -1,14 +1,10 @@
 import { db } from "@/lib/db";
-import { AppError } from "@/lib/errors";
 import { fail } from "@/lib/http";
+import { requireCronAuthorization } from "@/lib/cron-auth";
 
 export async function GET(request: Request) {
   try {
-    const secret = process.env.CRON_SECRET;
-    if (!secret) throw new AppError(503, "cron_not_configured", "CRON_SECRET is not configured.");
-    if (request.headers.get("authorization") !== `Bearer ${secret}`) {
-      throw new AppError(401, "unauthorized", "Invalid cron secret.");
-    }
+    requireCronAuthorization(request);
 
     const now = new Date();
     const tokenRetentionCutoff = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
