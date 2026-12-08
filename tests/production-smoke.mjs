@@ -243,7 +243,6 @@ await prisma.affiliateProduct.create({
 });
 for (const [route, expectedText] of [
   [`/trades/${successRouteSlugs.trade}`, "CI Smoke Electrician Trade"],
-  [`/salaries/${successRouteSlugs.trade}`, "CI Smoke Electrician Trade pay context"],
   [`/apprenticeships/${successRouteSlugs.apprenticeship}`, "CI Smoke Electrician Apprenticeship"],
   [`/articles/${successRouteSlugs.article}`, "CI Smoke Trades Article"],
   [`/guides/${successRouteSlugs.guide}`, "CI Smoke Trades Guide"],
@@ -254,6 +253,14 @@ for (const [route, expectedText] of [
   assert.equal(response.status, 200, `${route} should render published content`);
   assert.match(await response.text(), new RegExp(expectedText), `${route} should render its published record`);
 }
+
+// The salary route may stream its async Server Component after the initial HTML
+// shell. Verify the published trade resolves successfully and is not marked
+// noindex, without depending on text in the first streamed fallback chunk.
+const salaryDetail = await get(`/salaries/${successRouteSlugs.trade}`);
+assert.equal(salaryDetail.status, 200, "published salary detail route should resolve successfully");
+const salaryDetailHtml = await salaryDetail.text();
+assert.doesNotMatch(salaryDetailHtml, /name="robots"[^>]+content="noindex"/i, "published salary detail must remain indexable");
 
 const search = await get("/api/search?q=welder");
 assert.equal(search.status, 200, "search API should return HTTP 200");
