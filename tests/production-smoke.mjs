@@ -517,13 +517,13 @@ assert.equal(systemCheckBody.database.ok, true, "database ping should succeed");
 assert.equal(typeof systemCheckBody.database.latencyMs, "number", "database ping should report its latency");
 assert.equal(typeof systemCheckBody.email.configured, "boolean", "SMTP readiness should be reported without exposing its settings");
 assert.equal(systemCheckBody.email.configured, false, "CI smoke environment should not have production SMTP credentials");
-const systemCheckEmailTest = await get("/api/admin/system-check", {
+const systemCheckEmailTest = await fetch(new URL("/api/admin/system-check", baseUrl), {
   method: "POST",
   headers: { "content-type": "application/json", origin: baseUrl, cookie: adminCookie },
   body: JSON.stringify({ action: "send-test-email" }),
 });
-assert.equal(systemCheckEmailTest.status, 503, "admin self-test must report SMTP as unavailable when no provider is configured");
 const systemCheckEmailBody = await systemCheckEmailTest.json();
+assert.equal(systemCheckEmailTest.status, 503, "admin self-test must report SMTP as unavailable when no provider is configured");
 assert.equal(systemCheckEmailBody.ok, false, "SMTP self-test must never claim success without a configured provider");
 assert.equal(systemCheckEmailBody.code, "email_not_configured", "SMTP self-test should return a safe actionable error code");
 
