@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { AppError, jsonError } from "@/lib/errors";
+import { assertSameOrigin } from "@/lib/origin";
 
 const JSON_BODY_LIMIT = 1024 * 1024;
 const FORM_BODY_LIMIT = 4 * 1024 * 1024;
@@ -41,19 +42,7 @@ export async function readTextBody(request: Request, limit = JSON_BODY_LIMIT) {
 }
 
 export async function readBody(request: Request) {
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
-  if (!origin || !host) throw new AppError(403, "csrf", "This request was rejected.");
-
-  let originHost: string;
-  try {
-    originHost = new URL(origin).host;
-  } catch {
-    throw new AppError(403, "csrf", "This request was rejected.");
-  }
-  if (originHost !== host.toLowerCase()) {
-    throw new AppError(403, "csrf", "This request was rejected.");
-  }
+  assertSameOrigin(request);
 
   const type = request.headers.get("content-type") || "";
   const isJson = type.toLowerCase().includes("application/json");
