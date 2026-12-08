@@ -98,14 +98,14 @@ test("transactional email completes SMTP delivery handshake and submits the mess
     let buffer = "";
     let messageData = "";
     let readingMessage = false;
-    socket.write("220 localhost ESMTP test server\\r\\n");
+    socket.write("220 localhost ESMTP test server\r\n");
 
     socket.on("data", (chunk) => {
       buffer += chunk.toString("utf8");
 
       while (true) {
         if (readingMessage) {
-          const terminator = buffer.indexOf("\\r\\n.\\r\\n");
+          const terminator = buffer.indexOf("\r\n.\r\n");
           if (terminator < 0) {
             messageData += buffer;
             buffer = "";
@@ -116,27 +116,27 @@ test("transactional email completes SMTP delivery handshake and submits the mess
           messageData = "";
           buffer = buffer.slice(terminator + 5);
           readingMessage = false;
-          socket.write("250 2.0.0 Message accepted for delivery\\r\\n");
+          socket.write("250 2.0.0 Message accepted for delivery\r\n");
           continue;
         }
 
-        const boundary = buffer.indexOf("\\r\\n");
+        const boundary = buffer.indexOf("\r\n");
         if (boundary < 0) return;
         const line = buffer.slice(0, boundary);
         buffer = buffer.slice(boundary + 2);
         const command = line.toUpperCase();
 
         if (command.startsWith("EHLO") || command.startsWith("HELO")) {
-          socket.write("250-localhost\\r\\n250 PIPELINING\\r\\n");
+          socket.write("250-localhost\r\n250 PIPELINING\r\n");
         } else if (command.startsWith("MAIL FROM") || command.startsWith("RCPT TO")) {
-          socket.write("250 2.1.0 OK\\r\\n");
+          socket.write("250 2.1.0 OK\r\n");
         } else if (command === "DATA") {
           readingMessage = true;
-          socket.write("354 End data with <CR><LF>.<CR><LF>\\r\\n");
+          socket.write("354 End data with <CR><LF>.<CR><LF>\r\n");
         } else if (command === "QUIT") {
-          socket.write("221 2.0.0 Bye\\r\\n");
+          socket.write("221 2.0.0 Bye\r\n");
         } else {
-          socket.write("250 2.0.0 OK\\r\\n");
+          socket.write("250 2.0.0 OK\r\n");
         }
       }
     });
@@ -172,9 +172,9 @@ test("transactional email completes SMTP delivery handshake and submits the mess
     });
     assert.deepEqual(result, { sent: true });
     assert.equal(receivedMessages.length, 1, "SMTP server should receive exactly one message");
-    assert.match(receivedMessages[0], /To: candidate@example\\.com/i);
+    assert.match(receivedMessages[0], /To: candidate@example\.com/i);
     assert.match(receivedMessages[0], /Subject: ZibaHub SMTP integration test/i);
-    assert.match(receivedMessages[0], /Transactional delivery smoke test\\./);
+    assert.match(receivedMessages[0], /Transactional delivery smoke test\./);
   } finally {
     for (const key of keys) {
       const value = original[key];
