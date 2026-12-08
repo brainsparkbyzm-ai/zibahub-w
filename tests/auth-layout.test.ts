@@ -16,5 +16,5 @@ test("authentication pages use a shared centred bounded layout", () => {
 
 test("auth forms remain viewport-safe at phone widths", () => {
   assert.match(alignment, /@media\s*\(max-width:\s*640px\)[\s\S]*?\.zh-auth-page[\s\S]*?width:\s*calc\(100%\s*-\s*28px\)\s*!important/);
-  assert.match(alignment, /body\.zh-app main \.zh-auth-page--compact[\s\S]*?min-width:\s*0\s*!important/);
+  assert.match(alignment, /body\.zh-app main \.zh-auth-page\s*\{[^}]*min-width:\s*0\s*!important/s);
 });
