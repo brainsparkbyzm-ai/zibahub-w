@@ -414,4 +414,4 @@ if (smokeAccounts.length) {
 }
 await prisma.$disconnect();
 
-console.log(`Production smoke checks passed: ${publicPages.length} public pages, ${protectedRoutes.length} protected routes, dynamic 404s, candidate/employer/admin registration and login, all admin sections, dashboard roles, employer job submission, sector filters, cron/API security, sitemap and security headers.`);
+console.log(`Production smoke checks passed: ${publicPages.length} public pages, ${protectedRoutes.length} protected routes, dynamic 404s, candidate/employer registration, candidate/employer/admin login, all admin sections, dashboard roles, employer job submission, sector filters, cron/API security, sitemap and security headers.`);
