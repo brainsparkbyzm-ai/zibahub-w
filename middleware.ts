@@ -1,35 +1,11 @@
 import { NextResponse } from "next/server";
+import { createCspNonce, createContentSecurityPolicy } from "@/lib/security-headers";
 import type { NextRequest } from "next/server";
 import {
   LEGACY_SESSION_COOKIE,
   SESSION_COOKIE,
   verifySessionToken,
 } from "@/lib/session-edge";
-
-function createNonce() {
-  const bytes = crypto.getRandomValues(new Uint8Array(18));
-  return btoa(String.fromCharCode(...bytes));
-}
-
-function contentSecurityPolicy(nonce: string) {
-  return [
-    "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://js.stripe.com`,
-    `style-src 'self' 'nonce-${nonce}' 'unsafe-inline'`,
-    "style-src-attr 'unsafe-inline'",
-    "script-src-attr 'none'",
-    "img-src 'self' data: blob: https:",
-    "font-src 'self' data: https:",
-    "connect-src 'self' https://api.stripe.com https://*.stripe.com",
-    "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://checkout.stripe.com",
-    "form-action 'self' https://checkout.stripe.com",
-    "worker-src 'self' blob:",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "frame-ancestors 'none'",
-    "upgrade-insecure-requests",
-  ].join("; ");
-}
 
 function isProtectedPath(pathname: string) {
   return (
@@ -73,8 +49,8 @@ function applyResponseSecurity(
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const nonce = createNonce();
-  const csp = contentSecurityPolicy(nonce);
+  const nonce = createCspNonce();
+  const csp = createContentSecurityPolicy(nonce);
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   // Next.js reads this request-side policy and attaches the nonce to its
