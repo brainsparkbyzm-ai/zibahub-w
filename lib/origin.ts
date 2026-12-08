@@ -32,8 +32,8 @@ export function clientIp(request: Request) {
     .map((value) => value.trim());
 
   const candidates = [
-    forwarded?.[0],
     request.headers.get("x-real-ip")?.trim(),
+    forwarded?.at(-1),
   ];
 
   for (const candidate of candidates) {
