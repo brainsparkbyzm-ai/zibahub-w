@@ -503,9 +503,15 @@ assert.equal((await get("/admin", { headers: { cookie: adminCookie } })).status,
 const systemCheckPage = await get("/admin/system-check", { headers: { cookie: adminCookie } });
 assert.equal(systemCheckPage.status, 200, "admin should open the system checks page");
 assert.match(await systemCheckPage.text(), /Database connection/i, "system checks page should render the database health card");
-const systemCheckResponse = await get("/api/admin/system-check", { headers: { cookie: adminCookie } });
-assert.equal(systemCheckResponse.status, 200, "admin system check should be available to administrators");
+const systemCheckResponse = await fetch(new URL("/api/admin/system-check", baseUrl), {
+  headers: { cookie: adminCookie },
+});
 const systemCheckBody = await systemCheckResponse.json();
+assert.equal(
+  systemCheckResponse.status,
+  200,
+  `admin system check should be available to administrators (safe response: ${JSON.stringify(systemCheckBody)})`,
+);
 assert.equal(systemCheckBody.ok, true, "admin system check should report a healthy test database");
 assert.equal(systemCheckBody.database.ok, true, "database ping should succeed");
 assert.equal(typeof systemCheckBody.database.latencyMs, "number", "database ping should report its latency");
