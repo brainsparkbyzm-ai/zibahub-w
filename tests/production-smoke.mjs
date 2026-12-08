@@ -164,6 +164,27 @@ const search = await get("/api/search?q=welder");
 assert.equal(search.status, 200, "search API should return HTTP 200");
 assert.equal((await search.json()).ok, true, "search API should return ok=true");
 
+const poolStartedAt = performance.now();
+await Promise.all(Array.from({ length: 8 }, () => prisma.$queryRaw`SELECT 1`));
+const concurrentPoolMs = performance.now() - poolStartedAt;
+assert.ok(concurrentPoolMs < 3000, `8 concurrent database pings should finish within 3 seconds (took ${concurrentPoolMs.toFixed(1)} ms)`);
+
+const performanceRoutes = ["/api/health", "/api/jobs?page=1", "/api/search?q=welder"];
+const performanceResults = [];
+for (const path of performanceRoutes) {
+  const samples = [];
+  for (let index = 0; index < 3; index += 1) {
+    const startedAt = performance.now();
+    const response = await get(path);
+    samples.push(performance.now() - startedAt);
+    assert.equal(response.status, 200, `${path} should remain healthy during repeated performance checks`);
+  }
+  samples.sort((a, b) => a - b);
+  const p95Ms = samples[Math.ceil(samples.length * 0.95) - 1];
+  performanceResults.push({ path, p95Ms });
+  assert.ok(p95Ms < 3000, `${path} p95 should remain below 3 seconds (was ${p95Ms.toFixed(1)} ms)`);
+}
+
 const robots = await get("/robots.txt");
 assert.equal(robots.status, 200, "robots.txt should return HTTP 200");
 assert.match(await robots.text(), /Sitemap:\s*https:\/\//i, "robots.txt should publish the sitemap URL");
@@ -421,4 +442,4 @@ if (smokeAccounts.length) {
 }
 await prisma.$disconnect();
 
-console.log(`Production smoke checks passed: ${publicPages.length} public pages, ${protectedRoutes.length} protected routes, dynamic 404s, candidate/employer registration, candidate/employer/admin login, all admin sections, dashboard roles, employer job submission, sector filters, cron/API security, sitemap and security headers.`);
+console.log(`Production smoke checks passed: ${publicPages.length} public pages, ${protectedRoutes.length} protected routes, dynamic 404s, candidate/employer registration, candidate/employer/admin login, all admin sections, system diagnostics, dashboard roles, employer job submission, database/API performance, sector filters, cron/API security, sitemap and security headers.`);
