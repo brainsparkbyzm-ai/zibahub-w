@@ -23,7 +23,7 @@ test("CSP nonce is fresh per request and the script policy blocks inline handler
   const policy = createContentSecurityPolicy(first);
   const scriptDirective = policy.split("; ").find((part) => part.startsWith("script-src "));
   assert.ok(scriptDirective);
-  assert.match(scriptDirective, new RegExp(`'nonce-${first}'`));
+  assert.ok(scriptDirective.includes(`'nonce-${first}'`));
   assert.match(scriptDirective, /'strict-dynamic'/);
   assert.doesNotMatch(scriptDirective, /'unsafe-inline'|'unsafe-eval'/);
   assert.match(policy, /script-src-attr 'none'/);
