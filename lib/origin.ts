@@ -3,43 +3,56 @@ import { AppError } from "@/lib/errors";
 
 export function assertSameOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  if (!origin) throw new AppError(403, "csrf", "This request was rejected.");
+  const host = request.headers.get("host");
+  if (!origin || !host) throw new AppError(403, "csrf", "This request was rejected.");
 
   let originUrl: URL;
-  let requestUrl: URL;
   try {
     originUrl = new URL(origin);
-    requestUrl = new URL(request.url);
   } catch {
     throw new AppError(403, "csrf", "This request was rejected.");
   }
 
+  const forwardedProtocol = request.headers
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim()
+    .toLowerCase();
+  let requestProtocol: string;
+  try {
+    requestProtocol = forwardedProtocol || new URL(request.url).protocol.replace(/:$/, "");
+  } catch {
+    throw new AppError(403, "csrf", "This request was rejected.");
+  }
+
+  // Compare against the inbound Host header rather than request.url: Next.js
+  // and serverless adapters may expose an internal URL while preserving the
+  // original public Host header. The edge-provided forwarded protocol covers
+  // HTTPS termination at the hosting proxy.
   if (
     (originUrl.protocol !== "https:" && originUrl.protocol !== "http:") ||
-    originUrl.origin !== requestUrl.origin
+    originUrl.host.toLowerCase() !== host.toLowerCase() ||
+    originUrl.protocol.replace(/:$/, "") !== requestProtocol
   ) {
     throw new AppError(403, "csrf", "This request was rejected.");
   }
 }
 
 export function clientIp(request: Request) {
-  // Vercel overwrites X-Forwarded-For at its trusted edge. The first entry is
-  // the originating client; later entries are proxies. Validate before using
-  // the value in security rate-limit keys.
-  const forwarded = request.headers
-    .get("x-forwarded-for")
-    ?.split(",")
-    .map((value) => value.trim());
-
+  // Vercel overwrites x-real-ip at its trusted edge; prefer it over
+  // user-supplied forwarding chains and validate both sources before use.
   const candidates = [
     request.headers.get("x-real-ip")?.trim(),
-    forwarded?.at(-1),
+    request.headers
+      .get("x-forwarded-for")
+      ?.split(",")
+      .map((value) => value.trim())
+      .at(-1),
   ];
 
   for (const candidate of candidates) {
     if (candidate && isIP(candidate) !== 0) return candidate;
   }
 
-  // A shared fallback is safer than trusting arbitrary user-supplied text.
   return "unknown";
 }
