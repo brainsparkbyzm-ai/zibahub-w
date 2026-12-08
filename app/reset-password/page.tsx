@@ -4,7 +4,7 @@ export default async function ResetPage({ searchParams }: { searchParams: Promis
   const raw = await searchParams;
   const token = Array.isArray(raw.token) ? raw.token[0] : raw.token || "";
   return (
-    <div className="shell page" style={{ maxWidth: 640 }}>
+    <div className="shell page zh-auth-page" style={{ maxWidth: 640 }}>
       <h1 className="page-title">Choose a new password</h1>
       <ApiForm action="/api/auth/reset" submitLabel="Update password">
         <input type="hidden" name="token" value={token} />
