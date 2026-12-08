@@ -1,6 +1,5 @@
 import { emailConfig, sendTransactionalEmail } from "@/lib/email";
 import { fail, readBody } from "@/lib/http";
-import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { requireRole } from "@/lib/session";
 
@@ -8,24 +7,21 @@ const privateHeaders = { "Cache-Control": "no-store" };
 
 export async function GET() {
   try {
-    await requireRole(["ADMIN"]);
+    // requireRole performs an authenticated database read (session + user).
+    // Reuse that real DB round-trip as the health check instead of issuing a
+    // second SELECT on the same intentionally small serverless connection pool.
     const startedAt = performance.now();
-    try {
-      await db.$queryRaw`SELECT 1`;
-      return Response.json(
-        {
-          ok: true,
-          database: { ok: true, latencyMs: Number((performance.now() - startedAt).toFixed(1)) },
-          email: { configured: emailConfig().configured },
-        },
-        { headers: privateHeaders },
-      );
-    } catch {
-      return Response.json(
-        { ok: false, database: { ok: false }, email: { configured: emailConfig().configured } },
-        { status: 503, headers: privateHeaders },
-      );
-    }
+    await requireRole(["ADMIN"]);
+    const latencyMs = Number((performance.now() - startedAt).toFixed(1));
+
+    return Response.json(
+      {
+        ok: true,
+        database: { ok: true, latencyMs },
+        email: { configured: emailConfig().configured },
+      },
+      { headers: privateHeaders },
+    );
   } catch (error) {
     return fail(error);
   }
