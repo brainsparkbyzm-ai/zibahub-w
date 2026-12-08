@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
 
 const baseUrl = (process.env.SMOKE_BASE_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
 const publicPages = [
@@ -194,7 +195,7 @@ const protectedRoutes = [
   "/employer/profile",
   "/employer/settings",
   "/admin",
-  "/admin/jobs",
+  ...["users","employers","jobs","applications","trades","categories","apprenticeships","training","courses","guides","articles","guest-posts","products","clicks","ads","reports","moderation","payments","subscriptions","notifications","seo","settings","audit"].map((section) => `/admin/${section}`),
 ];
 for (const path of protectedRoutes) {
   const response = await get(path, { redirect: "manual" });
@@ -230,6 +231,8 @@ for (const path of missingContentRoutes) {
 
 const smokeCandidateEmail = "ci-smoke-candidate@example.invalid";
 const smokeEmployerEmail = "ci-smoke-employer@example.invalid";
+const smokeAdminEmail = "ci-smoke-admin@example.invalid";
+const smokeAdminPassword = "StrongPass123";
 const smokeAccounts = [];
 
 const candidateRegistration = await get("/api/auth/register", {
@@ -321,6 +324,34 @@ const createdSmokeJob = await prisma.job.findFirst({ where: { title: "CI Test El
 assert.ok(createdSmokeJob, "employer job should be stored for review");
 assert.equal(createdSmokeJob.status, "PENDING", "employer-submitted jobs must await review");
 
+const admin = await prisma.user.create({
+  data: {
+    name: "CI Smoke Admin",
+    email: smokeAdminEmail,
+    passwordHash: await bcrypt.hash(smokeAdminPassword, 10),
+    role: "ADMIN",
+    status: "ACTIVE",
+  },
+});
+smokeAccounts.push(admin.id);
+
+const adminLogin = await get("/api/auth/login", {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: baseUrl },
+  body: JSON.stringify({ email: smokeAdminEmail, password: smokeAdminPassword }),
+});
+assert.equal(adminLogin.status, 200, "admin should be able to sign in");
+const adminLoginBody = await adminLogin.json();
+assert.equal(adminLoginBody.redirect, "/admin", "admin login should redirect to the admin workspace");
+const adminCookie = adminLogin.headers.get("set-cookie")?.split(";")[0];
+assert.ok(adminCookie, "admin login should establish a session cookie");
+assert.equal((await get("/admin", { headers: { cookie: adminCookie } })).status, 200, "admin should open the admin dashboard");
+
+for (const section of ["users","employers","jobs","applications","trades","categories","apprenticeships","training","courses","guides","articles","guest-posts","products","clicks","ads","reports","moderation","payments","subscriptions","notifications","seo","settings","audit"]) {
+  const response = await get(`/admin/${section}`, { headers: { cookie: adminCookie } });
+  assert.equal(response.status, 200, `admin section ${section} should render successfully`);
+}
+
 const invalidRegistration = await get("/api/auth/register", {
   method: "POST",
   headers: {
@@ -383,4 +414,4 @@ if (smokeAccounts.length) {
 }
 await prisma.$disconnect();
 
-console.log(`Production smoke checks passed: ${publicPages.length} public pages, ${protectedRoutes.length} protected routes, dynamic 404s, candidate/employer registration and login, dashboard roles, employer job submission, sector filters, cron/API security, sitemap and security headers.`);
+console.log(`Production smoke checks passed: ${publicPages.length} public pages, ${protectedRoutes.length} protected routes, dynamic 404s, candidate/employer/admin registration and login, all admin sections, dashboard roles, employer job submission, sector filters, cron/API security, sitemap and security headers.`);
