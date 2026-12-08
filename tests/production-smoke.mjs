@@ -291,6 +291,9 @@ assert.equal(candidateDashboard.status, 200, "registered candidate should be abl
 const candidateEmployerGuard = await get("/employer/jobs", { redirect: "manual", headers: { cookie: candidateCookie } });
 assert.equal(candidateEmployerGuard.status, 307, "candidate role should not access employer workspace");
 assert.match(candidateEmployerGuard.headers.get("location") || "", /\/dashboard/, "candidate employer access should redirect to dashboard");
+const candidateAdminGuard = await get("/admin", { redirect: "manual", headers: { cookie: candidateCookie } });
+assert.equal(candidateAdminGuard.status, 307, "candidate role should not access the admin workspace");
+assert.match(candidateAdminGuard.headers.get("location") || "", /\/dashboard/, "candidate admin access should redirect to dashboard");
 
 const employerRegistration = await get("/api/auth/register", {
   method: "POST",
@@ -344,6 +347,9 @@ assert.equal(jobSubmissionBody.ok, true, "employer job submission should succeed
 const createdSmokeJob = await prisma.job.findFirst({ where: { title: "CI Test Electrician", companyId: employer.company.id } });
 assert.ok(createdSmokeJob, "employer job should be stored for review");
 assert.equal(createdSmokeJob.status, "PENDING", "employer-submitted jobs must await review");
+
+const systemCheckUnauthenticated = await get("/api/admin/system-check");
+assert.equal(systemCheckUnauthenticated.status, 401, "system diagnostics must require an authenticated administrator");
 
 const admin = await prisma.user.create({
   data: {
