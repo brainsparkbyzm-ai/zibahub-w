@@ -373,3 +373,23 @@ body.zh-app main .zh-system-check-error {
     width: 100%;
   }
 }
+
+
+/* Authentication pages: keep form cards centred and comfortably readable. */
+body.zh-app main .zh-auth-page {
+  width: min(680px, calc(100% - 2 * var(--zh-page-gutter))) !important;
+  max-width: 680px !important;
+  min-width: 0 !important;
+  margin-inline: auto !important;
+}
+body.zh-app main .zh-auth-page--compact {
+  width: min(640px, calc(100% - 2 * var(--zh-page-gutter))) !important;
+  max-width: 640px !important;
+}
+@media (max-width: 640px) {
+  body.zh-app main .zh-auth-page,
+  body.zh-app main .zh-auth-page--compact {
+    width: calc(100% - 28px) !important;
+    max-width: 680px !important;
+  }
+}
