@@ -11,8 +11,10 @@ if (!baseUrl) {
   throw new Error("Set BASE_URL to the dedicated staging URL.");
 }
 const host = new URL(baseUrl).hostname;
-if (host === "zibahub.vercel.app" || host.endsWith(".vercel.app") && host.startsWith("zibahub-") === false) {
-  throw new Error("Load tests must not target the production domain or an unrelated Vercel deployment.");
+const isApprovedZibaPreview = host.startsWith("zibahub-") && host.endsWith(".vercel.app");
+const isLocalStaging = host === "localhost" || host === "127.0.0.1";
+if (host === "zibahub.vercel.app" || (!isApprovedZibaPreview && !isLocalStaging)) {
+  throw new Error("Load tests must target a ZibaHub Preview deployment or local staging, never production or an unrelated host.");
 }
 
 export const options = {
@@ -30,7 +32,7 @@ export const options = {
   discardResponseBodies: true,
 };
 
-export default function () {
+export default function stagingLoadTest() {
   const headers = { "User-Agent": "ZibaHub-Staging-LoadTest/1.0" };
   const health = http.get(`${baseUrl}/api/health`, { headers, tags: { route: "health" } });
   check(health, {
