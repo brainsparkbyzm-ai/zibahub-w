@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata = { ...pageMeta({ title: "Create account", description: "Create a free ZibaHub candidate or employer account to save skilled-trade jobs, manage applications or start hiring.", path: "/sign-up" }), robots: { index: false, follow: true } };
 export default function SignUpPage() {
   return (
-    <div className="shell page" style={{ maxWidth: 680 }}>
+    <div className="shell page zh-auth-page" style={{ maxWidth: 680 }}>
       <h1 className="page-title">Create account</h1>
       <ApiForm action="/api/auth/register" submitLabel="Create account">
         <label>Name<input name="name" required minLength={2} /></label>
