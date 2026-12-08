@@ -294,3 +294,82 @@ body.zh-app .zh-nav-actions > .zh-signup {
   border-radius: 10px !important;
   font-weight: 850 !important;
 }
+
+
+/* Administrator system checks */
+body.zh-app main .zh-admin-system-page > p {
+  max-width: 76ch;
+  color: #43566b !important;
+}
+body.zh-app main .zh-system-check {
+  display: grid;
+  gap: 18px;
+  margin-top: 22px;
+}
+body.zh-app main .zh-system-check-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+body.zh-app main .zh-system-check-card {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #dce6df;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(16, 40, 25, .045);
+}
+body.zh-app main .zh-system-check-label {
+  color: #43566b;
+  font-size: 13px;
+  font-weight: 750;
+}
+body.zh-app main .zh-system-check-card strong {
+  color: #102d3b;
+  font-size: 23px;
+  font-weight: 850;
+}
+body.zh-app main .zh-system-check-card small {
+  color: #43566b;
+  font-size: 13px;
+}
+body.zh-app main .zh-system-check-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+body.zh-app main .zh-system-check-actions :where(button) {
+  min-height: 44px;
+}
+body.zh-app main .zh-system-check-actions button:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+body.zh-app main .zh-system-check-message,
+body.zh-app main .zh-system-check-error {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f4faf6;
+  color: #075b39 !important;
+  font-weight: 700;
+}
+body.zh-app main .zh-system-check-error {
+  background: #fff6f4;
+  color: #8a2e20 !important;
+}
+@media (max-width: 640px) {
+  body.zh-app main .zh-system-check-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.zh-app main .zh-system-check-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  body.zh-app main .zh-system-check-actions button {
+    width: 100%;
+  }
+}
