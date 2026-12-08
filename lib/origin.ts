@@ -1,22 +1,45 @@
+import { isIP } from "node:net";
 import { AppError } from "@/lib/errors";
 
 export function assertSameOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
-  if (!origin || !host) throw new AppError(403, "csrf", "This request was rejected.");
-  let originHost = "";
+  if (!origin) throw new AppError(403, "csrf", "This request was rejected.");
+
+  let originUrl: URL;
+  let requestUrl: URL;
   try {
-    originHost = new URL(origin).host;
+    originUrl = new URL(origin);
+    requestUrl = new URL(request.url);
   } catch {
     throw new AppError(403, "csrf", "This request was rejected.");
   }
-  if (originHost !== host) throw new AppError(403, "csrf", "This request was rejected.");
+
+  if (
+    (originUrl.protocol !== "https:" && originUrl.protocol !== "http:") ||
+    originUrl.origin !== requestUrl.origin
+  ) {
+    throw new AppError(403, "csrf", "This request was rejected.");
+  }
 }
 
 export function clientIp(request: Request) {
-  // Prefer the hosting edge-provided client IP; do not trust the left-most user-supplied X-Forwarded-For value.
-  const trusted = request.headers.get("x-real-ip")?.trim();
-  if (trusted) return trusted;
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",").map((value) => value.trim()).filter(Boolean);
-  return forwarded?.at(-1) || "local";
+  // Vercel overwrites X-Forwarded-For at its trusted edge. The first entry is
+  // the originating client; later entries are proxies. Validate before using
+  // the value in security rate-limit keys.
+  const forwarded = request.headers
+    .get("x-forwarded-for")
+    ?.split(",")
+    .map((value) => value.trim());
+
+  const candidates = [
+    forwarded?.[0],
+    request.headers.get("x-real-ip")?.trim(),
+  ];
+
+  for (const candidate of candidates) {
+    if (candidate && isIP(candidate) !== 0) return candidate;
+  }
+
+  // A shared fallback is safer than trusting arbitrary user-supplied text.
+  return "unknown";
 }
