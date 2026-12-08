@@ -186,6 +186,7 @@ await prisma.apprenticeship.create({
     description: "Published apprenticeship route fixture.",
     providerName: "CI Smoke Training",
     country: "Canada",
+    city: "Toronto",
     duration: "18 months",
     tradeId: smokeTrade.id,
     status: "PUBLISHED",
@@ -479,6 +480,9 @@ assert.equal(adminLoginBody.redirect, "/admin", "admin login should redirect to 
 const adminCookie = adminLogin.headers.get("set-cookie")?.split(";")[0];
 assert.ok(adminCookie, "admin login should establish a session cookie");
 assert.equal((await get("/admin", { headers: { cookie: adminCookie } })).status, 200, "admin should open the admin dashboard");
+const systemCheckPage = await get("/admin/system-check", { headers: { cookie: adminCookie } });
+assert.equal(systemCheckPage.status, 200, "admin should open the system checks page");
+assert.match(await systemCheckPage.text(), /Database connection/i, "system checks page should render the database health card");
 const systemCheckResponse = await get("/api/admin/system-check", { headers: { cookie: adminCookie } });
 assert.equal(systemCheckResponse.status, 200, "admin system check should be available to administrators");
 const systemCheckBody = await systemCheckResponse.json();
