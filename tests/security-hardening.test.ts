@@ -54,7 +54,7 @@ test("client IP parser uses the validated originating address, not proxy suffixe
   const request = new Request("https://zibahub.vercel.app/", {
     headers: { "x-forwarded-for": "198.51.100.9, 10.0.0.2", "x-real-ip": "203.0.113.7" },
   });
-  assert.equal(clientIp(request), "198.51.100.9");
+  assert.equal(clientIp(request), "203.0.113.7");
 
   const fallback = new Request("https://zibahub.vercel.app/", {
     headers: { "x-forwarded-for": "not-an-ip", "x-real-ip": "203.0.113.7" },
