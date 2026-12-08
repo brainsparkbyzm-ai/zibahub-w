@@ -50,6 +50,7 @@ async function get(path, options) {
 for (const path of publicPages) {
   const response = await get(path);
   assert.equal(response.status, 200, `${path} should resolve successfully (final URL: ${response.url})`);
+  await response.arrayBuffer();
 }
 
 const root = await get("/");
@@ -280,6 +281,7 @@ for (const path of performanceRoutes) {
     const response = await get(path);
     samples.push(performance.now() - startedAt);
     assert.equal(response.status, 200, `${path} should remain healthy during repeated performance checks`);
+    await response.arrayBuffer();
   }
   samples.sort((a, b) => a - b);
   const p95Ms = samples[Math.ceil(samples.length * 0.95) - 1];
@@ -324,6 +326,7 @@ for (const path of protectedRoutes) {
   const response = await get(path, { redirect: "manual" });
   assert.equal(response.status, 307, `${path} should redirect unauthenticated visitors`);
   assert.match(response.headers.get("location") || "", /\/sign-in/, `${path} should redirect to sign-in`);
+  await response.arrayBuffer();
 }
 
 const employerPostRedirect = await get("/employers/post", { redirect: "manual" });
@@ -511,6 +514,7 @@ assert.equal(systemCheckEmailBody.code, "email_not_configured", "SMTP self-test 
 for (const section of ["users","employers","jobs","applications","trades","categories","apprenticeships","training","courses","guides","articles","guest-posts","products","clicks","ads","reports","moderation","payments","subscriptions","notifications","seo","settings","audit"]) {
   const response = await get(`/admin/${section}`, { headers: { cookie: adminCookie } });
   assert.equal(response.status, 200, `admin section ${section} should render successfully`);
+  await response.arrayBuffer();
 }
 
 const invalidRegistration = await get("/api/auth/register", {
