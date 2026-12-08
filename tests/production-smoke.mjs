@@ -158,7 +158,101 @@ assert.equal(jobDetail.status, 200, "a published job should have a working detai
 const jobDetailHtml = await jobDetail.text();
 assert.match(jobDetailHtml, /Hotel Housekeeper/, "job detail should render the correct listing");
 assert.match(jobDetailHtml, /"@type":"JobPosting"/, "published job detail should include JobPosting structured data");
+
 assert.match(jobDetailHtml, /rel="canonical"/, "job detail should publish a canonical URL");
+
+const successRouteSlugs = {
+  trade: "__ci_trade_success__",
+  apprenticeship: "__ci_apprenticeship_success__",
+  article: "__ci_article_success__",
+  guide: "__ci_guide_success__",
+  course: "__ci_course_success__",
+  product: "__ci_product_success__",
+};
+const smokeTrade = await prisma.trade.create({
+  data: {
+    name: "CI Smoke Electrician Trade",
+    slug: successRouteSlugs.trade,
+    summary: "Test trade summary",
+    description: "Published trade content for route verification.",
+    status: "PUBLISHED",
+    isSeed: false,
+  },
+});
+await prisma.apprenticeship.create({
+  data: {
+    slug: successRouteSlugs.apprenticeship,
+    title: "CI Smoke Electrician Apprenticeship",
+    description: "Published apprenticeship route fixture.",
+    providerName: "CI Smoke Training",
+    country: "Canada",
+    duration: "18 months",
+    tradeId: smokeTrade.id,
+    status: "PUBLISHED",
+    isSeed: false,
+  },
+});
+await prisma.article.create({
+  data: {
+    slug: successRouteSlugs.article,
+    title: "CI Smoke Trades Article",
+    excerpt: "Published article route fixture.",
+    content: "Article content for CI route verification.",
+    category: "Careers",
+    publishedAt: new Date(),
+    status: "PUBLISHED",
+    isSeed: false,
+  },
+});
+await prisma.guide.create({
+  data: {
+    slug: successRouteSlugs.guide,
+    title: "CI Smoke Trades Guide",
+    excerpt: "Published guide route fixture.",
+    content: "Guide content for CI route verification.",
+    category: "Careers",
+    publishedAt: new Date(),
+    tradeId: smokeTrade.id,
+    status: "PUBLISHED",
+    isSeed: false,
+  },
+});
+await prisma.course.create({
+  data: {
+    slug: successRouteSlugs.course,
+    title: "CI Smoke Electrical Safety Course",
+    description: "Published course route fixture.",
+    delivery: "ONLINE",
+    duration: "4 weeks",
+    tradeId: smokeTrade.id,
+    status: "PUBLISHED",
+    isSeed: false,
+  },
+});
+await prisma.affiliateProduct.create({
+  data: {
+    slug: successRouteSlugs.product,
+    name: "CI Smoke Electrician Tool Kit",
+    description: "Published product route fixture.",
+    category: "Tools",
+    tradeId: smokeTrade.id,
+    status: "PUBLISHED",
+    isSeed: false,
+  },
+});
+for (const [route, expectedText] of [
+  [`/trades/${successRouteSlugs.trade}`, "CI Smoke Electrician Trade"],
+  [`/salaries/${successRouteSlugs.trade}`, "CI Smoke Electrician Trade pay context"],
+  [`/apprenticeships/${successRouteSlugs.apprenticeship}`, "CI Smoke Electrician Apprenticeship"],
+  [`/articles/${successRouteSlugs.article}`, "CI Smoke Trades Article"],
+  [`/guides/${successRouteSlugs.guide}`, "CI Smoke Trades Guide"],
+  [`/training/${successRouteSlugs.course}`, "CI Smoke Electrical Safety Course"],
+  [`/tools/${successRouteSlugs.product}`, "CI Smoke Electrician Tool Kit"],
+]) {
+  const response = await get(route);
+  assert.equal(response.status, 200, `${route} should render published content`);
+  assert.match(await response.text(), new RegExp(expectedText), `${route} should render its published record`);
+}
 
 const search = await get("/api/search?q=welder");
 assert.equal(search.status, 200, "search API should return HTTP 200");
@@ -313,6 +407,10 @@ assert.ok(employerCookie, "employer registration should create a session cookie"
 const employer = await prisma.user.findUnique({ where: { email: smokeEmployerEmail }, include: { company: true } });
 assert.ok(employer?.company, "employer registration should create a company profile");
 assert.equal(employer.company.status, "PENDING", "new employer company must await approval");
+await prisma.company.update({ where: { id: employer.company.id }, data: { status: "PUBLISHED" } });
+const employerProfile = await get(`/employers/${employer.company.slug}`);
+assert.equal(employerProfile.status, 200, "published employer profile should render");
+assert.match(await employerProfile.text(), /CI Smoke Trades Ltd/, "employer profile should render its company name");
 smokeAccounts.push(employer.id);
 
 const employerLogin = await get("/api/auth/login", {
@@ -347,6 +445,8 @@ assert.equal(jobSubmissionBody.ok, true, "employer job submission should succeed
 const createdSmokeJob = await prisma.job.findFirst({ where: { title: "CI Test Electrician", companyId: employer.company.id } });
 assert.ok(createdSmokeJob, "employer job should be stored for review");
 assert.equal(createdSmokeJob.status, "PENDING", "employer-submitted jobs must await review");
+const employerEditPage = await get(`/employer/jobs/${createdSmokeJob.id}/edit`, { headers: { cookie: employerLoginCookie } });
+assert.equal(employerEditPage.status, 200, "employer should be able to open its submitted job editor");
 
 const systemCheckUnauthenticated = await get("/api/admin/system-check");
 assert.equal(systemCheckUnauthenticated.status, 401, "system diagnostics must require an authenticated administrator");
@@ -458,10 +558,17 @@ const billingApi = await get("/api/billing/checkout", {
 assert.equal(billingApi.status, 401, "billing checkout should require an authenticated employer");
 
 await prisma.job.deleteMany({ where: { slug: { in: sectorFixtureSlugs } } });
+await prisma.apprenticeship.deleteMany({ where: { slug: successRouteSlugs.apprenticeship } });
+await prisma.article.deleteMany({ where: { slug: successRouteSlugs.article } });
+await prisma.guide.deleteMany({ where: { slug: successRouteSlugs.guide } });
+await prisma.course.deleteMany({ where: { slug: successRouteSlugs.course } });
+await prisma.affiliateProduct.deleteMany({ where: { slug: successRouteSlugs.product } });
+await prisma.salaryBand.deleteMany({ where: { tradeId: smokeTrade.id } });
+await prisma.trade.deleteMany({ where: { id: smokeTrade.id } });
 if (smokeAccounts.length) {
   await prisma.auditLog.deleteMany({ where: { actorId: { in: smokeAccounts } } });
   await prisma.user.deleteMany({ where: { id: { in: smokeAccounts } } });
 }
 await prisma.$disconnect();
 
-console.log(`Production smoke checks passed: ${publicPages.length} public pages, ${protectedRoutes.length} protected routes, dynamic 404s, candidate/employer registration, candidate/employer/admin login, all admin sections, system diagnostics, dashboard roles, employer job submission, database/API performance, sector filters, cron/API security, sitemap and security headers.`);
+console.log(`Production smoke checks passed: ${publicPages.length} public pages, ${protectedRoutes.length} protected routes, dynamic 404s and published detail-page success paths, candidate/employer registration, candidate/employer/admin login, all admin sections, system diagnostics, dashboard roles, employer profile and job edit, employer job submission, database/API performance, sector filters, cron/API security, sitemap and security headers.`);
