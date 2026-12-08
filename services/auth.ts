@@ -67,6 +67,8 @@ export async function loginUser(input: z.infer<typeof loginSchema>, meta: { ip: 
   if (user.status !== "ACTIVE") throw new AppError(403, "suspended", "This account is suspended.");
   // The stored bucket key is hashed (and may live in Redis), so clear it through the shared limiter adapter.
   await clearRateLimit(accountRateKey).catch(() => undefined);
+  // Revoke any previous browser session before issuing a fresh identifier.
+  await clearSession();
   await createSession(user, meta);
   await audit(user.id, "user.login", "User", user.id);
   return { id: user.id, role: user.role };
