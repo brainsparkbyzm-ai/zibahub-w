@@ -43,8 +43,18 @@ const publicPages = [
 
 async function get(path, options) {
   const response = await fetch(new URL(path, baseUrl), options);
-  assert.ok(response.status < 500, `${path} returned HTTP ${response.status}`);
-  return response;
+  // Consume the full stream before continuing so async Server Components do
+  // not leave background DB reads in flight while later checks reuse the
+  // deliberately small Prisma pool.
+  const body = await response.arrayBuffer();
+  const noBodyStatus = [204, 205, 304].includes(response.status);
+  const completed = new Response(noBodyStatus ? null : body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
+  assert.ok(completed.status < 500, `${path} returned HTTP ${completed.status}`);
+  return completed;
 }
 
 for (const path of publicPages) {
