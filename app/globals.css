@@ -1,12 +1,17 @@
+/* Base tokens, reset and foundational components. */
 @import "../styles/system.css";
+
+/* Shared homepage, jobs and reusable component styling. */
 @import "../styles/home.css";
 @import "../styles/global-polish.css";
+
+/* Existing route-specific corrections (kept in their proven cascade order). */
 @import "../styles/homepage-fixes.css";
 @import "../styles/local-design-overrides.css";
 @import "../styles/site-consistency.css";
 @import "../styles/professional-standard.css";
-
 @import "../styles/green-premium.css";
 
+/* Final site-wide typography, contrast, responsive alignment and glow layer. */
 @import "../styles/high-contrast-alignment.css";
 @import "../styles/ambient-glow-polish.css";
