@@ -195,7 +195,7 @@ const protectedRoutes = [
   "/employer/profile",
   "/employer/settings",
   "/admin",
-  ...["users","employers","jobs","applications","trades","categories","apprenticeships","training","courses","guides","articles","guest-posts","products","clicks","ads","reports","moderation","payments","subscriptions","notifications","seo","settings","audit"].map((section) => `/admin/${section}`),
+  ...["users","employers","jobs","applications","trades","categories","apprenticeships","training","courses","guides","articles","guest-posts","products","clicks","ads","reports","moderation","payments","subscriptions","notifications","seo","settings","audit","system-check"].map((section) => `/admin/${section}`),
 ];
 for (const path of protectedRoutes) {
   const response = await get(path, { redirect: "manual" });
@@ -346,6 +346,13 @@ assert.equal(adminLoginBody.redirect, "/admin", "admin login should redirect to 
 const adminCookie = adminLogin.headers.get("set-cookie")?.split(";")[0];
 assert.ok(adminCookie, "admin login should establish a session cookie");
 assert.equal((await get("/admin", { headers: { cookie: adminCookie } })).status, 200, "admin should open the admin dashboard");
+const systemCheckResponse = await get("/api/admin/system-check", { headers: { cookie: adminCookie } });
+assert.equal(systemCheckResponse.status, 200, "admin system check should be available to administrators");
+const systemCheckBody = await systemCheckResponse.json();
+assert.equal(systemCheckBody.ok, true, "admin system check should report a healthy test database");
+assert.equal(systemCheckBody.database.ok, true, "database ping should succeed");
+assert.equal(typeof systemCheckBody.database.latencyMs, "number", "database ping should report its latency");
+assert.equal(typeof systemCheckBody.email.configured, "boolean", "SMTP readiness should be reported without exposing its settings");
 
 for (const section of ["users","employers","jobs","applications","trades","categories","apprenticeships","training","courses","guides","articles","guest-posts","products","clicks","ads","reports","moderation","payments","subscriptions","notifications","seo","settings","audit"]) {
   const response = await get(`/admin/${section}`, { headers: { cookie: adminCookie } });
