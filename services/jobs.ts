@@ -198,9 +198,15 @@ export async function findEmployerApplication(ownerId: string, applicationId: st
 }
 
 export async function setEmployerJobStatus(ownerId: string, jobId: string, status: "PAUSED" | "CLOSED" | "PENDING") {
+  // Bind the owner constraint to the write itself, not only to a prior read.
+  const updated = await db.job.updateMany({
+    where: { id: jobId, company: { ownerId } },
+    data: { status },
+  });
+  if (updated.count !== 1) throw new AppError(404, "not_found", "Job not found.");
   const job = await db.job.findFirst({ where: { id: jobId, company: { ownerId } } });
   if (!job) throw new AppError(404, "not_found", "Job not found.");
-  return db.job.update({ where: { id: job.id }, data: { status } });
+  return job;
 }
 
 export async function publishJob(actorId: string, jobId: string) {
