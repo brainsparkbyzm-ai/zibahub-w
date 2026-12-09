@@ -169,6 +169,13 @@ export async function updateEmployerJob(ownerId: string, jobId: string, input: z
   });
 }
 
+export async function findEmployerApplication(ownerId: string, applicationId: string) {
+  return db.application.findFirst({
+    where: { id: applicationId, job: { company: { ownerId, status: "PUBLISHED" } } },
+    include: { job: true },
+  });
+}
+
 export async function setEmployerJobStatus(ownerId: string, jobId: string, status: "PAUSED" | "CLOSED" | "PENDING") {
   const job = await db.job.findFirst({ where: { id: jobId, company: { ownerId } } });
   if (!job) throw new AppError(404, "not_found", "Job not found.");
