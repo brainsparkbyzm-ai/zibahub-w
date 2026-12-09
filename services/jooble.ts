@@ -332,6 +332,11 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
         const employmentType = parseEmployment(typeof item.type === "string" ? item.type.slice(0, 80) : undefined);
         const locationType: "REMOTE" | "ON_SITE" = /remote/i.test(itemLocation) ? "REMOTE" : "ON_SITE";
 
+        if (candidates.length >= MAX_CANDIDATES_PER_RUN) {
+          budgetReached = true;
+          break;
+        }
+
         candidates.push({
           externalId,
           title,
