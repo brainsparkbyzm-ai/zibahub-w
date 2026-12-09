@@ -161,25 +161,29 @@ export async function updateEmployerJob(ownerId: string, jobId: string, input: z
     isApprenticeship: Boolean(input.isApprenticeship) || input.employmentType === "APPRENTICESHIP",
   };
 
-  // Enforce ownership and non-closed state in the write predicate itself.
+  const current = await db.job.findFirst({
+    where: { id: jobId, company: { ownerId } },
+    select: { id: true, status: true },
+  });
+  if (!current) throw new AppError(404, "not_found", "Job not found.");
+  if (current.status === "CLOSED") {
+    throw new AppError(400, "closed", "Closed jobs cannot be edited. Post a new listing.");
+  }
+
+  // Enforce ownership and the observed status in the write predicate itself.
   // This avoids a check-then-update gap if ownership/status changes concurrently.
   const updated = await db.job.updateMany({
     where: {
       id: jobId,
-      status: { not: "CLOSED" },
+      status: current.status,
       company: { ownerId },
     },
-    data,
+    data: {
+      ...data,
+      ...(current.status === "REJECTED" ? { status: "PENDING" as const } : {}),
+    },
   });
   if (updated.count !== 1) {
-    const ownedJob = await db.job.findFirst({
-      where: { id: jobId, company: { ownerId } },
-      select: { id: true, status: true },
-    });
-    if (!ownedJob) throw new AppError(404, "not_found", "Job not found.");
-    if (ownedJob.status === "CLOSED") {
-      throw new AppError(400, "closed", "Closed jobs cannot be edited. Post a new listing.");
-    }
     throw new AppError(409, "job_changed", "This job changed during the update. Refresh and try again.");
   }
 
