@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const optionalAmount = z.preprocess(
   (value) => value === "" || value === null ? undefined : value,
-  z.coerce.number().finite().nonnegative().optional(),
+  z.coerce.number().finite().nonnegative().max(21_474_836.47).optional(),
 );
 
 export const jobSchema = z.object({
@@ -24,7 +24,7 @@ export const jobSchema = z.object({
   locationType: z.enum(["ON_SITE", "REMOTE", "HYBRID"]),
   applicationMethod: z.enum(["ONSITE", "URL", "EMAIL"]),
   applicationTarget: z.string().trim().max(240).optional(),
-  expiresAt: z.string().optional(),
+  expiresAt: z.string().max(40).optional().refine((value) => !value || Number.isFinite(Date.parse(value)), "Enter a valid expiry date."),
   tier: z.enum(["FREE", "FEATURED", "PREMIUM"]).default("FREE"),
   isApprenticeship: z.coerce.boolean().optional(),
 }).superRefine((job, context) => {
