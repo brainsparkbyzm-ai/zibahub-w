@@ -15,6 +15,7 @@ const MAX_EMPLOYER_PAGE_BYTES = 256 * 1024;
 const MAX_SOURCE_PAGES_PER_RUN = 40;
 const MAX_MATCHED_JOBS_PER_RUN = 150;
 const RUN_BUDGET_MS = 45_000;
+const MAX_DATABASE_SALARY_CENTS = 2_147_483_647;
 
 const TRADE_RULES: Record<string, RegExp> = {
   electrician: /\b(electrician|electrical fitter|electrical technician|elektriker|elektroinstallateur|elektroniker|electricien|technicien electricite)\b/i,
@@ -157,7 +158,7 @@ function salary(value: string | null | undefined, currency: string) {
     const multiplier = /k$/i.test(raw) ? 1000 : 1;
     const number = Number(raw.replace(/k$/i, ""));
     return Number.isFinite(number) ? Math.round(number * multiplier * 100) : null;
-  }).filter((item): item is number => item !== null && item > 0);
+  }).filter((item): item is number => item !== null && item > 0 && item <= MAX_DATABASE_SALARY_CENTS);
   const salaryType = /hour|heure|stunde|\/h/i.test(value) ? "HOURLY" as const
     : /day|jour|tag/i.test(value) ? "DAILY" as const
     : /year|annuel|jährlich|jaehrlich|\/an/i.test(value) ? "ANNUAL" as const
@@ -262,7 +263,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           const employer = cleanText(typeof item.company === "string" ? item.company.slice(0, 160) : "") || "Employer not listed";
           const locality = cleanText(typeof item.location === "string" ? item.location.slice(0, 160) : "");
           const postedAt = item.enriched_at
-            ? new Date(typeof item.enriched_at === "number" ? item.enriched_at : item.enriched_at)
+            ? new Date(typeof item.enriched_at === "number" ? item.enriched_at : typeof item.enriched_at === "string" ? item.enriched_at.slice(0, 80) : Number.NaN)
             : now;
           const identifier = (typeof item.id === "string" && item.id.trim().length <= 512 ? item.id.trim() : "") || link;
           const tradeAvailable = tradeSlug && (dryRun || tradeMap.has(tradeSlug));
@@ -292,8 +293,12 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           const locationParts = locality.split(",").map((part) => part.trim()).filter(Boolean);
           const pay = salary(typeof item.salary_range === "string" ? item.salary_range.slice(0, 120) : null, market.currency);
           const type = employmentType(typeof item.job_type === "string" ? item.job_type.slice(0, 80) : null);
-          const skills = (Array.isArray(item.skills) ? item.skills : typeof item.skills === "string" ? item.skills.split(",") : [])
-            .map((value) => cleanText(value.slice(0, 100))).filter(Boolean).filter((value, index, all) => all.indexOf(value) === index).slice(0, 30);
+          const skillValues = (Array.isArray(item.skills) ? item.skills : typeof item.skills === "string" ? item.skills.split(",") : []).slice(0, 30);
+          const skills = skillValues
+            .filter((value): value is string => typeof value === "string")
+            .map((value) => cleanText(value.slice(0, 100)))
+            .filter(Boolean)
+            .filter((value, index, all) => all.indexOf(value) === index);
 
           const data = {
             title,
