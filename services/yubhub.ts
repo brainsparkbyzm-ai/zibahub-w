@@ -89,7 +89,12 @@ const DESCRIPTION_HOSTS = new Set([
   "gsk.wd5.myworkdayjobs.com",
 ]);
 
-async function fetchEmployerDescription(sourceUrl: string): Promise<string | null> {
+export type EmployerPageFetcher = (input: URL, init?: RequestInit) => Promise<Response>;
+
+export async function fetchEmployerDescription(
+  sourceUrl: string,
+  fetchPage: EmployerPageFetcher = fetch,
+): Promise<string | null> {
   let current: URL;
   try {
     current = new URL(sourceUrl);
@@ -100,7 +105,7 @@ async function fetchEmployerDescription(sourceUrl: string): Promise<string | nul
   for (let redirect = 0; redirect <= 2; redirect++) {
     if (current.protocol !== "https:" || !DESCRIPTION_HOSTS.has(current.hostname)) return null;
     try {
-      const response = await fetch(current, {
+      const response = await fetchPage(current, {
         redirect: "manual",
         headers: {
           Accept: "text/html",
