@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import test from "node:test";
 
@@ -60,4 +60,13 @@ test("all Next.js API route handlers are explicitly inventoried for security rev
     expectedRoutes,
     "API route inventory changed. Review the new/removed handler's auth, authorization, validation, rate limits, data access, and upstream calls before updating this allowlist.",
   );
+});
+
+test("employer company and job edits enforce per-account write limits", () => {
+  const apiDirectory = join(process.cwd(), "app", "api");
+  const companyRoute = readFileSync(join(apiDirectory, "employer", "company", "route.ts"), "utf8");
+  const jobEditRoute = readFileSync(join(apiDirectory, "employer", "jobs", "[id]", "route.ts"), "utf8");
+
+  assert.match(companyRoute, /rateLimit\(\x60employer:company-profile:\x24\{user\.id\}\x60, 20, 60 \* 60 \* 1000\)/);
+  assert.match(jobEditRoute, /rateLimit\(\x60employer:job-edit:\x24\{user\.id\}\x60, 20, 60 \* 60 \* 1000\)/);
 });
