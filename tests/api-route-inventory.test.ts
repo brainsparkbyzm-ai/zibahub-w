@@ -70,3 +70,66 @@ test("employer company and job edits enforce per-account write limits", () => {
   assert.match(companyRoute, /rateLimit\(\x60employer:company-profile:\x24\{user\.id\}\x60, 20, 60 \* 60 \* 1000\)/);
   assert.match(jobEditRoute, /rateLimit\(\x60employer:job-edit:\x24\{user\.id\}\x60, 20, 60 \* 60 \* 1000\)/);
 });
+
+
+const REQUIRED_ROUTE_GUARDS: Record<string, RegExp> = {
+  "admin/route.ts": /requireRole\\(\\["ADMIN"\\]\\)/,
+  "admin/system-check/route.ts": /requireRole\\(\\["ADMIN"\\]\\)/,
+  "alerts/route.ts": /requireUser\\(\\)/,
+  "billing/checkout/route.ts": /requireRole\\(\\["EMPLOYER",\\s*"ADMIN"\\]\\)/,
+  "cron/alerts/route.ts": /requireCronAuthorization\\(request\\)/,
+  "cron/cleanup/route.ts": /requireCronAuthorization\\(request\\)/,
+  "cron/jooble/route.ts": /requireCronAuthorization\\(request\\)/,
+  "cron/yubhub/route.ts": /requireCronAuthorization\\(request\\)/,
+  "employer/applications/[id]/route.ts": /requireRole\\(\\["EMPLOYER"\\]\\)/,
+  "employer/candidates/route.ts": /requireRole\\(\\["EMPLOYER"\\]\\)/,
+  "employer/company/route.ts": /requireRole\\(\\["EMPLOYER",\\s*"ADMIN"\\]\\)/,
+  "employer/jobs/[id]/route.ts": /requireRole\\(\\["EMPLOYER",\\s*"ADMIN"\\]\\)/,
+  "employer/jobs/[id]/status/route.ts": /requireRole\\(\\["EMPLOYER",\\s*"ADMIN"\\]\\)/,
+  "employer/jobs/route.ts": /requireRole\\(\\["EMPLOYER",\\s*"ADMIN"\\]\\)/,
+  "jobs/[slug]/apply/route.ts": /requireUser\\(\\)/,
+  "jobs/[slug]/save/route.ts": /requireUser\\(\\)/,
+  "notifications/read/route.ts": /requireUser\\(\\)/,
+  "profile/route.ts": /requireUser\\(\\)/,
+  "auth/verify/route.ts": /requireUser\\(\\)/,
+};
+
+const PUBLIC_ROUTE_CONTROLS: Record<string, RegExp[]> = {
+  "affiliate/course/[slug]/route.ts": [/rateLimit\\(/, /protocol !== "https:"/],
+  "affiliate/go/[slug]/route.ts": [/rateLimit\\(/, /recordAffiliateClick\\(/],
+  "auth/forgot/route.ts": [/requestPasswordReset\\(/],
+  "auth/login/route.ts": [/loginUser\\(/],
+  "auth/logout/route.ts": [/readBody\\(request\\)/, /logoutUser\\(/],
+  "auth/register/route.ts": [/registerUser\\(/],
+  "auth/reset/route.ts": [/rateLimit\\(/, /resetPassword\\(/],
+  "guest-posts/route.ts": [/rateLimit\\(/, /guestPostSchema\\.safeParse/],
+  "health/route.ts": [/SELECT 1/, /Cache-Control/],
+  "jobs/[slug]/report/route.ts": [/rateLimit\\(/, /reportSchema\\.safeParse/],
+  "jobs/route.ts": [/rateLimit\\(/, /FILTER_KEYS/],
+  "newsletter/route.ts": [/rateLimit\\(/, /z\\.object/],
+  "search/route.ts": [/rateLimit\\(/, /globalSearch\\(/],
+  "webhooks/stripe/route.ts": [/stripe\\.webhooks\\.constructEvent/],
+};
+
+test("all 33 routes have an explicit authorization or public-abuse-control classification", () => {
+  const classifiedRoutes = [...Object.keys(REQUIRED_ROUTE_GUARDS), ...Object.keys(PUBLIC_ROUTE_CONTROLS)].sort();
+  assert.deepEqual(classifiedRoutes, [...EXPECTED_API_ROUTES].sort(), "Every route must have exactly one security classification.");
+});
+
+test("privileged and account-scoped routes retain their required role/session guards", () => {
+  const apiDirectory = join(process.cwd(), "app", "api");
+  for (const [route, guard] of Object.entries(REQUIRED_ROUTE_GUARDS)) {
+    const source = readFileSync(join(apiDirectory, route), "utf8");
+    assert.match(source, guard, `${route} is missing its required authentication/authorization guard`);
+  }
+});
+
+test("public and token-based routes retain their explicit abuse or signature controls", () => {
+  const apiDirectory = join(process.cwd(), "app", "api");
+  for (const [route, controls] of Object.entries(PUBLIC_ROUTE_CONTROLS)) {
+    const source = readFileSync(join(apiDirectory, route), "utf8");
+    for (const control of controls) {
+      assert.match(source, control, `${route} is missing expected public-route control ${control}`);
+    }
+  }
+});
