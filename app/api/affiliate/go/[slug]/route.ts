@@ -8,7 +8,7 @@ import { fail } from "@/lib/http";
 export async function GET(request: Request, context: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await context.params;
-    await rateLimit(`affiliate-click:${slug}:${clientIp(request)}`, 30, 60 * 1000);
+    await rateLimit(`affiliate-click:${clientIp(request)}`, 30, 60 * 1000);
     const user = await getCurrentUser().catch(() => null);
     const url = await recordAffiliateClick(slug, user?.id);
     return NextResponse.redirect(url);
