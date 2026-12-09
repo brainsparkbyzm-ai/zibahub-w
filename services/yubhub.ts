@@ -121,7 +121,8 @@ export async function fetchEmployerDescription(
         current = new URL(location, current);
         continue;
       }
-      if (!response.ok || !response.headers.get("content-type")?.includes("text/html")) return null;
+      const mediaType = response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
+      if (!response.ok || mediaType !== "text/html") return null;
       const html = await readBoundedText(response, MAX_EMPLOYER_PAGE_BYTES, "Employer description page");
       const tags = html.match(/<meta\b[^>]*>/gi) || [];
       const descriptionTag = tags.find((tag) => /\bname\s*=\s*["']description["']/i.test(tag))
