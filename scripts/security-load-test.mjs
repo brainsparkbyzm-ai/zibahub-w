@@ -37,10 +37,12 @@ async function runPhase(concurrency) {
   let requests = 0;
   let failures = 0;
   let active = 0;
+  let halt = false;
+  const maxRequestsPerPhase = 100_000;
   let maxActive = 0;
 
   async function virtualUser() {
-    while (Date.now() < deadline) {
+    while (!halt && Date.now() < deadline && requests < maxRequestsPerPhase) {
       active += 1;
       maxActive = Math.max(maxActive, active);
       const started = performance.now();
@@ -54,10 +56,14 @@ async function runPhase(concurrency) {
         await response.body?.cancel();
         requests += 1;
         statusCounts.set(response.status, (statusCounts.get(response.status) || 0) + 1);
-        if (!response.ok) failures += 1;
+        if (!response.ok) {
+          failures += 1;
+          if (failures >= 5) halt = true;
+        }
         if (latencySamples.length < 250_000) latencySamples.push(performance.now() - started);
       } catch {
         failures += 1;
+        if (failures >= 5) halt = true;
         requests += 1;
         statusCounts.set("NETWORK_ERROR", (statusCounts.get("NETWORK_ERROR") || 0) + 1);
         if (latencySamples.length < 250_000) latencySamples.push(performance.now() - started);
@@ -76,6 +82,7 @@ async function runPhase(concurrency) {
     failedResponses: failures,
     maxInFlight: maxActive,
     requestsPerSecond: Number((requests / durationSeconds).toFixed(1)),
+    maxRequestsPerPhase,
     latencyMs: {
       p50: percentile(latencySamples, 0.50),
       p95: percentile(latencySamples, 0.95),
