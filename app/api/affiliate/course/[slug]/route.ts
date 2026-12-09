@@ -6,7 +6,7 @@ import { rateLimit } from "@/lib/rate-limit";
 export async function GET(request: Request, context: { params: Promise<{ slug: string }> }) {
   void request;
   const { slug } = await context.params;
-  await rateLimit(`affiliate-course:${slug}:${clientIp(request)}`, 30, 60 * 1000);
+  await rateLimit(`affiliate-course:${clientIp(request)}`, 30, 60 * 1000);
   const course = await db.course.findFirst({ where: { slug, status: "PUBLISHED" } });
   const target = course?.affiliateUrl || course?.url;
   if (!target) return Response.json({ ok: false, error: { message: "No provider link is configured." } }, { status: 409 });
