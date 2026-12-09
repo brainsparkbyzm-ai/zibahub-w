@@ -4,10 +4,12 @@ import { db } from "@/lib/db";
 import { uniqueSlug } from "@/lib/format";
 import { fail, ok, readBody } from "@/lib/http";
 import { AppError } from "@/lib/errors";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   try {
     const user = await requireRole(["EMPLOYER", "ADMIN"]);
+    await rateLimit(`employer:company-profile:${user.id}`, 20, 60 * 60 * 1000);
     const body = await readBody(request);
     const parsed = companySchema.safeParse(body);
     if (!parsed.success) return Response.json({ ok: false, error: { message: parsed.error.issues[0]?.message || "Check the company." } }, { status: 400 });
