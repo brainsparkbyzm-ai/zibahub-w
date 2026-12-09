@@ -138,35 +138,56 @@ export async function createEmployerJob(ownerId: string, input: z.infer<typeof j
 }
 
 export async function updateEmployerJob(ownerId: string, jobId: string, input: z.infer<typeof jobSchema>) {
-  const job = await db.job.findFirst({ where: { id: jobId, company: { ownerId } } });
-  if (!job) throw new AppError(404, "not_found", "Job not found.");
-  if (job.status === "CLOSED") throw new AppError(400, "closed", "Closed jobs cannot be edited. Post a new listing.");
-  return db.job.update({
-    where: { id: job.id },
-    data: {
-      title: input.title,
-      description: input.description,
-      tradeId: input.tradeId || null,
-      country: input.country,
-      region: input.region || null,
-      city: input.city || null,
-      salaryMin: dollarsToCents(input.salaryMin),
-      salaryMax: dollarsToCents(input.salaryMax),
-      salaryCurrency: input.salaryCurrency,
-      salaryType: input.salaryType,
-      employmentType: input.employmentType,
-      experience: input.experience || null,
-      skills: (input.skills || "").split(",").map((item) => item.trim()).filter(Boolean),
-      requirements: input.requirements || null,
-      benefits: input.benefits || null,
-      locationType: input.locationType,
-      applicationMethod: input.applicationMethod,
-      applicationTarget: input.applicationTarget || null,
-      expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
-      isApprenticeship: Boolean(input.isApprenticeship) || input.employmentType === "APPRENTICESHIP",
-      status: job.status === "REJECTED" ? "PENDING" : job.status,
+  const data = {
+    title: input.title,
+    description: input.description,
+    tradeId: input.tradeId || null,
+    country: input.country,
+    region: input.region || null,
+    city: input.city || null,
+    salaryMin: dollarsToCents(input.salaryMin),
+    salaryMax: dollarsToCents(input.salaryMax),
+    salaryCurrency: input.salaryCurrency,
+    salaryType: input.salaryType,
+    employmentType: input.employmentType,
+    experience: input.experience || null,
+    skills: (input.skills || "").split(",").map((item) => item.trim()).filter(Boolean),
+    requirements: input.requirements || null,
+    benefits: input.benefits || null,
+    locationType: input.locationType,
+    applicationMethod: input.applicationMethod,
+    applicationTarget: input.applicationTarget || null,
+    expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
+    isApprenticeship: Boolean(input.isApprenticeship) || input.employmentType === "APPRENTICESHIP",
+  };
+
+  // Enforce ownership and non-closed state in the write predicate itself.
+  // This avoids a check-then-update gap if ownership/status changes concurrently.
+  const updated = await db.job.updateMany({
+    where: {
+      id: jobId,
+      status: { not: "CLOSED" },
+      company: { ownerId },
     },
+    data,
   });
+  if (updated.count !== 1) {
+    const ownedJob = await db.job.findFirst({
+      where: { id: jobId, company: { ownerId } },
+      select: { id: true, status: true },
+    });
+    if (!ownedJob) throw new AppError(404, "not_found", "Job not found.");
+    if (ownedJob.status === "CLOSED") {
+      throw new AppError(400, "closed", "Closed jobs cannot be edited. Post a new listing.");
+    }
+    throw new AppError(409, "job_changed", "This job changed during the update. Refresh and try again.");
+  }
+
+  const job = await db.job.findFirst({
+    where: { id: jobId, company: { ownerId } },
+  });
+  if (!job) throw new AppError(404, "not_found", "Job not found.");
+  return job;
 }
 
 export async function findEmployerApplication(ownerId: string, applicationId: string) {
