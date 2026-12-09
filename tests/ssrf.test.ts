@@ -12,6 +12,7 @@ test("employer description fetch rejects non-HTTPS and non-allowlisted destinati
   assert.equal(await fetchEmployerDescription("http://jobs.smartrecruiters.com/example", fetchPage), null);
   assert.equal(await fetchEmployerDescription("https://attacker.example/job", fetchPage), null);
   assert.equal(await fetchEmployerDescription("https://user:pass@jobs.smartrecruiters.com/job", fetchPage), null);
+  assert.equal(await fetchEmployerDescription("https://jobs.smartrecruiters.com:8443/job", fetchPage), null);
   assert.equal(calls, 0);
 });
 
