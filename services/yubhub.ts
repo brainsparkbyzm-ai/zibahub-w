@@ -103,7 +103,7 @@ export async function fetchEmployerDescription(
   }
 
   for (let redirect = 0; redirect <= 2; redirect++) {
-    if (current.protocol !== "https:" || !DESCRIPTION_HOSTS.has(current.hostname)) return null;
+    if (current.protocol !== "https:" || !DESCRIPTION_HOSTS.has(current.hostname) || current.username || current.password || (current.port && current.port !== "443")) return null;
     try {
       const response = await fetchPage(current, {
         redirect: "manual",
