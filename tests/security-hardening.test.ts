@@ -4,7 +4,7 @@ import { hasValidCronAuthorization } from "../lib/cron-auth";
 import { assertSameOrigin, clientIp } from "../lib/origin";
 import { createContentSecurityPolicy, createCspNonce } from "../lib/security-headers";
 import { readBoundedJson, readBoundedText } from "../lib/bounded-response";
-import { jobSchema } from "../validation/content";
+import { companySchema, jobSchema, profileSchema } from "../validation/content";
 import { pageNumber } from "../lib/query";
 
 test("cron authorization rejects missing, short, malformed and incorrect secrets", () => {
@@ -121,4 +121,45 @@ test("public job pagination prevents hostile offset expansion", () => {
   assert.equal(pageNumber("999999999"), 500);
   assert.equal(pageNumber("-1"), 1);
   assert.equal(pageNumber("not-a-number"), 1);
+});
+
+
+test("public write schemas strip client-controlled privilege and ownership fields", () => {
+  const job = jobSchema.parse({
+    title: "Qualified electrician",
+    description: "A detailed job description with responsibilities and experience requirements.",
+    country: "Canada",
+    employmentType: "FULL_TIME",
+    locationType: "ON_SITE",
+    applicationMethod: "ONSITE",
+    tier: "PREMIUM",
+    status: "ACTIVE",
+    companyId: "another-company",
+    ownerId: "another-owner",
+    isSeed: true,
+  }) as Record<string, unknown>;
+  for (const field of ["tier", "status", "companyId", "ownerId", "isSeed", "isAdmin", "isFeatured"]) {
+    assert.equal(Object.hasOwn(job, field), false, `job schema accepted protected field: ${field}`);
+  }
+
+  const profile = profileSchema.parse({
+    name: "Candidate",
+    role: "ADMIN",
+    status: "ACTIVE",
+    email: "attacker@example.test",
+    passwordHash: "attacker-controlled",
+  }) as Record<string, unknown>;
+  for (const field of ["role", "status", "email", "passwordHash"]) {
+    assert.equal(Object.hasOwn(profile, field), false, `profile schema accepted protected field: ${field}`);
+  }
+
+  const company = companySchema.parse({
+    name: "Example Company",
+    ownerId: "another-owner",
+    status: "PUBLISHED",
+    isSeed: true,
+  }) as Record<string, unknown>;
+  for (const field of ["ownerId", "status", "isSeed"]) {
+    assert.equal(Object.hasOwn(company, field), false, `company schema accepted protected field: ${field}`);
+  }
 });
