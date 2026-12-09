@@ -4,7 +4,7 @@ import { hasValidCronAuthorization } from "../lib/cron-auth";
 import { assertSameOrigin, clientIp } from "../lib/origin";
 import { createContentSecurityPolicy, createCspNonce } from "../lib/security-headers";
 import { readBoundedJson, readBoundedText } from "../lib/bounded-response";
-import { companySchema, jobSchema, profileSchema } from "../validation/content";
+import { companySchema, guestPostSchema, jobSchema, profileSchema } from "../validation/content";
 import { pageNumber } from "../lib/query";
 
 test("cron authorization rejects missing, short, malformed and incorrect secrets", () => {
@@ -160,6 +160,22 @@ test("public write schemas strip client-controlled privilege and ownership field
     isSeed: true,
   }) as Record<string, unknown>;
   for (const field of ["ownerId", "status", "isSeed"]) {
-    assert.equal(Object.hasOwn(company, field), false, `company schema accepted protected field: ${field}`);
+    assert.equal(Object.hasOwn(company, field), false, "company schema accepted protected field: " + field);
   }
+
+  assert.equal(profileSchema.safeParse({ name: "Candidate", resumeUrl: "ftp://files.example.test/resume.pdf" }).success, false);
+  assert.equal(profileSchema.safeParse({ name: "Candidate", resumeUrl: "https://files.example.test/resume.pdf" }).success, true);
+  assert.equal(companySchema.safeParse({ name: "Example Company", website: "ftp://company.example.test" }).success, false);
+  assert.equal(companySchema.safeParse({ name: "Example Company", website: "https://company.example.test" }).success, true);
+
+  const guestPost = {
+    companyName: "Example Company",
+    contactName: "Test Contact",
+    contactEmail: "contact@example.test",
+    title: "A useful skilled trades article",
+    content: "This is a long enough body for the guest post validation test. ".repeat(2),
+    category: "Careers",
+  };
+  assert.equal(guestPostSchema.safeParse({ ...guestPost, website: "ftp://company.example.test" }).success, false);
+  assert.equal(guestPostSchema.safeParse({ ...guestPost, website: "https://company.example.test" }).success, true);
 });
