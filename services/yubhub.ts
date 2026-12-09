@@ -288,6 +288,8 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           }
           seen.add(identifier);
           matched++;
+          const jobCapReached = matched >= MAX_MATCHED_JOBS_PER_RUN;
+          if (jobCapReached) budgetReached = true;
 
           const externalId = createHash("sha256").update(identifier).digest("hex");
           const locationParts = locality.split(",").map((part) => part.trim()).filter(Boolean);
@@ -332,7 +334,10 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
             isSeed: false,
           };
 
-          if (dryRun) continue;
+          if (dryRun) {
+            if (jobCapReached) break;
+            continue;
+          }
 
           try {
             const existing = await db.job.findUnique({
@@ -349,6 +354,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           } catch (error) {
             errors.push(`YubHub job ${externalId.slice(0, 12)}: ${error instanceof Error ? error.message : "Unknown error"}`);
           }
+          if (jobCapReached) break;
         }
 
         if (matched >= MAX_MATCHED_JOBS_PER_RUN) budgetReached = true;
