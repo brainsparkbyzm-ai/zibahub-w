@@ -127,7 +127,7 @@ try {
   assert.equal(persistedJob.title, editPayload.title);
   assert.equal(persistedApplication.status, "REVIEWING");
 
-  const missingCronSecret = await fetch(new URL("/api/cron/cleanup", baseUrl), { method: "POST" });
+  const missingCronSecret = await fetch(new URL("/api/cron/cleanup", baseUrl), { method: "GET" });
   assert.ok([401, 403].includes(missingCronSecret.status), "cron route must reject requests without its secret");
   await missingCronSecret.arrayBuffer();
 
