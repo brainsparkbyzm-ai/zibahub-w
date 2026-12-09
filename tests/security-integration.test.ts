@@ -81,6 +81,30 @@ test("employer object access is scoped to the owning company", { skip: !database
     const updated = await db.job.findUniqueOrThrow({ where: { id: job.id } });
     assert.equal(updated.title, "Updated electrician");
     assert.equal(updated.status, "PAUSED");
+
+    const rejectedJob = await db.job.create({
+      data: {
+        slug: `security-rejected-job-${marker}`,
+        title: "Rejected electrician",
+        description: "A rejected job is resubmitted for review when its owning employer edits it.",
+        companyId: companyA.id,
+        country: "Canada",
+        employmentType: "FULL_TIME",
+        locationType: "ON_SITE",
+        applicationMethod: "ONSITE",
+        status: "REJECTED",
+      },
+    });
+    await updateEmployerJob(employerA.id, rejectedJob.id, jobSchema.parse({
+      title: "Resubmitted electrician",
+      description: "The owning employer has corrected the job details and is resubmitting this listing for review.",
+      country: "Canada",
+      employmentType: "FULL_TIME",
+      locationType: "ON_SITE",
+      applicationMethod: "ONSITE",
+    }));
+    const resubmittedJob = await db.job.findUniqueOrThrow({ where: { id: rejectedJob.id } });
+    assert.equal(resubmittedJob.status, "PENDING", "editing a rejected job must require renewed moderation");
   } finally {
     if (userIds.length) await db.user.deleteMany({ where: { id: { in: userIds } } });
   }
