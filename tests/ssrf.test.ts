@@ -64,3 +64,18 @@ test("employer description fetch stops after its redirect budget", async () => {
   assert.equal(await fetchEmployerDescription("https://jobs.smartrecruiters.com/example", fetchPage), null);
   assert.equal(calls, 3);
 });
+
+
+test("employer description fetch rejects ambiguous content types and oversized pages", async () => {
+  const ambiguous: EmployerPageFetcher = async () =>
+    new Response("<meta name='description' content='This content must not be accepted by a MIME prefix match.'>", {
+      headers: { "content-type": "text/html-malicious" },
+    });
+  assert.equal(await fetchEmployerDescription("https://jobs.smartrecruiters.com/example", ambiguous), null);
+
+  const oversized: EmployerPageFetcher = async () =>
+    new Response(`<html><head><meta name="description" content="${"x".repeat(270_000)}"></head></html>`, {
+      headers: { "content-type": "text/html; charset=utf-8" },
+    });
+  assert.equal(await fetchEmployerDescription("https://jobs.smartrecruiters.com/example", oversized), null);
+});
