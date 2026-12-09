@@ -3,6 +3,8 @@ import test from "node:test";
 import { hasValidCronAuthorization } from "../lib/cron-auth";
 import { assertSameOrigin, clientIp } from "../lib/origin";
 import { createContentSecurityPolicy, createCspNonce } from "../lib/security-headers";
+import { readBoundedJson, readBoundedText } from "../lib/bounded-response";
+import { jobSchema } from "../validation/content";
 
 test("cron authorization rejects missing, short, malformed and incorrect secrets", () => {
   const secret = "a".repeat(48);
@@ -76,4 +78,37 @@ test("client IP parser uses the validated originating address, not proxy suffixe
     headers: { "x-forwarded-for": "not-an-ip", "x-real-ip": "also-not-an-ip" },
   });
   assert.equal(clientIp(malformed), "unknown");
+});
+
+
+test("upstream response readers enforce byte limits and reject malformed JSON", async () => {
+  const valid = new Response(JSON.stringify({ jobs: [] }), {
+    headers: { "content-type": "application/json" },
+  });
+  assert.deepEqual(await readBoundedJson(valid, 128, "Test provider"), { jobs: [] });
+
+  const oversized = new Response("x".repeat(32), { headers: { "content-type": "text/plain" } });
+  await assert.rejects(readBoundedText(oversized, 16, "Test provider"), /size limit/);
+
+  const malformed = new Response("{not-json}", {
+    headers: { "content-type": "application/json" },
+  });
+  await assert.rejects(readBoundedJson(malformed, 128, "Test provider"), /invalid JSON/);
+});
+
+test("job input validation blocks database integer overflow and invalid expiry dates", () => {
+  const validJob = {
+    title: "Qualified electrician",
+    description: "A full job description with sufficient details about the role and required experience.",
+    country: "Canada",
+    salaryCurrency: "CAD",
+    employmentType: "FULL_TIME",
+    locationType: "ON_SITE",
+    applicationMethod: "URL",
+    applicationTarget: "https://jobs.example/apply",
+  };
+
+  assert.equal(jobSchema.safeParse({ ...validJob, salaryMin: 50_000, salaryMax: 75_000 }).success, true);
+  assert.equal(jobSchema.safeParse({ ...validJob, salaryMin: 21_474_836.48 }).success, false);
+  assert.equal(jobSchema.safeParse({ ...validJob, expiresAt: "not-a-date" }).success, false);
 });
