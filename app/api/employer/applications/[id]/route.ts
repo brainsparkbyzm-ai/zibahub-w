@@ -4,6 +4,7 @@ import { notify } from "@/lib/notifications";
 import { AppError } from "@/lib/errors";
 import { audit } from "@/lib/audit";
 import { fail, ok, readBody } from "@/lib/http";
+import { rateLimit } from "@/lib/rate-limit";
 import type { ApplicationStatus } from "@prisma/client";
 
 const allowedTransitions: Record<ApplicationStatus, readonly ApplicationStatus[]> = {
@@ -18,6 +19,7 @@ const allowedTransitions: Record<ApplicationStatus, readonly ApplicationStatus[]
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireRole(["EMPLOYER"]);
+    await rateLimit(`employer:application-update:${user.id}`, 60, 60 * 60 * 1000);
     const { id } = await context.params;
     const body = await readBody(request);
     if (body.status !== "REVIEWING" && body.status !== "SHORTLISTED" && body.status !== "REJECTED" && body.status !== "HIRED") {
