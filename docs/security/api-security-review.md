@@ -32,6 +32,8 @@ The automated tests in `tests/api-route-inventory.test.ts` track all 33 current 
 - Public job pagination is capped at page 500; public list results use a fixed page size of 12.
 - Job-feed ingestion bounds upstream response bytes, per-page records, total per-run records, page counts and runtime. Remaining pages are deferred to the next scheduled run when a budget is reached.
 - Request readers stop streams after configured byte caps instead of buffering unbounded request bodies.
+- Employer-description requests accept only exact `text/html` media types, cap response bytes, reject credentialed URLs and non-standard ports, and revalidate every manually followed redirect against the fixed HTTPS host allowlist.
+- A guarded load-test runner is available at `scripts/security-load-test.mjs` through `npm run test:load`. It refuses Production hosts and requires an explicit approval flag plus a clearly labelled staging custom domain. It runs 100, 500, then 1,000 concurrent clients against `/api/health`, records throughput and p50/p95/p99 latency, and stops ramping when non-2xx/network failures occur.
 - Distributed rate-limit responses are capped at 4 KiB and validated before the count is trusted.
 
 ## Release gates
@@ -39,8 +41,9 @@ The automated tests in `tests/api-route-inventory.test.ts` track all 33 current 
 1. CI must pass lint, unit tests, Prisma validation, type checking, production build and smoke tests on this exact branch head.
 2. Preview must be configured with a dedicated non-production database and test credentials; production secrets must not be copied into Preview.
 3. Verify security headers, authentication, authorization, webhook signatures, import dry-runs and error paths in Preview. The current Vercel Preview request path returns a Security Checkpoint (HTTP 429), and a dedicated Preview database/auth environment is not configured, so these live Preview gates remain blocked. The CI-only isolated PostgreSQL server runs the authenticated API smoke checks.
-4. Complete the route-by-route cross-account IDOR/property authorization matrix, dependency/security scans and an independent penetration test. Current CI exercises critical employer object ownership and selected role/user-data isolation paths, not every API route.
+4. Complete the remaining route-by-route cross-account IDOR/property authorization matrix, dependency/security scans and an independent penetration test. Current CI exercises critical employer object ownership and selected role/user-data isolation paths, not every API route.
 5. Configure and test distributed Redis rate limiting in isolated staging; the PostgreSQL fallback is verified atomic under the CI concurrency test but shares the application database.
+6. Configure a dedicated staging database/auth/email environment, then run `npm run test:load` from an approved runner against the staging custom domain. The load runner has not been executed because no isolated staging host/database is currently configured.
 6. Production deployment requires separate explicit approval after the preceding gates pass.
 
 A clean CI run or READY Preview deployment does not by itself establish that all OWASP risks have been eliminated.
