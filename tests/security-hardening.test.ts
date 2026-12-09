@@ -5,6 +5,7 @@ import { assertSameOrigin, clientIp } from "../lib/origin";
 import { createContentSecurityPolicy, createCspNonce } from "../lib/security-headers";
 import { readBoundedJson, readBoundedText } from "../lib/bounded-response";
 import { jobSchema } from "../validation/content";
+import { pageNumber } from "../lib/query";
 
 test("cron authorization rejects missing, short, malformed and incorrect secrets", () => {
   const secret = "a".repeat(48);
@@ -111,4 +112,13 @@ test("job input validation blocks database integer overflow and invalid expiry d
   assert.equal(jobSchema.safeParse({ ...validJob, salaryMin: 50_000, salaryMax: 75_000 }).success, true);
   assert.equal(jobSchema.safeParse({ ...validJob, salaryMin: 21_474_836.48 }).success, false);
   assert.equal(jobSchema.safeParse({ ...validJob, expiresAt: "not-a-date" }).success, false);
+});
+
+
+test("public job pagination prevents hostile offset expansion", () => {
+  assert.equal(pageNumber("1"), 1);
+  assert.equal(pageNumber("500"), 500);
+  assert.equal(pageNumber("999999999"), 500);
+  assert.equal(pageNumber("-1"), 1);
+  assert.equal(pageNumber("not-a-number"), 1);
 });
