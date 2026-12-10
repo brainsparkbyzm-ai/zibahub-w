@@ -52,8 +52,14 @@ export async function readClaims(): Promise<SessionClaims | null> {
   const token = jar.get(SESSION_COOKIE)?.value ?? jar.get(LEGACY_SESSION_COOKIE)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, secret());
-    if (!payload.sub || typeof payload.sid !== "string" || typeof payload.role !== "string") return null;
+    const { payload } = await jwtVerify(token, secret(), { algorithms: ["HS256"] });
+    if (
+      typeof payload.sub !== "string" ||
+      !payload.sub ||
+      typeof payload.sid !== "string" ||
+      !payload.sid ||
+      (payload.role !== "USER" && payload.role !== "EMPLOYER" && payload.role !== "ADMIN")
+    ) return null;
     return {
       sub: payload.sub,
       sid: payload.sid,
