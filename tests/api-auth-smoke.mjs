@@ -57,15 +57,7 @@ try {
   const candidate = await createAccount("USER", marker, "candidate");
   const candidateB = await createAccount("USER", marker, "candidate-b");
 
-  const admin = await prisma.user.create({
-    data: {
-      email: `api-security-admin-${marker}@example.test`,
-      passwordHash: "ci-only-not-a-real-password",
-      name: "CI Admin",
-      role: "ADMIN",
-    },
-  });
-  userIds.push(admin.id);
+  const admin = await createAccount("ADMIN", marker, "admin");
   const suspendedCandidate = await prisma.user.create({
     data: {
       email: `api-security-suspended-${marker}@example.test`,
@@ -139,7 +131,7 @@ try {
   assert.equal(suspendedCandidateLookup.status, 404, "employers must not save suspended candidate accounts");
   await suspendedCandidateLookup.arrayBuffer();
 
-  const adminCandidateLookup = await post("/api/employer/candidates", { candidateId: admin.id }, ownerA.token);
+  const adminCandidateLookup = await post("/api/employer/candidates", { candidateId: admin.user.id }, ownerA.token);
   assert.equal(adminCandidateLookup.status, 404, "employers must not save administrator accounts as candidates");
   await adminCandidateLookup.arrayBuffer();
 
