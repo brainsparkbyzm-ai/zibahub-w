@@ -18,7 +18,7 @@ function contrastRatio(foreground: string, background: string) {
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
 
-test("white CTA text meets WCAG AA contrast against both green gradient stops", () => {
+test("white CTA text meets WCAG AA contrast against both dark brand gradient stops", () => {
   const gradient = css.match(/background:\s*linear-gradient\(135deg,\s*(#[0-9a-f]{6})\s+0%,\s*(#[0-9a-f]{6})\s+100%\)/i);
   assert.ok(gradient, "the shared CTA gradient should define two explicit colors");
   for (const color of [gradient[1], gradient[2]]) {
@@ -26,7 +26,11 @@ test("white CTA text meets WCAG AA contrast against both green gradient stops", 
   }
 });
 
-test("body copy stays regular weight while headings and controls retain a clear hierarchy", () => {\n  assert.match(css, /body\\.zh-app :where\\(h1,h2,h3,h4,h5,h6,.page-title,.section-title\\) \\{\\s*font-weight: 750 !important/);\n  assert.match(css, /body\\.zh-app main :where\\(p,li,dd,dt,figcaption,small,[^\\n]+\\) \\{\\s*font-weight: 400 !important/);\n});\n\ntest("core text colors meet WCAG AA normal-text contrast on white", () => {
+test("body copy stays regular weight while headings and controls retain a clear hierarchy", () => {
+  assert.ok(css.includes("body.zh-app :where(h1,h2,h3,h4,h5,h6,.page-title,.section-title) {\n  font-weight: 750 !important;"));
+  assert.ok(css.includes("body.zh-app main :where(p,li,dd,dt,figcaption,small,.muted,.muted-text,.text-muted,.subtle,.description,.subtitle,.helper-text,.form-hint,.lede,.jobs-intro,.jobs-field-help) {\n  font-weight: 400 !important;"));
+});
+test("core text colors meet WCAG AA normal-text contrast on white", () => {
   const colors = ["#101b2a", "#26384a", "#43566b", "#17283b", "#075b39", "#5a6c7d", "#34485a", "#176b3d", "#08783d"];
   for (const color of colors) {
     assert.ok(css.toLowerCase().includes(color), `shared stylesheet should retain tested text color ${color}`);
