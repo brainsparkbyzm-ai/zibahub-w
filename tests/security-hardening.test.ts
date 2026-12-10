@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { SignJWT } from "jose";
 import { hasValidCronAuthorization } from "../lib/cron-auth";
 import { assertSameOrigin, clientIp } from "../lib/origin";
 import { createContentSecurityPolicy, createCspNonce } from "../lib/security-headers";
 import { readBoundedJson, readBoundedText } from "../lib/bounded-response";
 import { companySchema, guestPostSchema, jobSchema, profileSchema } from "../validation/content";
 import { pageNumber } from "../lib/query";
+import { verifySessionToken } from "../lib/session-edge";
 
 test("cron authorization rejects missing, short, malformed and incorrect secrets", () => {
   const secret = "a".repeat(48);
@@ -178,4 +180,62 @@ test("public write schemas strip client-controlled privilege and ownership field
   };
   assert.equal(guestPostSchema.safeParse({ ...guestPost, website: "ftp://company.example.test" }).success, false);
   assert.equal(guestPostSchema.safeParse({ ...guestPost, website: "https://company.example.test" }).success, true);
+});
+
+
+test("session token verification pins HS256 and rejects malformed or privileged claims", async () => {
+  const previousSecret = process.env.AUTH_SECRET;
+  const secret = "session-regression-test-secret-".padEnd(48, "x");
+  process.env.AUTH_SECRET = secret;
+  const key = new TextEncoder().encode(secret);
+
+  try {
+    const valid = await new SignJWT({ sid: "session-id", role: "USER" })
+      .setProtectedHeader({ alg: "HS256" })
+      .setSubject("user-id")
+      .setIssuedAt()
+      .setExpirationTime("5m")
+      .sign(key);
+    assert.deepEqual(await verifySessionToken(valid), {
+      sub: "user-id",
+      sid: "session-id",
+      role: "USER",
+    });
+
+    const alternateAlgorithm = await new SignJWT({ sid: "session-id", role: "USER" })
+      .setProtectedHeader({ alg: "HS384" })
+      .setSubject("user-id")
+      .setIssuedAt()
+      .setExpirationTime("5m")
+      .sign(key);
+    assert.equal(await verifySessionToken(alternateAlgorithm), null);
+
+    const invalidRole = await new SignJWT({ sid: "session-id", role: "SUPERADMIN" })
+      .setProtectedHeader({ alg: "HS256" })
+      .setSubject("user-id")
+      .setIssuedAt()
+      .setExpirationTime("5m")
+      .sign(key);
+    assert.equal(await verifySessionToken(invalidRole), null);
+
+    const missingSessionId = await new SignJWT({ role: "USER" })
+      .setProtectedHeader({ alg: "HS256" })
+      .setSubject("user-id")
+      .setIssuedAt()
+      .setExpirationTime("5m")
+      .sign(key);
+    assert.equal(await verifySessionToken(missingSessionId), null);
+
+    const missingSubject = await new SignJWT({ sid: "session-id", role: "USER" })
+      .setProtectedHeader({ alg: "HS256" })
+      .setIssuedAt()
+      .setExpirationTime("5m")
+      .sign(key);
+    assert.equal(await verifySessionToken(missingSubject), null);
+
+    assert.equal(await verifySessionToken(undefined), null);
+  } finally {
+    if (previousSecret === undefined) delete process.env.AUTH_SECRET;
+    else process.env.AUTH_SECRET = previousSecret;
+  }
 });
