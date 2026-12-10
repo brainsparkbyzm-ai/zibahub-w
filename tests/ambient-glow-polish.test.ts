@@ -16,8 +16,8 @@ test("ambient polish is limited to visual depth and motion properties", () => {
 });
 
 test("ambient polish uses subtle layered shadows and restrained hover lift", () => {
-  assert.match(css, /0 0 24px rgba\(255, 255, 255,/);
-  assert.match(css, /0 16px 38px rgba\(12, 27, 44,/);
+  assert.match(css, /0 0 12px rgba\(255, 255, 255,/);
+  assert.match(css, /0 7px 18px rgba\(12, 27, 44,/);
   assert.match(css, /translateY\(-2px\)/);
 });
 
