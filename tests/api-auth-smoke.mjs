@@ -57,6 +57,26 @@ try {
   const candidate = await createAccount("USER", marker, "candidate");
   const candidateB = await createAccount("USER", marker, "candidate-b");
 
+  const admin = await prisma.user.create({
+    data: {
+      email: `api-security-admin-${marker}@example.test`,
+      passwordHash: "ci-only-not-a-real-password",
+      name: "CI Admin",
+      role: "ADMIN",
+    },
+  });
+  userIds.push(admin.id);
+  const suspendedCandidate = await prisma.user.create({
+    data: {
+      email: `api-security-suspended-${marker}@example.test`,
+      passwordHash: "ci-only-not-a-real-password",
+      name: "CI Suspended Candidate",
+      role: "USER",
+      status: "SUSPENDED",
+    },
+  });
+  userIds.push(suspendedCandidate.id);
+
   const company = await prisma.company.create({
     data: {
       ownerId: ownerA.user.id,
@@ -111,6 +131,18 @@ try {
   assert.equal(candidateManagement.status, 403, "candidate role must not access employer candidate management");
   await candidateManagement.arrayBuffer();
 
+  const adminAsCandidate = await post("/api/employer/candidates", { candidateId: candidate.user.id }, admin.token);
+  assert.equal(adminAsCandidate.status, 403, "admin role must not bypass the employer-only candidate-save route");
+  await adminAsCandidate.arrayBuffer();
+
+  const suspendedCandidateLookup = await post("/api/employer/candidates", { candidateId: suspendedCandidate.id }, ownerA.token);
+  assert.equal(suspendedCandidateLookup.status, 404, "employers must not save suspended candidate accounts");
+  await suspendedCandidateLookup.arrayBuffer();
+
+  const adminCandidateLookup = await post("/api/employer/candidates", { candidateId: admin.id }, ownerA.token);
+  assert.equal(adminCandidateLookup.status, 404, "employers must not save administrator accounts as candidates");
+  await adminCandidateLookup.arrayBuffer();
+
   const candidateEdit = await post(`/api/employer/jobs/${job.id}`, editPayload, candidate.token);
   assert.equal(candidateEdit.status, 403, "candidate role must not edit employer jobs");
   await candidateEdit.arrayBuffer();
@@ -161,6 +193,19 @@ try {
   assert.equal(candidateBRecord.role, "USER", "profile update must not change account role");
   assert.equal(candidateBRecord.status, "ACTIVE", "profile update must not change account status");
 
+  const companyUpdate = await post("/api/employer/company", {
+    name: "CI Owner A Updated Company",
+    website: "https://owner-a.example.test",
+    ownerId: ownerB.user.id,
+    status: "PUBLISHED",
+  }, ownerA.token);
+  assert.equal(companyUpdate.status, 200, "employer can update its own company profile");
+  await companyUpdate.arrayBuffer();
+  const persistedCompany = await prisma.company.findUniqueOrThrow({ where: { id: company.id } });
+  assert.equal(persistedCompany.ownerId, ownerA.user.id, "company profile update must not change ownership");
+  assert.equal(persistedCompany.status, "PUBLISHED", "company profile update must not change moderation status");
+  assert.equal(await prisma.company.count({ where: { ownerId: ownerB.user.id } }), 0, "company update must not create or mutate another employer's company");
+
   const createAlert = await post("/api/alerts", { name: "CI private alert" }, candidateB.token);
   assert.equal(createAlert.status, 200, "candidate can create its own alert");
   await createAlert.arrayBuffer();
@@ -181,6 +226,15 @@ try {
   await savedJob.arrayBuffer();
   assert.ok(await prisma.savedJob.findUnique({ where: { userId_jobId: { userId: candidateB.user.id, jobId: job.id } } }));
   assert.equal(await prisma.savedJob.count({ where: { userId: candidate.user.id, jobId: job.id } }), 0, "saved jobs must remain isolated by user ID");
+
+  const candidateBApply = await post(`/api/jobs/${job.slug}/apply`, {
+    coverLetter: "A second candidate applies using their own authenticated account.",
+  }, candidateB.token);
+  assert.equal(candidateBApply.status, 200, "candidate can apply to an available job");
+  await candidateBApply.arrayBuffer();
+  assert.ok(await prisma.application.findFirst({
+    where: { jobId: job.id, userId: candidateB.user.id },
+  }), "application must be associated with the authenticated candidate, not a client-supplied user ID");
 
   const persistedJob = await prisma.job.findUniqueOrThrow({ where: { id: job.id } });
   const persistedApplication = await prisma.application.findUniqueOrThrow({ where: { id: application.id } });
