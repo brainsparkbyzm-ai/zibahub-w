@@ -8,8 +8,14 @@ export async function verifySessionToken(token: string | undefined): Promise<Ses
   const value = process.env.AUTH_SECRET;
   if (!token || !value || value.length < 32) return null;
   try {
-    const { payload } = await jwtVerify(token, new TextEncoder().encode(value));
-    if (!payload.sub || typeof payload.sid !== "string" || typeof payload.role !== "string") return null;
+    const { payload } = await jwtVerify(token, new TextEncoder().encode(value), { algorithms: ["HS256"] });
+    if (
+      typeof payload.sub !== "string" ||
+      !payload.sub ||
+      typeof payload.sid !== "string" ||
+      !payload.sid ||
+      (payload.role !== "USER" && payload.role !== "EMPLOYER" && payload.role !== "ADMIN")
+    ) return null;
     return {
       sub: payload.sub,
       sid: payload.sid,
