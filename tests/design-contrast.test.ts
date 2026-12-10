@@ -26,7 +26,7 @@ test("white CTA text meets WCAG AA contrast against both green gradient stops", 
   }
 });
 
-test("core text colors meet WCAG AA normal-text contrast on white", () => {
+test("body copy stays regular weight while headings and controls retain a clear hierarchy", () => {\n  assert.match(css, /body\\.zh-app :where\\(h1,h2,h3,h4,h5,h6,.page-title,.section-title\\) \\{\\s*font-weight: 750 !important/);\n  assert.match(css, /body\\.zh-app main :where\\(p,li,dd,dt,figcaption,small,[^\\n]+\\) \\{\\s*font-weight: 400 !important/);\n});\n\ntest("core text colors meet WCAG AA normal-text contrast on white", () => {
   const colors = ["#101b2a", "#26384a", "#43566b", "#17283b", "#075b39", "#5a6c7d", "#34485a", "#176b3d", "#08783d"];
   for (const color of colors) {
     assert.ok(css.toLowerCase().includes(color), `shared stylesheet should retain tested text color ${color}`);
