@@ -237,7 +237,7 @@ try {
   assert.ok([401, 403].includes(missingCronSecret.status), "cron route must reject requests without its secret");
   await missingCronSecret.arrayBuffer();
 
-  process.stdout.write("Authenticated API security smoke checks passed: role denial, cross-employer job/application IDOR, owner access, and cron authentication.\n");
+  process.stdout.write("Authenticated API security smoke checks passed: role denial, cross-employer job/application IDOR, company ownership/property protection, candidate eligibility, per-user application/save/alert/notification isolation, and cron authentication.\n");
 } finally {
   if (userIds.length) await prisma.user.deleteMany({ where: { id: { in: userIds } } });
   await prisma.$disconnect();
