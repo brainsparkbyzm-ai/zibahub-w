@@ -393,3 +393,27 @@ body.zh-app main .zh-auth-page--compact {
     max-width: 680px !important;
   }
 }
+
+
+/* Final type hierarchy: bold headings and controls, readable regular-weight copy. */
+body.zh-app :where(h1,h2,h3,h4,h5,h6,.page-title,.section-title) {
+  font-weight: 750 !important;
+}
+body.zh-app main :where(p,li,dd,dt,figcaption,small,.muted,.muted-text,.text-muted,.subtle,.description,.subtitle,.helper-text,.form-hint,.lede,.jobs-intro,.jobs-field-help) {
+  font-weight: 400 !important;
+}
+body.zh-app main :where(label,legend,th) { font-weight: 600 !important; }
+body.zh-app main :where(strong,b) { font-weight: 700 !important; }
+body.zh-app .zh-nav-links a,
+body.zh-app .zh-nav-actions a,
+body.zh-app .zh-tool,
+body.zh-app .zh-signin { font-weight: 600 !important; }
+body.zh-app .zh-wordmark strong { font-weight: 750 !important; }
+body.zh-app .zh-post,
+body.zh-app .zh-gold,
+body.zh-app .zh-search button,
+body.zh-app main :where(.btn,.button,.btn-primary,.btn-amber,.btn-arc,.zh-hire) {
+  font-weight: 700 !important;
+}
+body.zh-app .zh-footer :where(a,small,p) { font-weight: 400 !important; }
+body.zh-app .zh-footer :where(strong) { font-weight: 700 !important; }
