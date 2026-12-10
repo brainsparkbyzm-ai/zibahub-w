@@ -189,7 +189,7 @@ try {
     name: "CI Owner A Updated Company",
     website: "https://owner-a.example.test",
     ownerId: ownerB.user.id,
-    status: "PUBLISHED",
+    status: "REJECTED",
   }, ownerA.token);
   assert.equal(companyUpdate.status, 200, "employer can update its own company profile");
   await companyUpdate.arrayBuffer();
@@ -221,12 +221,17 @@ try {
 
   const candidateBApply = await post(`/api/jobs/${job.slug}/apply`, {
     coverLetter: "A second candidate applies using their own authenticated account.",
+    userId: candidate.user.id,
+    status: "HIRED",
   }, candidateB.token);
   assert.equal(candidateBApply.status, 200, "candidate can apply to an available job");
   await candidateBApply.arrayBuffer();
   assert.ok(await prisma.application.findFirst({
     where: { jobId: job.id, userId: candidateB.user.id },
   }), "application must be associated with the authenticated candidate, not a client-supplied user ID");
+  assert.equal(await prisma.application.count({
+    where: { jobId: job.id, userId: candidate.user.id },
+  }), 1, "a forged application userId must not mutate another candidate's application");
 
   const persistedJob = await prisma.job.findUniqueOrThrow({ where: { id: job.id } });
   const persistedApplication = await prisma.application.findUniqueOrThrow({ where: { id: application.id } });
@@ -236,6 +241,13 @@ try {
   const missingCronSecret = await fetch(new URL("/api/cron/cleanup", baseUrl), { method: "GET" });
   assert.ok([401, 403].includes(missingCronSecret.status), "cron route must reject requests without its secret");
   await missingCronSecret.arrayBuffer();
+
+  const incorrectCronSecret = await fetch(new URL("/api/cron/cleanup", baseUrl), {
+    method: "GET",
+    headers: { authorization: `Bearer ${"x".repeat(48)}` },
+  });
+  assert.ok([401, 403].includes(incorrectCronSecret.status), "cron route must reject an incorrect secret");
+  await incorrectCronSecret.arrayBuffer();
 
   process.stdout.write("Authenticated API security smoke checks passed: role denial, cross-employer job/application IDOR, company ownership/property protection, candidate eligibility, per-user application/save/alert/notification isolation, and cron authentication.\n");
 } finally {
