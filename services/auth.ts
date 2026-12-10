@@ -31,6 +31,9 @@ async function alertAdminsOfRepeatedLoginFailures() {
 
 export async function registerUser(input: z.infer<typeof registerSchema>, meta: { ip: string; userAgent: string | null }) {
   await rateLimit(`register:${meta.ip}`, 8, 60 * 60 * 1000);
+  if (input.role !== "USER" && input.role !== "EMPLOYER") {
+    throw new AppError(400, "invalid_role", "Choose a valid account type.");
+  }
   const email = input.email.trim().toLowerCase();
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) throw new AppError(409, "email_taken", "An account with that email already exists.");
@@ -54,7 +57,7 @@ export async function registerUser(input: z.infer<typeof registerSchema>, meta: 
 }
 
 export async function loginUser(input: z.infer<typeof loginSchema>, meta: { ip: string; userAgent: string | null }) {
-  const email = input.email.toLowerCase();
+  const email = input.email.trim().toLowerCase();
   const accountRateKey = `login-account:${hashToken(email)}`;
   await rateLimit(`login:${meta.ip}`, 12, 15 * 60 * 1000);
   const accountAttempts = await rateLimit(accountRateKey, 8, 15 * 60 * 1000);
