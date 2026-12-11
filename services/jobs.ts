@@ -8,6 +8,7 @@ import { pageNumber } from "@/lib/query";
 import { dispatchInstantAlerts } from "@/services/alerts";
 import type { z } from "zod";
 import { jobSchema } from "@/validation/content";
+import { defaultTradeListingScope } from "@/lib/job-scope";
 
 const jobInclude = { company: true, trade: true, _count: { select: { applications: true } } } satisfies Prisma.JobInclude;
 
@@ -24,6 +25,8 @@ export async function listJobs(query: Record<string, string | undefined>) {
   const page = pageNumber(query.page);
   const take = 12;
   const filters: Prisma.JobWhereInput[] = [activeWhere()];
+  const defaultTradeScope = defaultTradeListingScope(query);
+  if (defaultTradeScope) filters.push(defaultTradeScope);
   if (query.country) filters.push({ country: query.country });
   if (query.region) filters.push({ region: query.region });
   if (query.city) filters.push({ city: { contains: query.city, mode: "insensitive" } });
