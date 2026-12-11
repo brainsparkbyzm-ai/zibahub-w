@@ -51,6 +51,18 @@ export default async function CountryJobsPage() {
         <h2>Explore Germany skilled-trades careers</h2>
         <p>Compare the employer, work location, pay currency, qualifications, employment type and application instructions on each listing. Requirements vary by role and location. Confirm right-to-work, licensing and certification requirements directly with the employer or relevant local authority before applying.</p>
       </section>
+      <section className="prose" aria-labelledby="germany-qualification-recognition">
+        <h2 id="germany-qualification-recognition">Understand qualification recognition in Germany</h2>
+        <p>Recognition is not identical for every occupation or applicant. The appropriate process can depend on the profession, whether the qualification is academic or vocational, the applicant's nationality and the visa or residence route. The competent recognition authority can also depend on the occupation and the German federal state where the work is planned. Do not assume every trade requires the same formal recognition process.</p>
+        <h3>Prepare before contacting an employer</h3>
+        <ul>
+          <li>Identify the German reference occupation that most closely matches your training and hands-on experience.</li>
+          <li>Keep qualification certificates, course records, evidence of professional experience and an up-to-date CV together; ask the competent authority which documents need certified copies or translations.</li>
+          <li>Check the job advert for German-language expectations, technical terminology, safety training, shift patterns and the exact worksite duties.</li>
+          <li>Confirm whether the role, your qualification and your immigration route require a recognition or comparability procedure before relying on an offer.</li>
+        </ul>
+        <p>Use the official <a href="https://www.make-it-in-germany.com/en/visa-recognition/recognition" target="_blank" rel="noopener noreferrer">Make it in Germany qualification-recognition guide</a> to identify the process and relevant authority. Requirements are case-specific, so verify the result with the responsible recognition body and employer.</p>
+      </section>
     </div>
   );
 }

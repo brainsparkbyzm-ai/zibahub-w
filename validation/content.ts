@@ -1,8 +1,20 @@
 import { z } from "zod";
 
+function isSafeWebUrl(value: string, allowHttp = true) {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "https:" || (allowHttp && url.protocol === "http:"))
+      && Boolean(url.hostname)
+      && !url.username
+      && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 const optionalAmount = z.preprocess(
   (value) => value === "" || value === null ? undefined : value,
-  z.coerce.number().finite().nonnegative().optional(),
+  z.coerce.number().finite().nonnegative().max(21_474_836.47).optional(),
 );
 
 export const jobSchema = z.object({
@@ -24,8 +36,7 @@ export const jobSchema = z.object({
   locationType: z.enum(["ON_SITE", "REMOTE", "HYBRID"]),
   applicationMethod: z.enum(["ONSITE", "URL", "EMAIL"]),
   applicationTarget: z.string().trim().max(240).optional(),
-  expiresAt: z.string().optional(),
-  tier: z.enum(["FREE", "FEATURED", "PREMIUM"]).default("FREE"),
+  expiresAt: z.string().max(40).optional().refine((value) => !value || Number.isFinite(Date.parse(value)), "Enter a valid expiry date."),
   isApprenticeship: z.coerce.boolean().optional(),
 }).superRefine((job, context) => {
   if (job.salaryMin != null && job.salaryMax != null && job.salaryMax < job.salaryMin) {
@@ -42,7 +53,8 @@ export const jobSchema = z.object({
       context.addIssue({ code: z.ZodIssueCode.custom, path: ["applicationTarget"], message: "Add the external application URL." });
     } else {
       try {
-        if (new URL(target).protocol !== "https:") throw new Error("https_required");
+        const url = new URL(target);
+        if (url.protocol !== "https:" || !url.hostname || url.username || url.password) throw new Error("https_required");
       } catch {
         context.addIssue({ code: z.ZodIssueCode.custom, path: ["applicationTarget"], message: "Use a valid HTTPS application URL." });
       }
@@ -74,12 +86,12 @@ export const profileSchema = z.object({
   experienceYears: z.coerce.number().int().min(0).max(60).optional(),
   skills: z.string().max(400).optional(),
   tradeId: z.string().optional(),
-  resumeUrl: z.string().url().optional().or(z.literal("")),
+  resumeUrl: z.string().url().optional().or(z.literal("")).refine((value) => !value || isSafeWebUrl(value, false), "Resume links must use HTTPS."),
 });
 
 export const companySchema = z.object({
   name: z.string().trim().min(2).max(120),
-  website: z.string().url().optional().or(z.literal("")),
+  website: z.string().url().optional().or(z.literal("")).refine((value) => !value || isSafeWebUrl(value), "Website links must use HTTP or HTTPS."),
   description: z.string().max(4000).optional(),
   country: z.string().max(40).optional(),
   region: z.string().max(80).optional(),
@@ -94,7 +106,7 @@ export const guestPostSchema = z.object({
   title: z.string().trim().min(6).max(160),
   content: z.string().trim().min(80).max(20000),
   category: z.string().trim().min(2).max(80),
-  website: z.string().url().optional().or(z.literal("")),
+  website: z.string().url().optional().or(z.literal("")).refine((value) => !value || isSafeWebUrl(value), "Website links must use HTTP or HTTPS."),
   requestedDate: z.string().trim().max(40).optional().refine((value) => !value || Number.isFinite(Date.parse(value)), "Enter a valid requested publication date."),
   sponsored: z.coerce.boolean().optional(),
 });
@@ -106,4 +118,13 @@ export const applicationSchema = z.object({
 export const reportSchema = z.object({
   reason: z.string().trim().min(3).max(80),
   details: z.string().max(1000).optional(),
+});
+
+
+export const supportMessageSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  email: z.string().trim().email().max(254),
+  topic: z.enum(["jobs", "candidate-account", "employer-account", "billing", "safety-report", "other"]),
+  message: z.string().trim().min(20).max(4000),
+  website: z.string().max(300).optional(),
 });

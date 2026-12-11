@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
 import { uniqueSlug } from "@/lib/format";
+import { readBoundedJson, readBoundedText } from "@/lib/bounded-response";
+import { parseImportedSalary } from "@/lib/salary";
 
 const COUNTRIES = [
   { country: "Germany", code: "DE", currency: "EUR" },
@@ -8,6 +10,12 @@ const COUNTRIES = [
 ] as const;
 
 const CATEGORY_FACETS = ["skilled-trades", "facilities & maintenance", "manufacturing", "engineering", "hospitality"] as const;
+
+const MAX_SOURCE_RESPONSE_BYTES = 4 * 1024 * 1024;
+const MAX_EMPLOYER_PAGE_BYTES = 256 * 1024;
+const MAX_SOURCE_PAGES_PER_RUN = 40;
+const MAX_MATCHED_JOBS_PER_RUN = 150;
+const RUN_BUDGET_MS = 45_000;
 
 const TRADE_RULES: Record<string, RegExp> = {
   electrician: /\b(electrician|electrical fitter|electrical technician|elektriker|elektroinstallateur|elektroniker|electricien|technicien electricite)\b/i,
@@ -46,6 +54,17 @@ function extractJobs(payload: unknown): YubHubJob[] {
   return candidates.find(Array.isArray) as YubHubJob[] | undefined || [];
 }
 
+function safeHttpsUrl(value: string): string | null {
+  if (!value || value.length > 2048) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || !url.hostname || url.username || url.password) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
 function cleanText(value: string): string {
   return value
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
@@ -70,7 +89,12 @@ const DESCRIPTION_HOSTS = new Set([
   "gsk.wd5.myworkdayjobs.com",
 ]);
 
-async function fetchEmployerDescription(sourceUrl: string): Promise<string | null> {
+export type EmployerPageFetcher = (input: URL, init?: RequestInit) => Promise<Response>;
+
+export async function fetchEmployerDescription(
+  sourceUrl: string,
+  fetchPage: EmployerPageFetcher = fetch,
+): Promise<string | null> {
   let current: URL;
   try {
     current = new URL(sourceUrl);
@@ -79,9 +103,9 @@ async function fetchEmployerDescription(sourceUrl: string): Promise<string | nul
   }
 
   for (let redirect = 0; redirect <= 2; redirect++) {
-    if (current.protocol !== "https:" || !DESCRIPTION_HOSTS.has(current.hostname)) return null;
+    if (current.protocol !== "https:" || !DESCRIPTION_HOSTS.has(current.hostname) || current.username || current.password || (current.port && current.port !== "443")) return null;
     try {
-      const response = await fetch(current, {
+      const response = await fetchPage(current, {
         redirect: "manual",
         headers: {
           Accept: "text/html",
@@ -93,11 +117,13 @@ async function fetchEmployerDescription(sourceUrl: string): Promise<string | nul
       if (response.status >= 300 && response.status < 400) {
         const location = response.headers.get("location");
         if (!location) return null;
+        await response.body?.cancel().catch(() => undefined);
         current = new URL(location, current);
         continue;
       }
-      if (!response.ok || !response.headers.get("content-type")?.includes("text/html")) return null;
-      const html = await response.text();
+      const mediaType = response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
+      if (!response.ok || mediaType !== "text/html") return null;
+      const html = await readBoundedText(response, MAX_EMPLOYER_PAGE_BYTES, "Employer description page");
       const tags = html.match(/<meta\b[^>]*>/gi) || [];
       const descriptionTag = tags.find((tag) => /\bname\s*=\s*["']description["']/i.test(tag))
         || tags.find((tag) => /\bproperty\s*=\s*["']og:description["']/i.test(tag));
@@ -132,23 +158,7 @@ function employmentType(value?: string | string[] | null) {
 }
 
 function salary(value: string | null | undefined, currency: string) {
-  if (!value) return { salaryMin: null, salaryMax: null, salaryCurrency: currency, salaryType: "UNSPECIFIED" as const };
-  const values = [...value.matchAll(/[\d,.]+\s*k?/gi)].map((match) => {
-    const raw = match[0].replace(/,/g, "").replace(/\s/g, "");
-    const multiplier = /k$/i.test(raw) ? 1000 : 1;
-    const number = Number(raw.replace(/k$/i, ""));
-    return Number.isFinite(number) ? Math.round(number * multiplier * 100) : null;
-  }).filter((item): item is number => item !== null && item > 0);
-  const salaryType = /hour|heure|stunde|\/h/i.test(value) ? "HOURLY" as const
-    : /day|jour|tag/i.test(value) ? "DAILY" as const
-    : /year|annuel|jährlich|jaehrlich|\/an/i.test(value) ? "ANNUAL" as const
-    : "UNSPECIFIED" as const;
-  return {
-    salaryMin: values.length ? Math.min(...values) : null,
-    salaryMax: values.length ? Math.max(...values) : null,
-    salaryCurrency: currency,
-    salaryType,
-  };
+  return parseImportedSalary(value, currency);
 }
 
 function locationType(job: YubHubJob): "REMOTE" | "HYBRID" | "ON_SITE" {
@@ -162,6 +172,9 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
   const dryRun = options.dryRun ?? true;
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 14 * 86400000);
+  const deadline = Date.now() + RUN_BUDGET_MS;
+  let sourcePages = 0;
+  let budgetReached = false;
   const tradeRows = dryRun ? [] : await db.trade.findMany({
     where: { slug: { in: Object.keys(TRADE_RULES) } },
     select: { id: true, slug: true },
@@ -194,8 +207,14 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
   let descriptionFetches = 0;
 
   for (const market of COUNTRIES) {
+    if (budgetReached) break;
     for (const facet of CATEGORY_FACETS) {
+      if (budgetReached) break;
       for (let page = 1; page <= 20; page++) {
+      if (sourcePages >= MAX_SOURCE_PAGES_PER_RUN || Date.now() >= deadline || matched >= MAX_MATCHED_JOBS_PER_RUN) {
+        budgetReached = true;
+        break;
+      }
       try {
         const url = new URL(`https://api.yubhub.co/stats/by-facet/category/${encodeURIComponent(facet)}`);
         url.searchParams.set("country", market.code);
@@ -203,16 +222,18 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
         url.searchParams.set("perPage", "100");
         const response = await fetch(url, {
           headers: { Accept: "application/json", "User-Agent": "ZibaHub Job Aggregator (https://zibahub.vercel.app)" },
-          signal: AbortSignal.timeout(2500),
+          signal: AbortSignal.timeout(Math.max(1, Math.min(2500, deadline - Date.now()))),
           cache: "no-store",
         });
+        sourcePages++;
         if (!response.ok) {
           errors.push(`YubHub ${market.country}/${facet} page ${page}: HTTP ${response.status}`);
           break;
         }
-        const payload: unknown = await response.json();
+        const payload = await readBoundedJson(response, MAX_SOURCE_RESPONSE_BYTES, "YubHub API");
         searches++;
         const jobs = extractJobs(payload);
+        if (jobs.length > 100) throw new Error("YubHub returned more than the requested 100 jobs per page.");
         const payloadData = payload && typeof payload === "object" && "data" in payload
           ? (payload as { data?: { totalPages?: number } }).data
           : undefined;
@@ -220,24 +241,29 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
         fetched += jobs.length;
         if (!jobs.length) break;
 
-        for (const item of jobs) {
-          const title = cleanText(item.title || "");
-          const tradeSlug = matchTrade(title);
-          const link = (item.source_url || "").trim();
-          const employer = cleanText(item.company || "") || "Employer not listed";
-          const locality = cleanText(item.location || "");
-          const postedAt = item.enriched_at
-            ? new Date(typeof item.enriched_at === "number" ? item.enriched_at : item.enriched_at)
-            : now;
-          const identifier = item.id || link;
-          const tradeAvailable = tradeSlug && (dryRun || tradeMap.has(tradeSlug));
-          if (!title || !tradeSlug || !tradeAvailable || !/^https:\/\//i.test(link) ||
-              Number.isNaN(postedAt.getTime()) || postedAt.getTime() > now.getTime() + 86400000 ||
-              now.getTime() - postedAt.getTime() > 120 * 86400000 || !identifier) {
+        for (const rawItem of jobs) {
+          if (!rawItem || typeof rawItem !== "object" || Array.isArray(rawItem)) {
             skipped++;
             continue;
           }
-          let description = cleanText(item.description || "");
+          const item = rawItem as YubHubJob;
+          const title = cleanText(typeof item.title === "string" ? item.title.slice(0, 140) : "");
+          const tradeSlug = matchTrade(title);
+          const link = safeHttpsUrl(typeof item.source_url === "string" ? item.source_url.trim() : "");
+          const employer = cleanText(typeof item.company === "string" ? item.company.slice(0, 160) : "") || "Employer not listed";
+          const locality = cleanText(typeof item.location === "string" ? item.location.slice(0, 160) : "");
+          const postedAt = item.enriched_at
+            ? new Date(typeof item.enriched_at === "number" ? item.enriched_at : typeof item.enriched_at === "string" ? item.enriched_at.slice(0, 80) : Number.NaN)
+            : now;
+          const identifier = (typeof item.id === "string" && item.id.trim().length <= 512 ? item.id.trim() : "") || link;
+          const tradeAvailable = tradeSlug && (dryRun || tradeMap.has(tradeSlug));
+          if (!title || !tradeSlug || !tradeAvailable || !link ||
+              Number.isNaN(postedAt.getTime()) || postedAt.getTime() > now.getTime() + 86400000 ||
+              now.getTime() - postedAt.getTime() > 45 * 86400000 || !identifier) {
+            skipped++;
+            continue;
+          }
+          let description = cleanText(typeof item.description === "string" ? item.description.slice(0, 12000) : "");
           if (description.length < 80 && descriptionFetches < 6) {
             descriptionFetches++;
             description = cleanText(await fetchEmployerDescription(link) || "");
@@ -252,13 +278,19 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           }
           seen.add(identifier);
           matched++;
+          const jobCapReached = matched >= MAX_MATCHED_JOBS_PER_RUN;
+          if (jobCapReached) budgetReached = true;
 
           const externalId = createHash("sha256").update(identifier).digest("hex");
           const locationParts = locality.split(",").map((part) => part.trim()).filter(Boolean);
-          const pay = salary(item.salary_range, market.currency);
-          const type = employmentType(item.job_type);
-          const skills = (Array.isArray(item.skills) ? item.skills : typeof item.skills === "string" ? item.skills.split(",") : [])
-            .map(cleanText).filter(Boolean).filter((value, index, all) => all.indexOf(value) === index).slice(0, 30);
+          const pay = salary(typeof item.salary_range === "string" ? item.salary_range.slice(0, 120) : null, market.currency);
+          const type = employmentType(typeof item.job_type === "string" ? item.job_type.slice(0, 80) : null);
+          const skillValues = (Array.isArray(item.skills) ? item.skills : typeof item.skills === "string" ? item.skills.split(",") : []).slice(0, 30);
+          const skills = skillValues
+            .filter((value): value is string => typeof value === "string")
+            .map((value) => cleanText(value.slice(0, 100)))
+            .filter(Boolean)
+            .filter((value, index, all) => all.indexOf(value) === index);
 
           const data = {
             title,
@@ -277,7 +309,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
             salaryCurrency: pay.salaryCurrency,
             salaryType: pay.salaryType,
             employmentType: type,
-            experience: item.experience_level || null,
+            experience: typeof item.experience_level === "string" ? item.experience_level.slice(0, 80) : null,
             skills,
             requirements: null,
             benefits: null,
@@ -292,7 +324,10 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
             isSeed: false,
           };
 
-          if (dryRun) continue;
+          if (dryRun) {
+            if (jobCapReached) break;
+            continue;
+          }
 
           try {
             const existing = await db.job.findUnique({
@@ -309,9 +344,11 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           } catch (error) {
             errors.push(`YubHub job ${externalId.slice(0, 12)}: ${error instanceof Error ? error.message : "Unknown error"}`);
           }
+          if (jobCapReached) break;
         }
 
-        if (page >= totalPages || jobs.length < 100) break;
+        if (matched >= MAX_MATCHED_JOBS_PER_RUN) budgetReached = true;
+        if (page >= totalPages || jobs.length < 100 || budgetReached) break;
       } catch (error) {
         errors.push(`YubHub ${market.country}/${facet} page ${page}: ${error instanceof Error ? error.message : "Unknown error"}`);
         break;
@@ -320,9 +357,13 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
     }
   }
 
+  if (budgetReached) errors.push("YubHub safety budget reached; remaining source pages will be handled by the next scheduled run.");
+
   return {
     dryRun,
     scope: dryRun ? "source-only" : "database-import",
+    sourcePages,
+    budgetReached,
     fetched,
     matched,
     imported,

@@ -1,6 +1,6 @@
 # ZibaHub
 
-Production-oriented marketplace for skilled-trade jobs, apprenticeships, training, salaries, employers, and sponsored content across the United States, the United Kingdom, and Canada.
+Production-oriented marketplace for skilled-trade jobs, apprenticeships, training, salaries, employers, and sponsored content across the United States, the United Kingdom, Canada, Germany, and France.
 
 The brand name, colors, and metadata live in `config/brand.ts`.
 
@@ -43,6 +43,7 @@ npm run build
 ## What is intentionally not faked
 
 - Email is not described as sent unless SMTP is configured.
+- The public contact form needs `SUPPORT_EMAIL` plus a working SMTP configuration; without it, the API returns a clear unavailable response.
 - Payments are not marked successful unless Stripe confirms them or an admin records a manual decision in the audit log.
 - Affiliate buttons do not invent merchant URLs.
 - Empty directories stay empty.

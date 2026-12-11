@@ -124,6 +124,7 @@ export async function homeData() {
       where: {
         status: "ACTIVE",
         isSeed: false,
+        tradeId: { not: null },
         AND: [
           { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
           { OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] },
@@ -144,6 +145,7 @@ export async function homeData() {
       where: {
         status: "ACTIVE",
         isSeed: false,
+        tradeId: { not: null },
         AND: [
           { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
           { OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] },

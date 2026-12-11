@@ -2,6 +2,9 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { uniqueSlug } from "@/lib/format";
+import { readBoundedJson } from "@/lib/bounded-response";
+import { parseImportedSalary } from "@/lib/salary";
+import { jobFingerprint } from "@/lib/job-fingerprint";
 
 const TRADES = [
   { slug: "electrician", keyword: "electrician" },
@@ -15,6 +18,11 @@ const TRADES = [
   { slug: "heavy-equipment", keyword: "heavy equipment operator excavator bulldozer crane operator" },
   { slug: "industrial-maintenance", keyword: "industrial maintenance technician millwright maintenance mechanic" },
 ];
+
+const MAX_SOURCE_RESPONSE_BYTES = 2 * 1024 * 1024;
+const MAX_JOBS_PER_PAGE = 50;
+const MAX_CANDIDATES_PER_RUN = 500;
+const RUN_BUDGET_MS = 180_000;
 
 const INDUSTRIES = [
   { slug: "hotels", keyword: "hotel hospitality housekeeping front desk guest services hotel manager", titleRule: /\b(hotel|hospitality|housekeeping|front desk|concierge|guest services|room attendant|resort|hotel manager)\b/i },
@@ -34,6 +42,17 @@ const TRADE_TITLE_RULES: Record<string, RegExp> = {
   "heavy-equipment": /\b(heavy equipment operator|excavator operator|bulldozer operator|crane operator|loader operator)\b/i,
   "industrial-maintenance": /\b(industrial maintenance|maintenance mechanic|maintenance technician|millwright|plant mechanic)\b/i,
 };
+
+function safeJobUrl(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 2048) return null;
+  try {
+    const url = new URL(value.trim());
+    if ((url.protocol !== "https:" && url.protocol !== "http:") || !url.hostname || url.username || url.password) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
 
 function matchTradeSlug(title: string): string | null {
   const matches = Object.entries(TRADE_TITLE_RULES).filter(([, pattern]) => pattern.test(title));
@@ -69,33 +88,7 @@ function cleanText(value: string): string {
 }
 
 function parseSalary(value?: string, fallbackCurrency = "USD") {
-  if (!value) {
-    return { salaryMin: null, salaryMax: null, salaryCurrency: fallbackCurrency, salaryType: "UNSPECIFIED" as const };
-  }
-
-  const currency = value.includes("CA$") || value.includes("C$") ? "CAD" : value.includes("£") ? "GBP" : value.includes("€") ? "EUR" : fallbackCurrency;
-  const numbers = [...value.matchAll(/[\d,]+(?:\.\d+)?/g)]
-    .map((match) => Number(match[0].replace(/,/g, "")))
-    .filter((number) => Number.isFinite(number) && number > 0);
-
-  if (!numbers.length) {
-    return { salaryMin: null, salaryMax: null, salaryCurrency: currency, salaryType: "UNSPECIFIED" as const };
-  }
-
-  const type = /hour|hr\b|per hour/i.test(value)
-    ? "HOURLY" as const
-    : /day|daily/i.test(value)
-      ? "DAILY" as const
-      : /year|annual|annum/i.test(value)
-        ? "ANNUAL" as const
-        : "UNSPECIFIED" as const;
-
-  return {
-    salaryMin: Math.round(Math.min(...numbers) * 100),
-    salaryMax: Math.round(Math.max(...numbers) * 100),
-    salaryCurrency: currency,
-    salaryType: type,
-  };
+  return parseImportedSalary(value, fallbackCurrency);
 }
 
 function parseEmployment(value?: string) {
@@ -162,7 +155,10 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
   let imported = 0;
   let updated = 0;
   let skipped = 0;
+  let deduplicated = 0;
   let searches = 0;
+  const deadline = Date.now() + RUN_BUDGET_MS;
+  let budgetReached = false;
   const errors: string[] = [];
   const seenExternalIds = new Set<string>();
   const candidates: { externalId: string; title: string; data: Omit<Prisma.JobUncheckedCreateInput, "slug"> }[] = [];
@@ -175,7 +171,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     });
   } catch (error) {
     return {
-      dryRun, imported, updated, skipped, searches,
+      dryRun, imported, updated, skipped, deduplicated, searches,
       errors: [`Database trade lookup failed: ${error instanceof Error ? error.message : "Unknown error"}`],
     };
   }
@@ -209,7 +205,9 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
   ];
 
   for (const market of markets) {
+  if (budgetReached) break;
   for (const tradeConfig of importSearches) {
+    if (budgetReached) break;
     const tradeId = tradeConfig.tradeId;
 
     if (tradeConfig.kind === "trade" && !tradeId) {
@@ -221,6 +219,10 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
       // Each country has its own Jooble key and daily quota. Keep each key below
       // the documented 100 requests/day: 13 searches × at most 7 pages = 91 calls.
       for (let page = 1; page <= 7; page++) {
+      if (Date.now() >= deadline || candidates.length >= MAX_CANDIDATES_PER_RUN) {
+        budgetReached = true;
+        break;
+      }
       const response = await fetch(`https://${market.host}/api/${market.key}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -231,7 +233,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
           ResultOnPage: 50,
           companysearch: false,
         }),
-        signal: AbortSignal.timeout(20000),
+        signal: AbortSignal.timeout(Math.max(1, Math.min(20000, deadline - Date.now()))),
       });
 
       if (!response.ok) {
@@ -239,26 +241,38 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
         break;
       }
 
-      const payload = await response.json() as { jobs?: JoobleJob[]; totalCount?: number };
+      const payloadValue = await readBoundedJson(response, MAX_SOURCE_RESPONSE_BYTES, "Jooble API");
+      if (!payloadValue || typeof payloadValue !== "object" || Array.isArray(payloadValue)) {
+        throw new Error("Jooble returned an invalid page object.");
+      }
+      const payload = payloadValue as { jobs?: unknown; totalCount?: unknown };
+      if (payload.jobs !== undefined && !Array.isArray(payload.jobs)) throw new Error("Jooble returned an invalid jobs list.");
+      const pageJobs = Array.isArray(payload.jobs) ? payload.jobs : [];
+      if (pageJobs.length > MAX_JOBS_PER_PAGE) throw new Error("Jooble returned more than the requested 50 jobs per page.");
       searches++;
-      if (!payload.jobs?.length) break;
+      if (!pageJobs.length) break;
 
-      for (const item of payload.jobs || []) {
-        const title = cleanText(item.title || "");
-        const link = (item.link || "").trim();
+      for (const rawItem of pageJobs) {
+        if (!rawItem || typeof rawItem !== "object" || Array.isArray(rawItem)) {
+          skipped++;
+          continue;
+        }
+        const item = rawItem as JoobleJob;
+        const title = cleanText(typeof item.title === "string" ? item.title.slice(0, 140) : "");
+        const link = safeJobUrl(item.link);
 
-        if (!title || !link || !/^https?:\/\//i.test(link)) {
+        if (!title || !link) {
           skipped++;
           continue;
         }
 
-        const description = cleanText(item.snippet || "");
+        const description = cleanText(typeof item.snippet === "string" ? item.snippet.slice(0, 12000) : "");
         if (!description) {
           skipped++;
           continue;
         }
 
-        const updatedAt = item.updated ? new Date(item.updated) : new Date();
+        const updatedAt = typeof item.updated === "string" ? new Date(item.updated.slice(0, 80)) : new Date();
         const postedAt = Number.isNaN(updatedAt.getTime()) ? new Date() : updatedAt;
 
         if (postedAt.getTime() > Date.now() + 86400000 ||
@@ -288,11 +302,16 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
           continue;
         }
         const matchedTradeId = tradeConfig.kind === "trade" ? tradeMap.get(matchedTradeSlug || "") ?? null : null;
-        const location = parseLocation(item.location, market.country);
-        const salary = parseSalary(item.salary, market.currency);
-        const employmentType = parseEmployment(item.type);
-        const locationType: "REMOTE" | "ON_SITE" =
-          /remote/i.test(item.location || "") ? "REMOTE" : "ON_SITE";
+        const itemLocation = typeof item.location === "string" ? item.location.slice(0, 160) : "";
+        const location = parseLocation(itemLocation, market.country);
+        const salary = parseSalary(typeof item.salary === "string" ? item.salary.slice(0, 120) : undefined, market.currency);
+        const employmentType = parseEmployment(typeof item.type === "string" ? item.type.slice(0, 80) : undefined);
+        const locationType: "REMOTE" | "ON_SITE" = /remote/i.test(itemLocation) ? "REMOTE" : "ON_SITE";
+
+        if (candidates.length >= MAX_CANDIDATES_PER_RUN) {
+          budgetReached = true;
+          break;
+        }
 
         candidates.push({
           externalId,
@@ -301,7 +320,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
             title,
             description,
             companyId: null,
-            externalCompanyName: cleanText(item.company || "") || "Employer not listed",
+            externalCompanyName: cleanText(typeof item.company === "string" ? item.company.slice(0, 160) : "") || "Employer not listed",
             source: "JOOBLE",
             externalId,
             sourceUrl: link,
@@ -330,7 +349,8 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
           },
         });
       }
-      if (typeof payload.totalCount === "number" && page * 50 >= payload.totalCount) break;
+      if (candidates.length >= MAX_CANDIDATES_PER_RUN) budgetReached = true;
+      if (budgetReached || (typeof payload.totalCount === "number" && Number.isFinite(payload.totalCount) && page * MAX_JOBS_PER_PAGE >= payload.totalCount)) break;
       }
     } catch (error) {
       errors.push(`Jooble ${market.country} / ${tradeConfig.slug}: ${error instanceof Error ? error.message : "Unknown error"}`);
@@ -338,32 +358,71 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
   }
   }
 
+  if (budgetReached) errors.push("Jooble safety budget reached; remaining provider pages will be handled by the next scheduled run.");
+
   if (!candidates.length) {
-    return { dryRun, imported, updated, skipped, searches, markets: markets.map(({ country }) => country), errors };
+    return { dryRun, imported, updated, skipped, deduplicated, searches, markets: markets.map(({ country }) => country), errors };
   }
 
   let existingIds: Set<string>;
+  let preferredExternalIdByFingerprint: Map<string, string>;
 
   try {
+    // Compare new provider results with recent stored listings, not just exact
+    // Jooble URLs: the aggregator may return indistinguishable copies with
+    // different job IDs when the same search appears in multiple keyword feeds.
     const existingJobs = await db.job.findMany({
       where: {
         source: "JOOBLE",
-        externalId: { in: candidates.map((item) => item.externalId) },
+        isSeed: false,
+        postedAt: { gte: new Date(Date.now() - 30 * 86400000) },
       },
-      select: { externalId: true },
+      select: {
+        externalId: true,
+        title: true,
+        externalCompanyName: true,
+        country: true,
+        region: true,
+        city: true,
+        postedAt: true,
+        description: true,
+      },
+      orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
     });
 
     existingIds = new Set(existingJobs.map((job) => job.externalId).filter((id): id is string => Boolean(id)));
+    preferredExternalIdByFingerprint = new Map();
+    for (const job of existingJobs) {
+      if (!job.externalId) continue;
+      const fingerprint = jobFingerprint(job);
+      if (fingerprint && !preferredExternalIdByFingerprint.has(fingerprint)) {
+        preferredExternalIdByFingerprint.set(fingerprint, job.externalId);
+      }
+    }
   } catch (error) {
     errors.push(`Database existing-job lookup failed: ${error instanceof Error ? error.message : "Unknown error"}`);
     return {
       dryRun, imported: 0, updated: 0,
-      skipped, searches, markets: markets.map(({ country }) => country), failed: candidates.length, errors,
+      skipped, deduplicated, searches, markets: markets.map(({ country }) => country), failed: candidates.length, errors,
     };
   }
 
   for (const candidate of candidates) {
     const existing = existingIds.has(candidate.externalId);
+    const fingerprint = jobFingerprint(candidate.data);
+    const preferredExternalId = fingerprint ? preferredExternalIdByFingerprint.get(fingerprint) : undefined;
+
+    // Keep one deterministic record for an indistinguishable posting. This is
+    // deliberately conservative: different descriptions, employers, locations
+    // or posting days remain separate listings for manual/provider verification.
+    if (fingerprint && preferredExternalId && preferredExternalId !== candidate.externalId) {
+      deduplicated++;
+      skipped++;
+      continue;
+    }
+    if (fingerprint && !preferredExternalId) {
+      preferredExternalIdByFingerprint.set(fingerprint, candidate.externalId);
+    }
 
     if (dryRun) {
       if (existing) updated++;
@@ -393,5 +452,5 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     }
   }
 
-  return { dryRun, imported, updated, skipped, searches, markets: markets.map(({ country }) => country), errors };
+  return { dryRun, imported, updated, skipped, deduplicated, searches, markets: markets.map(({ country }) => country), errors };
 }

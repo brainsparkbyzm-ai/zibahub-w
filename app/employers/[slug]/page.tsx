@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 export default async function EmployerPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const company = await db.company.findFirst({ where: { slug, status: "PUBLISHED", isSeed: false }, include: { jobs: { where: { status: "ACTIVE" }, include: { company: true, trade: true } } } });
+  const company = await db.company.findFirst({ where: { slug, status: "PUBLISHED", isSeed: false }, include: { jobs: { where: { status: "ACTIVE", isSeed: false, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] }, include: { company: true, trade: true } } } });
   if (!company) notFound();
   return (
     <div className="shell page">

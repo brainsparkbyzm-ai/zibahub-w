@@ -61,7 +61,7 @@ export function JobList({ jobs }: { jobs: JobCard[] }) {
                     fontSize: 12,
                   }}
                 >
-                  {job.trade?.name || "Skilled Trade"}
+                  {job.trade?.name || "Industry role"}
                 </span>
 
                 <span style={{ fontSize: 12, color: "var(--muted)" }}>

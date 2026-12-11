@@ -16,6 +16,29 @@ export default async function GuidesPage({ searchParams }: { searchParams: Promi
       <h1 className="page-title">Guides</h1>
       <p>Use these guides to understand trade career options, compare training routes and prepare for the next step in your working life. Topics include career planning, trade skills, certification, pay, interviews, tools and apprenticeships.</p>
       <p>Requirements are not identical across the United States, the United Kingdom and Canada. Check the regulator or recognised industry body for the place where you plan to work, and use the <Link href="/trades">trade directory</Link>, <Link href="/apprenticeships">apprenticeship listings</Link> and <Link href="/salaries">salary context</Link> alongside each guide.</p>
+      <section className="prose" aria-labelledby="make-a-trade-career-plan">
+        <h2 id="make-a-trade-career-plan">Build a practical plan for your trade career</h2>
+        <p>Start by identifying the work you want to do and the environment that suits you. Residential repairs, commercial projects, industrial maintenance and new construction can involve different tools, schedules, safety requirements and experience. Compare the day-to-day duties in real vacancies rather than relying on a job title alone.</p>
+        <div className="grid-3">
+          <article className="card">
+            <h3>1. Understand entry requirements</h3>
+            <p>Check whether your chosen occupation requires an apprenticeship, recognised qualification, licence, safety training or documented experience. Rules can vary by country, state, province and trade, so confirm them with the relevant regulator or recognised training body.</p>
+            <Link href="/trades">Explore trade pathways</Link>
+          </article>
+          <article className="card">
+            <h3>2. Compare training routes</h3>
+            <p>Compare course content, practical hours, assessment, provider recognition, cost and the qualifications awarded. Ask how the training connects to local employer requirements before paying for a course or changing career direction.</p>
+            <Link href="/training">Explore training options</Link>
+          </article>
+          <article className="card">
+            <h3>3. Prepare for real vacancies</h3>
+            <p>Match your experience to the duties listed by employers. Check the work location, pay period, shift pattern, employment type, required certificates and application route. Keep your CV accurate and verify the vacancy before sharing personal documents.</p>
+            <Link href="/jobs">Browse skilled-trade jobs</Link>
+          </article>
+        </div>
+        <h3>Compare the full career picture</h3>
+        <p>Apprenticeships can combine supervised work with structured learning; experienced-worker routes may require evidence of prior skills or assessment. Pay figures also need context: compare the same currency and pay period, and check whether figures are hourly, annual, before tax or based on a particular region. Use ZibaHub's <Link href="/apprenticeships">apprenticeship directory</Link> and <Link href="/salaries">salary information</Link> as starting points, then confirm current details with the employer, training provider or official authority.</p>
+      </section>
       <div className="chips">{guideCategories.map((item) => <Link key={item} className="chip" href={`/guides?category=${encodeURIComponent(item)}`}>{item}</Link>)}</div>
       {!result.ok ? <DatabaseNotice /> : result.data.length === 0 ? (
         <>

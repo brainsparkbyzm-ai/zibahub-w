@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { hashToken } from "@/lib/password";
 import { AppError } from "@/lib/errors";
+import { readBoundedJson } from "@/lib/bounded-response";
 
 export async function rateLimit(key: string, limit: number, windowMs: number): Promise<number> {
   const now = new Date();
@@ -44,7 +45,7 @@ export async function rateLimit(key: string, limit: number, windowMs: number): P
     }
     let payload: { result?: number | string; error?: string };
     try {
-      const parsed: unknown = await response.json();
+      const parsed: unknown = await readBoundedJson(response, 4096, "Distributed rate limiter");
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid Redis response.");
       payload = parsed as { result?: number | string; error?: string };
     } catch {
@@ -54,7 +55,7 @@ export async function rateLimit(key: string, limit: number, windowMs: number): P
       throw new AppError(503, "rate_limiter_unavailable", "Security protection is temporarily unavailable. Please retry shortly.");
     }
     const count = Number(payload.result);
-    if (!Number.isFinite(count)) {
+    if (!Number.isSafeInteger(count) || count < 1) {
       throw new AppError(503, "rate_limiter_unavailable", "Security protection is temporarily unavailable. Please retry shortly.");
     }
     if (count > limit) {

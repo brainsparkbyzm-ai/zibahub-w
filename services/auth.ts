@@ -31,6 +31,9 @@ async function alertAdminsOfRepeatedLoginFailures() {
 
 export async function registerUser(input: z.infer<typeof registerSchema>, meta: { ip: string; userAgent: string | null }) {
   await rateLimit(`register:${meta.ip}`, 8, 60 * 60 * 1000);
+  if (input.role !== "USER" && input.role !== "EMPLOYER") {
+    throw new AppError(400, "invalid_role", "Choose a valid account type.");
+  }
   const email = input.email.trim().toLowerCase();
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) throw new AppError(409, "email_taken", "An account with that email already exists.");
@@ -54,7 +57,7 @@ export async function registerUser(input: z.infer<typeof registerSchema>, meta: 
 }
 
 export async function loginUser(input: z.infer<typeof loginSchema>, meta: { ip: string; userAgent: string | null }) {
-  const email = input.email.toLowerCase();
+  const email = input.email.trim().toLowerCase();
   const accountRateKey = `login-account:${hashToken(email)}`;
   await rateLimit(`login:${meta.ip}`, 12, 15 * 60 * 1000);
   const accountAttempts = await rateLimit(accountRateKey, 8, 15 * 60 * 1000);
@@ -67,6 +70,8 @@ export async function loginUser(input: z.infer<typeof loginSchema>, meta: { ip: 
   if (user.status !== "ACTIVE") throw new AppError(403, "suspended", "This account is suspended.");
   // The stored bucket key is hashed (and may live in Redis), so clear it through the shared limiter adapter.
   await clearRateLimit(accountRateKey).catch(() => undefined);
+  // Revoke any previous browser session before issuing a fresh identifier.
+  await clearSession();
   await createSession(user, meta);
   await audit(user.id, "user.login", "User", user.id);
   return { id: user.id, role: user.role };
@@ -90,6 +95,27 @@ async function issueVerification(userId: string, email: string) {
   return { sent: mail.sent, configured: emailConfig().configured, devLink: mail.sent ? null : link };
 }
 
+export async function issuePasswordResetToken(userId: string, tokenHash: string, expiresAt: Date) {
+  // Serialize reset-link issuance per account so concurrent requests cannot
+  // leave multiple unconsumed reset links active at the same time.
+  return db.$transaction(async (tx) => {
+    const lockedUsers = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE
+    `;
+    if (lockedUsers.length !== 1) {
+      throw new AppError(404, "not_found", "Account not found.");
+    }
+    const now = new Date();
+    await tx.passwordResetToken.updateMany({
+      where: { userId, usedAt: null },
+      data: { usedAt: now },
+    });
+    return tx.passwordResetToken.create({
+      data: { userId, tokenHash, expiresAt },
+    });
+  });
+}
+
 export async function requestPasswordReset(email: string, ip: string) {
   const normalizedEmail = email.trim().toLowerCase();
   await rateLimit(`reset:${ip}`, 6, 60 * 60 * 1000);
@@ -97,9 +123,7 @@ export async function requestPasswordReset(email: string, ip: string) {
   const user = await db.user.findUnique({ where: { email: normalizedEmail } });
   if (!user) return { sent: false, configured: emailConfig().configured, neutral: true };
   const token = randomToken();
-  await db.passwordResetToken.create({
-    data: { userId: user.id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + 1000 * 60 * 30) },
-  });
+  await issuePasswordResetToken(user.id, hashToken(token), new Date(Date.now() + 1000 * 60 * 30));
   const link = `${brand.url}/reset-password?token=${token}`;
   const mail = await sendTransactionalEmail({
     to: user.email,
@@ -121,6 +145,10 @@ export async function resetPassword(input: z.infer<typeof resetSchema>) {
       data: { usedAt: now },
     });
     if (consumed.count !== 1) throw new AppError(400, "invalid_token", "This reset link is invalid or expired.");
+    await tx.passwordResetToken.updateMany({
+      where: { userId: row.userId, id: { not: row.id }, usedAt: null },
+      data: { usedAt: now },
+    });
     await tx.user.update({ where: { id: row.userId }, data: { passwordHash } });
     await tx.session.deleteMany({ where: { userId: row.userId } });
   });
