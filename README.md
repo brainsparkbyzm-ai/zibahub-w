@@ -1,6 +1,6 @@
 # ZibaHub
 
-Production-oriented marketplace for skilled-trade jobs, apprenticeships, training, salaries, employers, and sponsored content across the United States, the United Kingdom, and Canada.
+Production-oriented marketplace for skilled-trade jobs, apprenticeships, training, salaries, employers, and sponsored content across the United States, the United Kingdom, Canada, Germany, and France.
 
 The brand name, colors, and metadata live in `config/brand.ts`.
 
