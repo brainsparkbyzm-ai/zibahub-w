@@ -1,6 +1,6 @@
 # ZibaHub API security review
 
-Review date: 2026-12-09  
+Review date: 2026-12-11  
 Branch: `security/defense-in-depth`  
 Scope: source-level review of the Next.js API route handlers and the job-feed ingestion paths.
 
@@ -8,7 +8,7 @@ This is an engineering review record, not a penetration-test certificate or a cl
 
 ## API inventory
 
-The automated tests in `tests/api-route-inventory.test.ts` track all 33 current route handlers and require every route to remain classified as either role/session protected or explicitly public/token-based with its expected abuse/signature controls. Any added, removed, or renamed route fails CI until it is reviewed and classified. Additional tests cover employer rate limits, property-level field allowlists, SSRF redirects, DB-backed owner scoping, concurrent PostgreSQL rate limiting, and authenticated HTTP authorization on the CI-only staging server.
+The automated tests in `tests/api-route-inventory.test.ts` track all 34 current route handlers and require every route to remain classified as either role/session protected or explicitly public/token-based with its expected abuse/signature controls. Any added, removed, or renamed route fails CI until it is reviewed and classified. Additional tests cover employer rate limits, property-level field allowlists, SSRF redirects, DB-backed owner scoping, concurrent PostgreSQL rate limiting, and authenticated HTTP authorization on the CI-only staging server.
 
 ## Risk mapping
 
@@ -18,11 +18,11 @@ The automated tests in `tests/api-route-inventory.test.ts` track all 33 current 
 | API2 Broken Authentication | Password hashing, random reset/verification tokens stored as hashes, session verification, secure production cookie migration, login session rotation, IP/account attempt limits. | Full authentication/session lifecycle tests against a configured Preview database and real email provider. |
 | API3 Broken Object Property Level Authorization | Zod allowlists and explicit field mapping are used for profile, company, job, alert, report and guest-post writes; employer-created jobs are forced to pending/free. Regression tests verify client-supplied role, status, tier, company/owner IDs and seed flags are stripped from job/profile/company input. | Property-by-property response and mutation tests for every remaining write route and sensitive response field. |
 | API4 Unrestricted Resource Consumption | Streaming request-body caps, IP/user rate limits, bounded query lengths, page cap, bounded provider and Redis response sizes, upstream timeouts, and fixed importer page/job/time budgets. CI tests 12 concurrent PostgreSQL fallback requests and verifies exactly five succeed under a limit of five. | 100/500/1000-user load testing; provision and verify distributed Redis in isolated staging. |
-| API5 Broken Function Level Authorization | A CI route matrix locks the intended role/session or public/token control for all 33 routes. Authenticated HTTP tests verify candidate denial of employer/admin actions, admin denial of employer-only candidate saving, employer denial of another company's job/application access, company ownership/moderation-field protection, suspended/admin candidate rejection, and per-user application/save/alert/notification isolation. Cron endpoints share constant-time secret authorization. | Full runtime role matrix for every handler and role, beyond the selected CI HTTP cases. |
+| API5 Broken Function Level Authorization | A CI route matrix locks the intended role/session or public/token control for all 34 routes. Authenticated HTTP tests verify candidate denial of employer/admin actions, admin denial of employer-only candidate saving, employer denial of another company's job/application access, company ownership/moderation-field protection, suspended/admin candidate rejection, and per-user application/save/alert/notification isolation. Cron endpoints share constant-time secret authorization. | Full runtime role matrix for every handler and role, beyond the selected CI HTTP cases. |
 | API6 Unrestricted Access to Sensitive Business Flows | Rate limits cover login, registration, reset, job applications, checkout, admin writes, candidate saves, job posting/edit/status changes, company-profile updates, alerts, profile updates and affiliate redirects. | Business-abuse tests for checkout, applications, alerts and employer workflow automation. |
 | API7 Server-Side Request Forgery | YubHub employer-description fetching uses HTTPS and an explicit host allowlist; redirects are manual and revalidated. It rejects credentialed URLs, non-standard ports, non-allowlisted hosts and redirect targets, and caps redirect hops. CI includes private-network and untrusted-redirect regression cases. | DNS rebinding/private-address resolution and network-egress verification still require isolated staging/infrastructure testing. |
 | API8 Security Misconfiguration | Per-request nonce CSP, secure response headers, HSTS, frame restrictions, secure host-only production session cookie and sanitized production errors. | Inspect deployed response headers and verify provider/Preview configuration; deployment is not production. |
-| API9 Improper Inventory Management | Automated route inventory test covers all current 33 route handlers. | Keep API inventory synchronized with deployed versions and any future external/legacy API hosts. |
+| API9 Improper Inventory Management | Automated route inventory test covers all current 34 route handlers. | Keep API inventory synchronized with deployed versions and any future external/legacy API hosts. |
 | API10 Unsafe Consumption of APIs | Jooble and YubHub responses are byte-bounded, time-bounded, parsed as JSON, shape-checked and processed under fixed job/page budgets. | Provider contract/failure tests and live Preview dry-runs. |
 
 ## Data integrity and loop controls
