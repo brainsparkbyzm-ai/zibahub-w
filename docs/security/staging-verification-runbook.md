@@ -43,7 +43,7 @@ It ramps 100, 500, then 1,000 concurrent clients, records status counts and p50/
 
 ## Remaining release gates
 
-- Complete route-by-route cross-account IDOR and role testing for all 33 handlers; inventory classification is not full coverage.
+- Complete route-by-route cross-account IDOR and role testing for all 34 handlers; inventory classification is not full coverage.
 - Complete property-level mutation and sensitive-response-field tests.
 - Test SSRF private/reserved IPs, DNS rebinding, redirect chains, and staging network egress.
 - Run dependency/secret scans and remediate actionable findings.
