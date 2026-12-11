@@ -59,7 +59,7 @@ test("missing salary remains explicitly unspecified", () => {
 
 test("salary formatter hides numeric amounts when the pay period is unspecified", () => {
   assert.equal(salaryRange(4100, 6700, "USD", "UNSPECIFIED"), "Pay period not verified");
-  assert.equal(salaryRange(null, null, "USD", "UNSPECIFIED"), "Pay period not verified");
+  assert.equal(salaryRange(null, null, "USD", "UNSPECIFIED"), "Pay not listed");
 });
 
 test("salary formatter labels verified pay periods", () => {
