@@ -22,7 +22,6 @@ const MAX_SOURCE_RESPONSE_BYTES = 2 * 1024 * 1024;
 const MAX_JOBS_PER_PAGE = 50;
 const MAX_CANDIDATES_PER_RUN = 500;
 const RUN_BUDGET_MS = 180_000;
-const MAX_DATABASE_SALARY_CENTS = 2_147_483_647;
 
 const INDUSTRIES = [
   { slug: "hotels", keyword: "hotel hospitality housekeeping front desk guest services hotel manager", titleRule: /\b(hotel|hospitality|housekeeping|front desk|concierge|guest services|room attendant|resort|hotel manager)\b/i },
