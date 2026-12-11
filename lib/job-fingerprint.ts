@@ -6,7 +6,7 @@ export type JobFingerprintInput = {
   country: string;
   region?: string | null;
   city?: string | null;
-  postedAt: Date | string;
+  postedAt?: Date | string | null;
   description: string;
 };
 
@@ -25,6 +25,7 @@ function normalize(value: string | null | undefined) {
  * to the same text listing; company, precise location, post date and body must
  * all match. A missing-employer placeholder is treated as a literal identity,
  * and is deduped only when the full normalized description also matches.
+ * Listings without a trustworthy posting date are deliberately not fingerprinted.
  */
 export function jobFingerprint(job: JobFingerprintInput): string | null {
   const title = normalize(job.title);
@@ -33,7 +34,6 @@ export function jobFingerprint(job: JobFingerprintInput): string | null {
   const region = normalize(job.region);
   const city = normalize(job.city);
   const description = normalize(job.description);
-  const postedAt = new Date(job.postedAt);
 
   if (
     title.length < 3 ||
@@ -41,10 +41,13 @@ export function jobFingerprint(job: JobFingerprintInput): string | null {
     !country ||
     (!city && !region) ||
     description.length < 60 ||
-    Number.isNaN(postedAt.getTime())
+    !job.postedAt
   ) {
     return null;
   }
+
+  const postedAt = new Date(job.postedAt);
+  if (Number.isNaN(postedAt.getTime())) return null;
 
   const identity = [
     title,
