@@ -15,3 +15,6 @@
 /* Final site-wide typography, contrast, responsive alignment and glow layer. */
 @import "../styles/high-contrast-alignment.css";
 @import "../styles/ambient-glow-polish.css";
+
+/* Approved reference redesign layer — intentionally last in cascade. */
+@import "../styles/reference-marketplace.css";
