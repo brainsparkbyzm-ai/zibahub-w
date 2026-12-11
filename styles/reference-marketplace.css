@@ -2,6 +2,35 @@
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
 
 :root {
+  --canvas: #ffffff;
+  --canvas-subtle: #f5f4f7;
+  --paper: #ffffff;
+  --ink: #292631;
+  --ink-secondary: #514d59;
+  --muted: #6f6b78;
+  --muted-light: #96919d;
+  --line: #e9e6ed;
+  --line-strong: #dcd6e2;
+  --amber: #82143f;
+  --amber-light: #f7dfe9;
+  --amber-deep: #590d31;
+  --amber-subtle: #fcecf3;
+  --amber-glow: rgba(130, 20, 63, .14);
+  --cyan: #9655ed;
+  --cyan-light: #b58af5;
+  --cyan-deep: #7040bd;
+  --cyan-subtle: #f1eaff;
+  --cyan-glow: rgba(150, 85, 237, .13);
+  --shadow-sm: 0 2px 8px rgba(41,38,49,.035);
+  --shadow-card: 0 10px 30px rgba(41,38,49,.07);
+  --shadow-hover: 0 16px 36px rgba(89,13,49,.12);
+  --shadow-float: 0 22px 48px rgba(41,38,49,.12);
+  --font-sans: "Manrope";
+  --font-display: "Manrope";
+}
+body.zh-app::before, body.zh-app::after { opacity: 0 !important; }
+
+:root {
   --zh-brand-burgundy: #82143f;
   --zh-brand-maroon: #590d31;
   --zh-brand-pink: #f7dfe9;
