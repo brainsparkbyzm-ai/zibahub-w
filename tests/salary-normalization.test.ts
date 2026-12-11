@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { parseImportedSalary } from "../lib/salary";
+import { salaryRange } from "../lib/format";
 
 test("hourly salaries retain their source period and currency", () => {
   assert.deepEqual(parseImportedSalary("CA$30 - CA$40 per hour", "CAD"), {
@@ -54,4 +55,14 @@ test("missing salary remains explicitly unspecified", () => {
     salaryCurrency: "EUR",
     salaryType: "UNSPECIFIED",
   });
+});
+
+test("salary formatter hides numeric amounts when the pay period is unspecified", () => {
+  assert.equal(salaryRange(4100, 6700, "USD", "UNSPECIFIED"), "Pay period not verified");
+  assert.equal(salaryRange(null, null, "USD", "UNSPECIFIED"), "Pay period not verified");
+});
+
+test("salary formatter labels verified pay periods", () => {
+  assert.equal(salaryRange(4100, 6700, "USD", "HOURLY"), "$41–$67/hr");
+  assert.equal(salaryRange(4100000, 6700000, "USD", "ANNUAL"), "$41,000–$67,000/yr");
 });
