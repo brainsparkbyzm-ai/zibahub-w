@@ -259,7 +259,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           const tradeAvailable = tradeSlug && (dryRun || tradeMap.has(tradeSlug));
           if (!title || !tradeSlug || !tradeAvailable || !link ||
               Number.isNaN(postedAt.getTime()) || postedAt.getTime() > now.getTime() + 86400000 ||
-              now.getTime() - postedAt.getTime() > 120 * 86400000 || !identifier) {
+              now.getTime() - postedAt.getTime() > 45 * 86400000 || !identifier) {
             skipped++;
             continue;
           }
