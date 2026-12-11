@@ -33,8 +33,19 @@ test("fingerprints remain distinct when company, location, posting day or job de
   assert.notEqual(jobFingerprint({ ...base, description: "Different skilled mechanical role carrying out separate maintenance duties and inspections." }), original);
 });
 
-test("fingerprints are skipped when the employer or source description is not reliable enough", () => {
-  assert.equal(jobFingerprint({ ...base, externalCompanyName: "Employer not listed" }), null);
+test("identical listings with an unknown-employer placeholder still fingerprint when the full description matches", () => {
+  const unknownEmployer = { ...base, externalCompanyName: "Employer not listed" };
+  const fingerprint = jobFingerprint(unknownEmployer);
+  assert.ok(fingerprint);
+  assert.equal(jobFingerprint({ ...unknownEmployer, title: "Industrial Millwright" }), fingerprint);
+  assert.notEqual(
+    jobFingerprint({ ...unknownEmployer, description: "A different maintenance role with different responsibilities, machinery, requirements and shift arrangements." }),
+    fingerprint,
+  );
+});
+
+test("fingerprints are skipped when essential source identity is missing", () => {
+  assert.equal(jobFingerprint({ ...base, externalCompanyName: "" }), null);
   assert.equal(jobFingerprint({ ...base, description: "A short description." }), null);
   assert.equal(jobFingerprint({ ...base, city: null, region: null }), null);
 });
