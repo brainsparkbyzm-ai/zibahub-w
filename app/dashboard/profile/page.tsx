@@ -21,7 +21,8 @@ export default async function ProfilePage() {
         <label>Years of experience<input name="experienceYears" type="number" defaultValue={user.experienceYears ?? ""} /></label>
         <label>Trade<select name="tradeId" defaultValue={user.tradeId || ""}><option value="">None</option>{trades.map((trade) => <option key={trade.id} value={trade.id}>{trade.name}</option>)}</select></label>
         <label>Skills, comma separated<input name="skills" defaultValue={user.skills.join(", ")} /></label>
-        <label>Resume / CV URL<input name="resumeUrl" type="url" placeholder="https://…" defaultValue={user.resumeUrl || ""} /></label>\n        <p>Use a secure HTTPS link to a resume you control. Direct file upload is not configured yet; check the link privacy settings before sharing it with employers.</p>
+        <label>Resume / CV URL<input name="resumeUrl" type="url" placeholder="https://…" defaultValue={user.resumeUrl || ""} /></label>
+        <p>Use a secure HTTPS link to a resume you control. Direct file upload is not configured yet; check the link privacy settings before sharing it with employers.</p>
       </ApiForm>
     </div>
   );
