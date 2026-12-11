@@ -23,7 +23,8 @@ function normalize(value: string | null | undefined) {
  * Fingerprint only indistinguishable provider copies. Pay is intentionally
  * excluded because aggregators may attach slightly different salary metadata
  * to the same text listing; company, precise location, post date and body must
- * all match. Unknown employers and very short descriptions are not deduped.
+ * all match. A missing-employer placeholder is treated as a literal identity,
+ * and is deduped only when the full normalized description also matches.
  */
 export function jobFingerprint(job: JobFingerprintInput): string | null {
   const title = normalize(job.title);
@@ -37,7 +38,6 @@ export function jobFingerprint(job: JobFingerprintInput): string | null {
   if (
     title.length < 3 ||
     !employer ||
-    employer === "employer not listed" ||
     !country ||
     (!city && !region) ||
     description.length < 60 ||
