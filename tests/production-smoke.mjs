@@ -150,6 +150,22 @@ await prisma.job.createMany({
   skipDuplicates: true,
 });
 
+const defaultJobsResponse = await get("/api/jobs?country=Canada");
+assert.equal(defaultJobsResponse.status, 200, "default trade jobs API should return HTTP 200");
+const defaultJobsBody = await defaultJobsResponse.json();
+const defaultJobSlugs = defaultJobsBody.data.jobs.map((job) => job.slug);
+for (const industrySlug of sectorFixtureSlugs.slice(0, 3)) {
+  assert.ok(!defaultJobSlugs.includes(industrySlug), "the default jobs API must not mix non-trade sector listings into skilled trades");
+}
+
+const unknownSectorResponse = await get("/api/jobs?country=Canada&sector=unknown");
+assert.equal(unknownSectorResponse.status, 200, "unknown sector query should remain a valid filtered request");
+const unknownSectorBody = await unknownSectorResponse.json();
+const unknownSectorSlugs = unknownSectorBody.data.jobs.map((job) => job.slug);
+for (const industrySlug of sectorFixtureSlugs.slice(0, 3)) {
+  assert.ok(!unknownSectorSlugs.includes(industrySlug), "an unknown sector must not bypass the default trade-only scope");
+}
+
 for (const [sector, expectedSlug] of [
   ["hotels", sectorFixtureSlugs[0]],
   ["grocery", sectorFixtureSlugs[1]],
