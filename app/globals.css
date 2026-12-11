@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
 @import "../styles/system.css";
 @import "../styles/home.css";
 @import "../styles/global-polish.css";
@@ -5,3 +7,4 @@
 @import "../styles/pearl-white.css";
 
 @import "../styles/local-design-overrides.css";
+@import "../styles/reference-marketplace.css";
