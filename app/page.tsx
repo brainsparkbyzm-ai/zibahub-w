@@ -243,6 +243,7 @@ function jobPhoto(name: string) {
 }
 
 function payLine(min: number | null, max: number | null, currency: string, type: string) {
+  if (type === "UNSPECIFIED") return "Pay period not verified";
   if (min == null && max == null) return "Pay not listed";
   const suffix = type === "HOURLY" ? "/ hour" : type === "DAILY" ? "/ day" : "/ year";
   if (min != null && max != null) return `${money(min, currency)} – ${money(max, currency)} ${suffix}`;
