@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
 import { uniqueSlug } from "@/lib/format";
 import { readBoundedJson, readBoundedText } from "@/lib/bounded-response";
+import { parseImportedSalary } from "@/lib/salary";
 
 const COUNTRIES = [
   { country: "Germany", code: "DE", currency: "EUR" },
@@ -158,23 +159,7 @@ function employmentType(value?: string | string[] | null) {
 }
 
 function salary(value: string | null | undefined, currency: string) {
-  if (!value) return { salaryMin: null, salaryMax: null, salaryCurrency: currency, salaryType: "UNSPECIFIED" as const };
-  const values = [...value.matchAll(/[\d,.]+\s*k?/gi)].map((match) => {
-    const raw = match[0].replace(/,/g, "").replace(/\s/g, "");
-    const multiplier = /k$/i.test(raw) ? 1000 : 1;
-    const number = Number(raw.replace(/k$/i, ""));
-    return Number.isFinite(number) ? Math.round(number * multiplier * 100) : null;
-  }).filter((item): item is number => item !== null && item > 0 && item <= MAX_DATABASE_SALARY_CENTS);
-  const salaryType = /hour|heure|stunde|\/h/i.test(value) ? "HOURLY" as const
-    : /day|jour|tag/i.test(value) ? "DAILY" as const
-    : /year|annuel|jährlich|jaehrlich|\/an/i.test(value) ? "ANNUAL" as const
-    : "UNSPECIFIED" as const;
-  return {
-    salaryMin: values.length ? Math.min(...values) : null,
-    salaryMax: values.length ? Math.max(...values) : null,
-    salaryCurrency: currency,
-    salaryType,
-  };
+  return parseImportedSalary(value, currency);
 }
 
 function locationType(job: YubHubJob): "REMOTE" | "HYBRID" | "ON_SITE" {
