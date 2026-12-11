@@ -8,7 +8,15 @@ export async function GET(request: Request) {
 
     const now = new Date();
     const tokenRetentionCutoff = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-    const [rateBuckets, sessions, resetTokens, verificationTokens] = await Promise.all([
+    const [rateBuckets, sessions, resetTokens, verificationTokens, expiredJobs] = await Promise.all([
+      db.job.updateMany({
+        where: {
+          status: "ACTIVE",
+          isSeed: false,
+          expiresAt: { lte: now },
+        },
+        data: { status: "EXPIRED" },
+      }),
       db.rateBucket.deleteMany({
         where: { windowStart: { lt: new Date(now.getTime() - 24 * 60 * 60 * 1000) } },
       }),
@@ -34,6 +42,7 @@ export async function GET(request: Request) {
     return Response.json({
       ok: true,
       deleted: {
+        expiredJobs: expiredJobs.count,
         rateLimitBuckets: rateBuckets.count,
         expiredSessions: sessions.count,
         oldPasswordResetTokens: resetTokens.count,
