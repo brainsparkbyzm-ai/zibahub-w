@@ -51,6 +51,18 @@ export default async function CountryJobsPage() {
         <h2>Explore France skilled-trades careers</h2>
         <p>Compare the employer, work location, pay currency, qualifications, employment type and application instructions on each listing. Requirements vary by role and location. Confirm right-to-work, licensing and certification requirements directly with the employer or relevant local authority before applying.</p>
       </section>
+      <section className="prose" aria-labelledby="france-qualifications">
+        <h2 id="france-qualifications">Check trade qualifications before applying in France</h2>
+        <p>Qualification requirements depend on the occupation. For a non-regulated profession, the prospective employer assesses the qualifications and professional level presented and may ask for a statement comparing a foreign diploma with the French education system. Regulated professions follow separate recognition rules, which can differ by profession and by where the qualification was awarded.</p>
+        <h3>Prepare a clear application</h3>
+        <ul>
+          <li>Describe the trade tasks you have carried out, the tools and systems you know, and the type of sites where you have worked.</li>
+          <li>Keep qualification certificates, apprenticeship records and evidence of relevant experience ready; arrange translations only where the employer or competent authority requires them.</li>
+          <li>Ask the employer which qualifications, safety training, language level and work-eligibility documents are required for the actual duties.</li>
+          <li>Compare the work location, hours, contract type, pay period and any travel or accommodation expectations before accepting an offer.</li>
+        </ul>
+        <p>For the official rules on foreign diplomas and professional recognition, consult <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F463" target="_blank" rel="noopener noreferrer">France's Service-Public guidance on recognising a foreign diploma</a>. Always check the route that applies to your profession rather than assuming that one document is accepted for every trade.</p>
+      </section>
     </div>
   );
 }
