@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
 /* Base tokens, reset and foundational components. */
 @import "../styles/system.css";
 
@@ -15,3 +17,6 @@
 /* Final site-wide typography, contrast, responsive alignment and glow layer. */
 @import "../styles/high-contrast-alignment.css";
 @import "../styles/ambient-glow-polish.css";
+
+/* Approved reference redesign layer — intentionally last in cascade. */
+@import "../styles/reference-marketplace.css";
