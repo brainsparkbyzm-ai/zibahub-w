@@ -48,4 +48,6 @@ test("fingerprints are skipped when essential source identity is missing", () =>
   assert.equal(jobFingerprint({ ...base, externalCompanyName: "" }), null);
   assert.equal(jobFingerprint({ ...base, description: "A short description." }), null);
   assert.equal(jobFingerprint({ ...base, city: null, region: null }), null);
+  assert.equal(jobFingerprint({ ...base, postedAt: undefined }), null);
+  assert.equal(jobFingerprint({ ...base, postedAt: null }), null);
 });
