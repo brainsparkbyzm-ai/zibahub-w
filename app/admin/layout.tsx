@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 
-const links = ["users","employers","jobs","applications","trades","categories","apprenticeships","training","courses","guides","articles","guest-posts","products","clicks","ads","reports","moderation","payments","subscriptions","notifications","seo","settings","audit","system-check"];
+const links = ["users","employers","jobs","duplicates","applications","trades","categories","apprenticeships","training","courses","guides","articles","guest-posts","products","clicks","ads","reports","moderation","payments","subscriptions","notifications","seo","settings","audit","system-check"];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
