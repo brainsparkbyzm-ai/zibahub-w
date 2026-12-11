@@ -119,3 +119,12 @@ export const reportSchema = z.object({
   reason: z.string().trim().min(3).max(80),
   details: z.string().max(1000).optional(),
 });
+
+
+export const supportMessageSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  email: z.string().trim().email().max(254),
+  topic: z.enum(["jobs", "candidate-account", "employer-account", "billing", "safety-report", "other"]),
+  message: z.string().trim().min(20).max(4000),
+  website: z.string().max(0).optional(),
+});
