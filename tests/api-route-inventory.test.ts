@@ -36,6 +36,7 @@ const EXPECTED_API_ROUTES = [
   "notifications/read/route.ts",
   "profile/route.ts",
   "search/route.ts",
+  "support/route.ts",
   "webhooks/stripe/route.ts",
 ] as const;
 
@@ -70,7 +71,6 @@ test("employer company and job edits enforce per-account write limits", () => {
   assert.match(companyRoute, /rateLimit\(\x60employer:company-profile:\x24\{user\.id\}\x60, 20, 60 \* 60 \* 1000\)/);
   assert.match(jobEditRoute, /rateLimit\(\x60employer:job-edit:\x24\{user\.id\}\x60, 20, 60 \* 60 \* 1000\)/);
 });
-
 
 const REQUIRED_ROUTE_GUARDS: Record<string, RegExp> = {
   "admin/route.ts": /requireRole\(\["ADMIN"\]\)/,
@@ -108,10 +108,11 @@ const PUBLIC_ROUTE_CONTROLS: Record<string, RegExp[]> = {
   "jobs/route.ts": [/rateLimit\(/, /FILTER_KEYS/],
   "newsletter/route.ts": [/rateLimit\(/, /z\.object/],
   "search/route.ts": [/rateLimit\(/, /globalSearch\(/],
+  "support/route.ts": [/rateLimit\(/, /supportMessageSchema\.safeParse/],
   "webhooks/stripe/route.ts": [/stripe\.webhooks\.constructEvent/],
 };
 
-test("all 33 routes have an explicit authorization or public-abuse-control classification", () => {
+test("all 34 routes have an explicit authorization or public-abuse-control classification", () => {
   const classifiedRoutes = [...Object.keys(REQUIRED_ROUTE_GUARDS), ...Object.keys(PUBLIC_ROUTE_CONTROLS)].sort();
   assert.deepEqual(classifiedRoutes, [...EXPECTED_API_ROUTES].sort(), "Every route must have exactly one security classification.");
 });
