@@ -9,7 +9,8 @@ export function money(cents: number | null | undefined, currency = "USD") {
 export function salaryRange(min?: number | null, max?: number | null, currency = "USD", type = "ANNUAL") {
   // Never show a numeric rate without its pay period. In particular, imported
   // records with UNSPECIFIED units must not look like plausible annual pay.
-  if (min == null && max == null) return "Pay not listed";\n  if (type === "UNSPECIFIED") return "Pay period not verified";
+  if (min == null && max == null) return "Pay not listed";
+  if (type === "UNSPECIFIED") return "Pay period not verified";
   const label = type === "HOURLY" ? "/hr" : type === "DAILY" ? "/day" : type === "ANNUAL" ? "/yr" : "";
   if (min != null && max != null) return `${money(min, currency)}–${money(max, currency)}${label}`;
   if (min != null) return `From ${money(min, currency)}${label}`;
