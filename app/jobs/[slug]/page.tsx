@@ -60,7 +60,7 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
   if (!result.data) notFound();
   const job = result.data;
   const employerName = job.externalCompanyName || job.company?.name || "Employer";
-  const hasSalary = job.salaryMin != null || job.salaryMax != null;
+  const hasUnverifiedSalary = job.salaryType === "UNSPECIFIED" && (job.salaryMin != null || job.salaryMax != null);\n  const hasSalary = job.salaryType !== "UNSPECIFIED" && (job.salaryMin != null || job.salaryMax != null);
   const jobDescriptionHtml = renderMarkdown(job.description);
   const salaryUnit = job.salaryType === "HOURLY"
     ? "HOUR"
@@ -146,7 +146,7 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
     <div className="shell page">
       {schema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} /> : null}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }} />
-      <p className="kicker">{job.trade?.name || "Trade role"}</p>
+      <p className="kicker">{job.trade?.name || "Industry role"}</p>
       <h1 className="page-title">{job.title}</h1>
       <p className="meta">
         {job.isSeed ? <SampleBadge /> : null}
@@ -159,7 +159,7 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
       <p><strong>{salaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryType)}</strong></p>
       <section className="card" aria-labelledby="role-details-title">
         <h2 id="role-details-title">Role details and application checks</h2>
-        <p>This listing is categorized as {job.trade?.name || job.title} in {[job.city, job.region, job.country].filter(Boolean).join(", ") || job.country}. The stated work arrangement is {titleCaseEnum(job.locationType)} and the employment type is {titleCaseEnum(job.employmentType)}. {hasSalary ? `Advertised pay: ${salaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryType)}.` : "Pay is not listed; confirm the rate, currency and pay frequency with the employer before accepting an offer."}</p>
+        <p>This listing is categorized {job.trade?.name ? `under the ${job.trade.name} trade` : "as an industry role"} in {[job.city, job.region, job.country].filter(Boolean).join(", ") || job.country}. The stated work arrangement is {titleCaseEnum(job.locationType)} and the employment type is {titleCaseEnum(job.employmentType)}. {hasSalary ? `Advertised pay: ${salaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryType)}.` : hasUnverifiedSalary ? "A numeric amount was supplied, but its pay period is missing or unverified, so the amount is withheld. Confirm the rate, currency and pay frequency with the employer before accepting an offer." : "Pay is not listed; confirm the rate, currency and pay frequency with the employer before accepting an offer."}</p>
         <p>Use the employer-provided description and requirements to confirm any required licence or certification, relevant experience, shift pattern, travel, tools and safety expectations. These details vary by employer and local rules; ZibaHub does not infer qualifications that are not stated in the listing. Check the application destination and closing date before sharing personal information.</p>
         {job.sourceUrl ? <p><a href={job.sourceUrl} target="_blank" rel="nofollow noopener noreferrer">View original job listing</a></p> : null}
       </section>
