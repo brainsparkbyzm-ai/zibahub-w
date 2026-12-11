@@ -346,7 +346,7 @@ const protectedRoutes = [
   "/employer/profile",
   "/employer/settings",
   "/admin",
-  ...["users","employers","jobs","applications","trades","categories","apprenticeships","training","courses","guides","articles","guest-posts","products","clicks","ads","reports","moderation","payments","subscriptions","notifications","seo","settings","audit","system-check"].map((section) => `/admin/${section}`),
+  ...["users","employers","jobs","duplicates","applications","trades","categories","apprenticeships","training","courses","guides","articles","guest-posts","products","clicks","ads","reports","moderation","payments","subscriptions","notifications","seo","settings","audit","system-check"].map((section) => `/admin/${section}`),
 ];
 for (const path of protectedRoutes) {
   const response = await get(path, { redirect: "manual" });
