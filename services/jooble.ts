@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { uniqueSlug } from "@/lib/format";
 import { readBoundedJson } from "@/lib/bounded-response";
+import { parseImportedSalary } from "@/lib/salary";
 
 const TRADES = [
   { slug: "electrician", keyword: "electrician" },
@@ -87,33 +88,7 @@ function cleanText(value: string): string {
 }
 
 function parseSalary(value?: string, fallbackCurrency = "USD") {
-  if (!value) {
-    return { salaryMin: null, salaryMax: null, salaryCurrency: fallbackCurrency, salaryType: "UNSPECIFIED" as const };
-  }
-
-  const currency = value.includes("CA$") || value.includes("C$") ? "CAD" : value.includes("£") ? "GBP" : value.includes("€") ? "EUR" : fallbackCurrency;
-  const numbers = [...value.matchAll(/[\d,]+(?:\.\d+)?/g)]
-    .map((match) => Number(match[0].replace(/,/g, "")))
-    .filter((number) => Number.isFinite(number) && number > 0 && number * 100 <= MAX_DATABASE_SALARY_CENTS);
-
-  if (!numbers.length) {
-    return { salaryMin: null, salaryMax: null, salaryCurrency: currency, salaryType: "UNSPECIFIED" as const };
-  }
-
-  const type = /hour|hr\b|per hour/i.test(value)
-    ? "HOURLY" as const
-    : /day|daily/i.test(value)
-      ? "DAILY" as const
-      : /year|annual|annum/i.test(value)
-        ? "ANNUAL" as const
-        : "UNSPECIFIED" as const;
-
-  return {
-    salaryMin: Math.round(Math.min(...numbers) * 100),
-    salaryMax: Math.round(Math.max(...numbers) * 100),
-    salaryCurrency: currency,
-    salaryType: type,
-  };
+  return parseImportedSalary(value, fallbackCurrency);
 }
 
 function parseEmployment(value?: string) {
