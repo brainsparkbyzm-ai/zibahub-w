@@ -16,7 +16,6 @@ const MAX_EMPLOYER_PAGE_BYTES = 256 * 1024;
 const MAX_SOURCE_PAGES_PER_RUN = 40;
 const MAX_MATCHED_JOBS_PER_RUN = 150;
 const RUN_BUDGET_MS = 45_000;
-const MAX_DATABASE_SALARY_CENTS = 2_147_483_647;
 
 const TRADE_RULES: Record<string, RegExp> = {
   electrician: /\b(electrician|electrical fitter|electrical technician|elektriker|elektroinstallateur|elektroniker|electricien|technicien electricite)\b/i,
