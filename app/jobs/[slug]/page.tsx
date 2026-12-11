@@ -60,7 +60,8 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
   if (!result.data) notFound();
   const job = result.data;
   const employerName = job.externalCompanyName || job.company?.name || "Employer";
-  const hasUnverifiedSalary = job.salaryType === "UNSPECIFIED" && (job.salaryMin != null || job.salaryMax != null);\n  const hasSalary = job.salaryType !== "UNSPECIFIED" && (job.salaryMin != null || job.salaryMax != null);
+  const hasUnverifiedSalary = job.salaryType === "UNSPECIFIED" && (job.salaryMin != null || job.salaryMax != null);
+  const hasSalary = job.salaryType !== "UNSPECIFIED" && (job.salaryMin != null || job.salaryMax != null);
   const jobDescriptionHtml = renderMarkdown(job.description);
   const salaryUnit = job.salaryType === "HOURLY"
     ? "HOUR"
