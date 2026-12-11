@@ -6,6 +6,8 @@ import { AppError } from "../lib/errors";
 import { clearRateLimit, rateLimit } from "../lib/rate-limit";
 import { findEmployerApplication, setEmployerJobStatus, updateEmployerJob } from "../services/jobs";
 import { jobSchema } from "../validation/content";
+import { issuePasswordResetToken, resetPassword } from "../services/auth";
+import { hashToken } from "../lib/password";
 
 const databaseReady = Boolean(process.env.DATABASE_URL);
 
@@ -126,5 +128,54 @@ test("PostgreSQL fallback rate limiter atomically enforces concurrent requests",
     assert.equal(attempts.filter((item) => item === "limited").length, 7);
   } finally {
     await clearRateLimit(key);
+  }
+});
+
+
+test("password reset issuance serializes concurrent links and password changes revoke every outstanding link", { skip: !databaseReady }, async () => {
+  const marker = randomUUID();
+  let userId: string | null = null;
+  try {
+    const user = await db.user.create({
+      data: {
+        email: `security-reset-${marker}@example.test`,
+        passwordHash: "test-only",
+        name: "Password Reset Test",
+        role: "USER",
+      },
+    });
+    userId = user.id;
+
+    const rawTokens = [randomUUID(), randomUUID()];
+    await Promise.all(rawTokens.map((token) =>
+      issuePasswordResetToken(user.id, hashToken(token), new Date(Date.now() + 30 * 60 * 1000))
+    ));
+
+    let tokenRows = await db.passwordResetToken.findMany({
+      where: { userId: user.id },
+    });
+    assert.equal(tokenRows.length, 2);
+    assert.equal(tokenRows.filter((row) => row.usedAt === null).length, 1,
+      "concurrent reset requests must leave only one active reset link");
+
+    const activeTokenRow = tokenRows.find((row) => row.usedAt === null);
+    assert.ok(activeTokenRow);
+    const activeToken = rawTokens.find((token) => hashToken(token) === activeTokenRow.tokenHash);
+    assert.ok(activeToken);
+
+    await resetPassword({ token: activeToken, password: "A-secure-test-password-2026!" });
+    tokenRows = await db.passwordResetToken.findMany({
+      where: { userId: user.id },
+    });
+    assert.ok(tokenRows.every((row) => row.usedAt !== null),
+      "successfully changing a password must revoke every outstanding reset link");
+
+    await assert.rejects(
+      () => resetPassword({ token: activeToken, password: "Another-secure-test-password-2026!" }),
+      (error: unknown) => error instanceof AppError && error.status === 400,
+      "a consumed reset link cannot be reused",
+    );
+  } finally {
+    if (userId) await db.user.delete({ where: { id: userId } });
   }
 });
