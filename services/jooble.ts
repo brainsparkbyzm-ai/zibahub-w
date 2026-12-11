@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { uniqueSlug } from "@/lib/format";
 import { readBoundedJson } from "@/lib/bounded-response";
 import { parseImportedSalary } from "@/lib/salary";
+import { jobFingerprint } from "@/lib/job-fingerprint";
 
 const TRADES = [
   { slug: "electrician", keyword: "electrician" },
@@ -154,6 +155,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
   let imported = 0;
   let updated = 0;
   let skipped = 0;
+  let deduplicated = 0;
   let searches = 0;
   const deadline = Date.now() + RUN_BUDGET_MS;
   let budgetReached = false;
@@ -169,7 +171,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     });
   } catch (error) {
     return {
-      dryRun, imported, updated, skipped, searches,
+      dryRun, imported, updated, skipped, deduplicated, searches,
       errors: [`Database trade lookup failed: ${error instanceof Error ? error.message : "Unknown error"}`],
     };
   }
@@ -359,31 +361,68 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
   if (budgetReached) errors.push("Jooble safety budget reached; remaining provider pages will be handled by the next scheduled run.");
 
   if (!candidates.length) {
-    return { dryRun, imported, updated, skipped, searches, markets: markets.map(({ country }) => country), errors };
+    return { dryRun, imported, updated, skipped, deduplicated, searches, markets: markets.map(({ country }) => country), errors };
   }
 
   let existingIds: Set<string>;
+  let preferredExternalIdByFingerprint: Map<string, string>;
 
   try {
+    // Compare new provider results with recent stored listings, not just exact
+    // Jooble URLs: the aggregator may return indistinguishable copies with
+    // different job IDs when the same search appears in multiple keyword feeds.
     const existingJobs = await db.job.findMany({
       where: {
         source: "JOOBLE",
-        externalId: { in: candidates.map((item) => item.externalId) },
+        isSeed: false,
+        postedAt: { gte: new Date(Date.now() - 30 * 86400000) },
       },
-      select: { externalId: true },
+      select: {
+        externalId: true,
+        title: true,
+        externalCompanyName: true,
+        country: true,
+        region: true,
+        city: true,
+        postedAt: true,
+        description: true,
+      },
+      orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
     });
 
     existingIds = new Set(existingJobs.map((job) => job.externalId).filter((id): id is string => Boolean(id)));
+    preferredExternalIdByFingerprint = new Map();
+    for (const job of existingJobs) {
+      if (!job.externalId) continue;
+      const fingerprint = jobFingerprint(job);
+      if (fingerprint && !preferredExternalIdByFingerprint.has(fingerprint)) {
+        preferredExternalIdByFingerprint.set(fingerprint, job.externalId);
+      }
+    }
   } catch (error) {
     errors.push(`Database existing-job lookup failed: ${error instanceof Error ? error.message : "Unknown error"}`);
     return {
       dryRun, imported: 0, updated: 0,
-      skipped, searches, markets: markets.map(({ country }) => country), failed: candidates.length, errors,
+      skipped, deduplicated, searches, markets: markets.map(({ country }) => country), failed: candidates.length, errors,
     };
   }
 
   for (const candidate of candidates) {
     const existing = existingIds.has(candidate.externalId);
+    const fingerprint = jobFingerprint(candidate.data);
+    const preferredExternalId = fingerprint ? preferredExternalIdByFingerprint.get(fingerprint) : undefined;
+
+    // Keep one deterministic record for an indistinguishable posting. This is
+    // deliberately conservative: different descriptions, employers, locations
+    // or posting days remain separate listings for manual/provider verification.
+    if (fingerprint && preferredExternalId && preferredExternalId !== candidate.externalId) {
+      deduplicated++;
+      skipped++;
+      continue;
+    }
+    if (fingerprint && !preferredExternalId) {
+      preferredExternalIdByFingerprint.set(fingerprint, candidate.externalId);
+    }
 
     if (dryRun) {
       if (existing) updated++;
@@ -413,5 +452,5 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     }
   }
 
-  return { dryRun, imported, updated, skipped, searches, markets: markets.map(({ country }) => country), errors };
+  return { dryRun, imported, updated, skipped, deduplicated, searches, markets: markets.map(({ country }) => country), errors };
 }
