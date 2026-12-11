@@ -23,8 +23,8 @@ export default async function DuplicateReviewPage() {
       MIN(j.title) AS title,
       COALESCE(NULLIF(MIN(c.name), ''), NULLIF(MIN(j."externalCompanyName"), ''), 'Employer not listed') AS employer,
       j.country AS country,
-      j.city AS city,
-      j.region AS region,
+      MIN(j.city) AS city,
+      MIN(j.region) AS region,
       j."postedAt"::date AS "postedOn",
       COUNT(*)::int AS "listingCount",
       COUNT(DISTINCT md5(j.description))::int AS "descriptionVariants",
@@ -35,8 +35,8 @@ export default async function DuplicateReviewPage() {
         CASE WHEN j."salaryMin" IS NULL THEN NULL ELSE (j."salaryMin" / 100.0)::text END,
         CASE WHEN j."salaryMax" IS NULL THEN NULL ELSE (j."salaryMax" / 100.0)::text END
       )) AS "payVariants",
-      ARRAY_AGG(j.slug ORDER BY j."postedAt" DESC) AS slugs,
-      ARRAY_AGG(j."sourceUrl" ORDER BY j."postedAt" DESC) AS "sourceUrls"
+      ARRAY_AGG(j.slug ORDER BY j."postedAt" DESC, j.id ASC) AS slugs,
+      ARRAY_AGG(j."sourceUrl" ORDER BY j."postedAt" DESC, j.id ASC) AS "sourceUrls"
     FROM "Job" j
     LEFT JOIN "Company" c ON c.id = j."companyId"
     WHERE
