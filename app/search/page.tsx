@@ -31,7 +31,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <button className="btn btn-amber" type="submit">Search</button>
         </form>
       </header>
-      {q.trim().length < 2 ? <EmptyState title="Start your search" body="Enter at least two characters to search published jobs, trades, apprenticeships, courses, guides and employers." href="/jobs" action="Browse all jobs" /> : !result || !result.ok ? <DatabaseNotice /> : (
+      {q.trim().length < 2 ? <EmptyState title="Start your search" body="Enter at least two characters to search published jobs, trades, apprenticeships, courses, guides and employers." href="/jobs" action="Browse all jobs" /> : !data ? <DatabaseNotice /> : (
         <>
           <nav className="zh-search-result-tabs" aria-label="Search result categories">
             {tabs.map(([id, label, count]) => <a key={id} href={`#${id}`}>{label} <b>{count}</b></a>)}
