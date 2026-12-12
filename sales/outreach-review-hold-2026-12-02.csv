@@ -1,0 +1,6 @@
+email,company,sent_date,issue,status,rule
+info@haroldbros.com,Harold Bros,2026-12-01,Message sent without opt-out language.,Review hold; no follow-up sent.,"Do not follow up until compliance review is complete and a lawful, verified contact route is confirmed."
+info@hexaservices.co.uk,Hexa Services,2026-12-01,Message sent without opt-out language.,Review hold; no follow-up sent.,"Do not follow up until compliance review is complete and a lawful, verified contact route is confirmed."
+info@gdl-electrical.co.uk,GDL Electrical,2026-12-01,Message sent without opt-out language.,Review hold; no follow-up sent.,"Do not follow up until compliance review is complete and a lawful, verified contact route is confirmed."
+admin@goindustries.ca,GO Industries,2026-12-01,Message sent without opt-out language.,Review hold; no follow-up sent.,"Do not follow up until compliance review is complete and a lawful, verified contact route is confirmed."
+enquiries@studleyltd.com,Studley Ltd,2026-12-01,Message sent without opt-out language; SMTP 550 5.7.1 High probability of spam.,Hard-bounce suppression and review hold.,Do not retry this address. Do not follow up until compliance review is complete and a new verified contact route is found.
