@@ -665,3 +665,70 @@ body.zh-app main .zh-post-job-page { width:100%; padding:0 0 50px; }
   .zh-job-wizard-form { padding:16px; }
   .zh-job-wizard-two-fields,.zh-job-review-list { grid-template-columns:1fr; }
 }
+
+
+/* Jobs marketplace: full-width dark search hero, filter rail and two-column listings. */
+body.zh-app main .jobs-page {
+  display:grid !important;
+  grid-template-columns:270px minmax(0,1fr);
+  align-items:start;
+  column-gap:20px;
+  row-gap:20px;
+}
+body.zh-app main .jobs-page > .jobs-hero { grid-column:1/-1; display:block; }
+.jobs-hero-copy { max-width:920px; }
+.jobs-hero-search {
+  display:grid; grid-template-columns:1.2fr 1fr 1fr auto; align-items:end; gap:9px;
+  max-width:1040px; margin-top:22px; padding:9px; border:1px solid rgba(255,255,255,.23);
+  border-radius:12px; background:rgba(255,255,255,.11); backdrop-filter:blur(9px);
+}
+.jobs-hero-search label { display:grid; gap:5px; padding:0 3px; color:#E8EDF5; font-size:9px; font-weight:750; text-transform:uppercase; letter-spacing:.04em; }
+.jobs-hero-search input,.jobs-hero-search select { width:100%; min-width:0; min-height:39px; border:1px solid #E4DED5 !important; border-radius:7px !important; background:#fff !important; color:#172033 !important; padding:8px 10px; font-size:11px; text-transform:none; }
+.jobs-hero-search .btn { min-height:39px; padding:0 14px; white-space:nowrap; font-size:11px; }
+body.zh-app main .jobs-page > .jobs-filter-panel {
+  grid-column:1; grid-row:2 / span 2; align-self:start; position:sticky; top:78px;
+  margin:0 !important; padding:16px !important; border:1px solid var(--zh-border) !important;
+  border-radius:14px !important; background:#fff !important; box-shadow:var(--zh-shadow-card) !important;
+}
+.jobs-filter-heading { align-items:flex-start !important; gap:8px !important; }
+.jobs-filter-heading h2 { font-size:17px !important; }
+.jobs-filter-heading p { font-size:11px !important; }
+.jobs-section-eyebrow { font-size:9px !important; }
+.jobs-reset-link { padding:6px 8px; font-size:10px; }
+.jobs-filter-form { grid-template-columns:1fr !important; gap:12px !important; }
+.jobs-field { gap:5px !important; font-size:11px !important; }
+.jobs-field input,.jobs-field select { min-height:35px !important; padding:7px 9px !important; font-size:11px !important; }
+.jobs-field-help { font-size:9px; }
+.jobs-filter-footer { display:grid; gap:10px; }
+.jobs-filter-actions { display:grid; grid-template-columns:1fr; }
+.jobs-filter-actions .btn { min-height:36px; font-size:11px; }
+body.zh-app main .jobs-page > .jobs-results,
+body.zh-app main .jobs-page > .jobs-empty-wrap,
+body.zh-app main .jobs-page > .notice,
+body.zh-app main .jobs-page > .error-box { grid-column:2; min-width:0; }
+.jobs-results-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:14px; }
+.jobs-results-heading h2 { font-size:21px !important; }
+.jobs-results-heading p { font-size:11px !important; }
+.jobs-page-size { color:#8992A0; font-size:10px; }
+body.zh-app main .jobs-page .job-card-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+.jobs-pagination { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:18px 0; }
+.jobs-pagination .btn { min-height:34px; padding:0 11px; font-size:11px; }
+.jobs-page .jobs-country-link { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+.jobs-page .jobs-country-link a { color:#FBD8BD; border-color:rgba(255,255,255,.2); background:rgba(255,255,255,.08); }
+@media (max-width: 1050px) {
+  body.zh-app main .jobs-page { grid-template-columns:240px minmax(0,1fr); gap:14px; }
+  body.zh-app main .jobs-page .job-card-grid { grid-template-columns:1fr !important; }
+  .jobs-hero-search { grid-template-columns:1fr 1fr; }
+}
+@media (max-width: 760px) {
+  body.zh-app main .jobs-page { grid-template-columns:1fr; }
+  body.zh-app main .jobs-page > .jobs-hero,
+  body.zh-app main .jobs-page > .jobs-filter-panel,
+  body.zh-app main .jobs-page > .jobs-results,
+  body.zh-app main .jobs-page > .jobs-empty-wrap,
+  body.zh-app main .jobs-page > .notice,
+  body.zh-app main .jobs-page > .error-box { grid-column:1; grid-row:auto; }
+  body.zh-app main .jobs-page > .jobs-filter-panel { position:static; }
+  .jobs-hero-search { grid-template-columns:1fr; }
+  body.zh-app main .jobs-page .job-card-grid { grid-template-columns:1fr !important; }
+}
