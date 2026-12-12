@@ -269,7 +269,7 @@ test("load-test runner refuses missing approval, Production hosts, shared Vercel
   assert.match(production.stderr, /Production hosts are not permitted/);
 
   const sharedVercelHost = run({
-    LOAD_TEST_BASE_URL: "https://staging-zibahub.vercel.app",
+    LOAD_TEST_BASE_URL: "https://staging.zibahub.vercel.app",
     CONFIRM_STAGING_LOAD_TEST: "YES",
   });
   assert.notEqual(sharedVercelHost.status, 0);
