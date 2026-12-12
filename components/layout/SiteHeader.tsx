@@ -33,7 +33,7 @@ export async function SiteHeader() {
             <HeartIcon />
             <span>Saved</span>
           </Link>
-          {user ? <Link className="zh-account-link" href={accountHref}>{accountLabel}</Link> : <Link className="zh-signin" href="/sign-in">Sign In</Link>}
+          {user ? <Link className="zh-account-link" href={accountHref}>{accountLabel}</Link> : <><Link className="zh-signup" href="/sign-up">Sign Up</Link><Link className="zh-signin" href="/sign-in">Sign In</Link></>}
           <Link className="zh-post" href={postJobHref}>Post a Job</Link>
           <MobileNav signedIn={Boolean(user)} accountHref={accountHref} accountLabel={accountLabel} postJobHref={postJobHref} />
         </div>
