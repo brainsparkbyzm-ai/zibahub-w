@@ -41,9 +41,10 @@ The automated tests in `tests/api-route-inventory.test.ts` track all 34 current 
 
 - The full npm dependency tree passed `npm audit --audit-level=low` with 0 reported vulnerabilities on the last fully verified security PR head.
 - CI repeats the audit on every push and pull request.
-- CodeQL analyzes JavaScript/TypeScript with the extended security query suite on pushes, pull requests and a weekly schedule. The initial CodeQL run for the current head is still in progress.
-- Dependency Review checks new pull-request dependencies for High/Critical advisories; Dependabot checks npm and GitHub Actions weekly.
-- Automated scans do not replace secret scanning configuration or independent penetration testing.
+- CodeQL analyzes JavaScript/TypeScript with the extended security query suite on pushes, pull requests and a weekly schedule. The CodeQL scan passed on the preceding verified head; the latest scan is running.
+- The full npm audit runs on every push and PR and is repeated in a dedicated dependency-audit workflow; the last completed full audit found 0 vulnerabilities.
+- The GitHub Dependency Review action was not usable because repository Dependency Graph is disabled. The replacement npm audit check is active; enable Dependency Graph in repository Settings to restore GitHub's diff-based Dependency Review feature.
+- Dependabot checks npm and GitHub Actions weekly. Automated scans do not replace secret scanning configuration or independent penetration testing.
 
 ## Infrastructure snapshot (12 December 2026)
 

@@ -46,7 +46,7 @@ It ramps 100, 500, then 1,000 concurrent clients, records status counts and p50/
 - Complete route-by-route cross-account IDOR and role testing for all 34 handlers; inventory classification is not full coverage.
 - Complete property-level mutation and sensitive-response-field tests.
 - Test SSRF private/reserved IPs, DNS rebinding, redirect chains, and staging network egress.
-- Keep CodeQL, Dependency Review, Dependabot and npm audit checks passing; enable GitHub secret scanning/push protection in repository settings when available and review any findings.
+- Keep CodeQL, the dedicated npm dependency audit, Dependabot and CI checks passing. Enable Dependency Graph in repository settings if GitHub's diff-based Dependency Review is desired; enable secret scanning/push protection in repository settings when available and review findings.
 - Complete independent penetration testing and retest.
 - Complete mobile/tablet and end-to-end regression testing.
 - Review WAF logs before enforcement changes; do not change project-wide firewall rules without separate approval.
