@@ -111,7 +111,7 @@ export async function globalSearch(q: string, country?: string) {
     }),
     db.trade.findMany({ where: { status: "PUBLISHED", name: contains }, take: 6 }),
     db.apprenticeship.findMany({ where: { status: "PUBLISHED", isSeed: false, title: contains, ...(marketContains ? { country: marketContains } : {}) }, take: 6 }),
-    db.course.findMany({ where: { status: "PUBLISHED", isSeed: false, title: contains, ...(marketContains ? { country: marketContains } : {}) }, take: 6 }),
+    db.course.findMany({ where: { status: "PUBLISHED", isSeed: false, title: contains, ...(marketContains ? { country: marketContains } : {}) }, include: { provider: true }, take: 6 }),
     db.guide.findMany({ where: { status: "PUBLISHED", isSeed: false, title: contains }, take: 6 }),
     db.company.findMany({ where: { status: "PUBLISHED", isSeed: false, name: contains, ...(marketContains ? { country: marketContains } : {}) }, take: 6 }),
   ]);
