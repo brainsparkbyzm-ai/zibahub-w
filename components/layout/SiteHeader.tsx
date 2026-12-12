@@ -2,16 +2,7 @@ import Link from "next/link";
 import { LogoMark, Wordmark } from "@/components/brand/Logo";
 import { getCurrentUser } from "@/lib/session";
 import { MobileNav } from "@/components/layout/MobileNav";
-
-const links = [
-  { href: "/jobs", label: "Jobs" },
-  { href: "/industries", label: "Industries" },
-  { href: "/trades", label: "Trades" },
-  { href: "/apprenticeships", label: "Apprenticeships" },
-  { href: "/salaries", label: "Salaries" },
-  { href: "/training", label: "Training" },
-  { href: "/guides", label: "Guides" },
-];
+import { PrimaryNav } from "@/components/layout/PrimaryNav";
 
 export async function SiteHeader() {
   let user: Awaited<ReturnType<typeof getCurrentUser>> = null;
@@ -32,11 +23,7 @@ export async function SiteHeader() {
           <LogoMark size={30} />
           <Wordmark tagline={false} />
         </Link>
-        <nav className="zh-nav-links zh-primary-nav" aria-label="Primary">
-          {links.map((item) => (
-            <Link key={item.href} href={item.href}>{item.label}</Link>
-          ))}
-        </nav>
+        <PrimaryNav />
         <div className="zh-nav-actions zh-header-actions">
           <Link className="zh-tool" href="/search" aria-label="Search">
             <SearchIcon />
