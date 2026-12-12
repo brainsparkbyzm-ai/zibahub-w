@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
@@ -384,7 +385,7 @@ for (const path of missingContentRoutes) {
 const smokeCandidateEmail = "ci-smoke-candidate@example.invalid";
 const smokeEmployerEmail = "ci-smoke-employer@example.invalid";
 const smokeAdminEmail = "ci-smoke-admin@example.invalid";
-const smokeAdminPassword = "StrongPass123";
+const smokePassword = randomBytes(32).toString("base64url");
 const smokeAccounts = [];
 
 const candidateRegistration = await get("/api/auth/register", {
@@ -393,7 +394,7 @@ const candidateRegistration = await get("/api/auth/register", {
   body: JSON.stringify({
     name: "CI Smoke Candidate",
     email: smokeCandidateEmail,
-    password: "StrongPass123",
+    password: smokePassword,
     role: "USER",
   }),
 });
@@ -411,7 +412,7 @@ smokeAccounts.push(candidate.id);
 const candidateLogin = await get("/api/auth/login", {
   method: "POST",
   headers: { "content-type": "application/json", origin: baseUrl },
-  body: JSON.stringify({ email: smokeCandidateEmail, password: "StrongPass123" }),
+  body: JSON.stringify({ email: smokeCandidateEmail, password: smokePassword }),
 });
 assert.equal(candidateLogin.status, 200, "registered candidate should be able to sign in");
 assert.equal((await candidateLogin.json()).ok, true, "candidate login should return a successful result");
@@ -432,7 +433,7 @@ const employerRegistration = await get("/api/auth/register", {
   body: JSON.stringify({
     name: "CI Smoke Employer",
     email: smokeEmployerEmail,
-    password: "StrongPass123",
+    password: smokePassword,
     role: "EMPLOYER",
     companyName: "CI Smoke Trades Ltd",
   }),
@@ -453,7 +454,7 @@ smokeAccounts.push(employer.id);
 const employerLogin = await get("/api/auth/login", {
   method: "POST",
   headers: { "content-type": "application/json", origin: baseUrl },
-  body: JSON.stringify({ email: smokeEmployerEmail, password: "StrongPass123" }),
+  body: JSON.stringify({ email: smokeEmployerEmail, password: smokePassword }),
 });
 assert.equal(employerLogin.status, 200, "registered employer should be able to sign in");
 const employerLoginBody = await employerLogin.json();
@@ -566,7 +567,7 @@ const csrfRejected = await get("/api/auth/register", {
     "content-type": "application/json",
     origin: "https://evil.example",
   },
-  body: JSON.stringify({ name: "Smoke Test", email: "smoke@example.com", password: "StrongPass123", role: "USER" }),
+  body: JSON.stringify({ name: "Smoke Test", email: "smoke@example.com", password: smokePassword, role: "USER" }),
 });
 assert.equal(csrfRejected.status, 403, "registration should reject cross-origin requests");
 

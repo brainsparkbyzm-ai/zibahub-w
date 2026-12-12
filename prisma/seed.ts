@@ -21,7 +21,10 @@ async function main() {
     throw new Error("Refusing to seed production. Set ALLOW_SEED=true only if you intend to load sample records.");
   }
   const email = process.env.SEED_ADMIN_EMAIL || "admin@zibahub.example";
-  const password = process.env.SEED_ADMIN_PASSWORD || "ZibaHub-Dev-Admin-2026!";
+  const password = process.env.SEED_ADMIN_PASSWORD;
+  if (!password || password.length < 16) {
+    throw new Error("SEED_ADMIN_PASSWORD must be set to a unique value of at least 16 characters before seeding.");
+  }
   const passwordHash = await bcrypt.hash(password, 12);
   const admin = await db.user.upsert({
     where: { email },
