@@ -850,3 +850,27 @@ body.zh-app .zh-primary-nav a[aria-current="page"]::after { content:""; position
 @media (max-width: 900px) {
   body.zh-app .zh-menu { display:inline-flex !important; align-items:center; justify-content:center; }
 }
+
+
+/* Employer FAQ and published company directory on the employer landing route. */
+.zh-employer-faq { width:min(900px,calc(100% - 40px)); margin:44px auto; }
+.zh-employer-faq .zh-section-heading { text-align:center; }
+.zh-employer-faq details { border-bottom:1px solid var(--zh-border); background:#fff; }
+.zh-employer-faq details:first-of-type { border-top:1px solid var(--zh-border); }
+.zh-employer-faq summary { padding:15px 5px; color:var(--zh-navy-900); font-size:13px; font-weight:750; cursor:pointer; list-style:none; }
+.zh-employer-faq summary::-webkit-details-marker { display:none; }
+.zh-employer-faq summary::after { content:"⌄"; float:right; color:var(--zh-orange-600); font-size:18px; }
+.zh-employer-faq details[open] summary::after { content:"⌃"; }
+.zh-employer-faq details p { padding:0 5px 15px; margin:0; font-size:12px; }
+.zh-employer-directory { width:min(1200px,calc(100% - 40px)); margin:46px auto 0; }
+.zh-employer-directory-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.zh-employer-directory-card { display:flex; align-items:center; gap:12px; padding:15px; border:1px solid var(--zh-border); border-radius:12px; background:#fff; box-shadow:var(--zh-shadow-card); }
+.zh-employer-directory-mark { flex:0 0 42px; display:grid; place-items:center; width:42px; height:42px; border-radius:10px; color:#fff; background:linear-gradient(135deg,#F97316,#D95D0A); font-size:18px; font-weight:850; }
+.zh-employer-directory-card h3 { margin:0 0 4px; font-size:13px; }
+.zh-employer-directory-card h3 a { color:var(--zh-navy-900); text-decoration:none; }
+.zh-employer-directory-card p { margin:0 0 3px; font-size:10px; }
+.zh-employer-directory-card small { color:#7B8492; font-size:9px; }
+.zh-employer-directory-link { text-align:right; margin-top:16px; font-size:11px; }
+.zh-employer-directory-link a { color:var(--zh-orange-600); font-weight:750; text-decoration:none; }
+@media (max-width: 900px) { .zh-employer-directory-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width: 600px) { .zh-employer-directory-grid { grid-template-columns:1fr; } }
