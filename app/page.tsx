@@ -32,7 +32,7 @@ const guideCards = [
 
 export default async function HomePage() {
   const result = await load(homeData);
-  const jobs = result.ok ? result.data.jobs.slice(0, 4) : [];
+  const jobs = result.ok ? result.data.jobs.slice(0, 3) : [];
   const trades = result.ok && result.data.trades.length ? result.data.trades.slice(0, 6) : null;
   const guides = result.ok && result.data.guides.length ? result.data.guides.slice(0, 3) : null;
   const highlights = result.ok ? result.data.highlights : null;
@@ -42,8 +42,8 @@ export default async function HomePage() {
       <section className="zh-hero">
         <div className="zh-hero-copy">
           <p className="zh-region"><span className="zh-bolt">ϟ</span> Build Your Skilled Career with ZibaHub</p>
-          <h1>Skilled Trades Jobs<br/>for a <em>Better Tomorrow</em></h1>
-          <p className="zh-lede">Discover top job opportunities, grow your skills, and build a rewarding career in skilled trades worldwide.</p>
+          <h1>Skilled trades.<br/><em>Brighter futures.</em></h1>
+          <p className="zh-lede">Find your path, compare salaries, and discover trade jobs, apprenticeships and training across the US, Canada, UK and Europe.</p>
           <form className="zh-search" action="/jobs">
             <label>
               <Briefcase />
@@ -185,7 +185,7 @@ export default async function HomePage() {
           <Link href="/guides">Read all guides <span aria-hidden="true">→</span></Link>
         </div>
         <div className="zh-guides zh-guides-grid">
-          {(guides ? guides.map((guide) => ({ kicker: guide.category, title: guide.title, image: guideCards[0].image, href: `/guides/${guide.slug}` })) : guideCards).map((guide) => (
+          {(guides ? guides.map((guide, index) => ({ kicker: guide.category, title: guide.title, image: guideCards[index % guideCards.length].image, href: `/guides/${guide.slug}` })) : guideCards).map((guide) => (
             <Link key={guide.title} href={guide.href} className="zh-guide">
               <Image src={guide.image} alt="" width={480} height={240} />
               <small>{guide.kicker}</small>
