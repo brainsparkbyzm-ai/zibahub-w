@@ -1,64 +1,63 @@
 import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Hire Skilled Tradespeople | Employer Recruitment",
-  description: "Create a ZibaHub employer profile and submit electrician, HVAC, plumbing, welding and construction vacancies for review.",
+export const metadata = pageMeta({
+  title: "Hire Skilled Tradespeople | Employer Recruitment",
+  description: "Create an employer profile and submit electrician, HVAC, plumbing, welding and construction vacancies for review on ZibaHub.",
   path: "/for-employers",
 });
 
+const benefits = [
+  ["Trade-focused discovery", "Publish roles in skilled-trade categories so candidates can find opportunities relevant to their work."],
+  ["Company presence", "Create a company profile with your website, location and hiring information."],
+  ["Application management", "Review applications and manage job activity through your employer workspace."],
+];
+
+const steps = [
+  ["01", "Create your account", "Register an employer account and provide your company details."],
+  ["02", "Build your company profile", "Add your location, website and a clear description of your business."],
+  ["03", "Publish a job for review", "Submit the trade, location, pay and application details for moderation."],
+];
+
 export default function ForEmployersPage() {
   return (
-    <main className="shell page">
-      <h1 className="page-title">Hire skilled tradespeople with ZibaHub</h1>
-      <p>
-        ZibaHub is building a focused careers platform for employers hiring across
-        electrical, HVAC, plumbing, welding, construction, maintenance and related trades.
-        Set up your company profile and submit genuine vacancies for review.
-      </p>
+    <main className="zh-employer-page">
+      <header className="zh-employer-hero">
+        <div className="zh-employer-hero-inner">
+          <p className="kicker">Home / For Employers</p>
+          <h1>Hire Skilled<br/><em>Talent Faster.</em></h1>
+          <p>Connect with tradespeople across the US, UK, Canada and Europe. Publish genuine vacancies and manage your hiring activity on ZibaHub.</p>
+          <div className="zh-employer-actions">
+            <Link className="btn btn-amber" href="/employer/jobs/new">Post a Job</Link>
+            <Link className="zh-outline-light" href="/contact">Contact ZibaHub</Link>
+          </div>
+          <div className="zh-employer-proof"><span>Trade-specific categories</span><span>Company profiles</span><span>Job review workflow</span></div>
+        </div>
+      </header>
 
-      <section className="card" aria-labelledby="employer-start">
-        <h2 id="employer-start">Get your company started</h2>
-        <ol>
-          <li>Create an employer account and provide your company details.</li>
-          <li>Complete your company profile with your website, location and hiring information.</li>
-          <li>Submit a vacancy with a clear role, trade, location, pay details where available and a working application route.</li>
-          <li>Company profiles and vacancies may require moderation before they appear publicly.</li>
-        </ol>
-        <p>
-          <Link className="btn btn-amber" href="/sign-up">Create employer account</Link>
-          {" "}
-          <Link href="/employer/profile">Already registered? Complete company profile</Link>
-        </p>
+      <section className="zh-employer-section">
+        <div className="zh-section-heading"><h2>Why Employers Choose ZibaHub</h2><p>Tools for hiring teams recruiting in skilled trades.</p></div>
+        <div className="zh-employer-benefits">
+          {benefits.map(([title, description], index) => <article key={title}><span>{["01","02","03"][index]}</span><h3>{title}</h3><p>{description}</p></article>)}
+        </div>
       </section>
 
-      <section aria-labelledby="employer-why">
-        <h2 id="employer-why">Built around skilled-trade hiring</h2>
-        <ul>
-          <li>Trade-focused categories for roles such as electrician, HVAC technician, plumber and welder.</li>
-          <li>Company profile fields for website, location, company size and description.</li>
-          <li>Job submission through an employer account, with a review step before public publication.</li>
-          <li>Public employer and vacancy pages to help candidates understand the opportunity.</li>
-        </ul>
+      <section className="zh-employer-how">
+        <div className="zh-section-heading"><h2>How It Works</h2><p>A straightforward path from company registration to a reviewed job listing.</p></div>
+        <div className="zh-employer-steps">
+          {steps.map(([number, title, description]) => <article key={number}><strong>{number}</strong><h3>{title}</h3><p>{description}</p></article>)}
+        </div>
       </section>
 
-      <section aria-labelledby="employer-quality">
-        <h2 id="employer-quality">What to include in a strong vacancy</h2>
-        <ul>
-          <li>Exact trade, job title, work location and employment type.</li>
-          <li>Required experience, licences, tickets or certifications for that jurisdiction.</li>
-          <li>Pay range and pay period where possible, plus hours, overtime and travel expectations.</li>
-          <li>Clear responsibilities, safety expectations and a working application destination.</li>
-        </ul>
+      <section className="zh-employer-pricing">
+        <div><span className="zh-guide-label">Employer solutions</span><h2>Choose the right way to reach trade talent.</h2><p>Review the currently configured posting and visibility options before you publish a vacancy.</p></div>
+        <Link className="btn btn-amber" href="/pricing">View employer pricing</Link>
       </section>
 
-      <section aria-labelledby="employer-membership">
-        <h2 id="employer-membership">Recruitment packages</h2>
-        <p>
-          Start with a free job submission. Featured and Premium visibility upgrades are
-          available as one-time payments for eligible published jobs. See the current
-          configured prices and how approval works on our public pricing page.
-        </p>
-        <p><Link href="/pricing">View employer pricing</Link> · <Link href="/sign-up">Start employer registration</Link></p>
+      <section className="zh-employer-final">
+        <h2>Ready to build your crew?</h2>
+        <p>Set up your company profile and submit your first skilled-trade vacancy.</p>
+        <div><Link className="btn btn-amber" href="/employer/jobs/new">Post a Job Now</Link><Link className="zh-outline-light" href="/employers">Explore Employers</Link></div>
       </section>
     </main>
   );
