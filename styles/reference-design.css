@@ -874,3 +874,28 @@ body.zh-app .zh-primary-nav a[aria-current="page"]::after { content:""; position
 .zh-employer-directory-link a { color:var(--zh-orange-600); font-weight:750; text-decoration:none; }
 @media (max-width: 900px) { .zh-employer-directory-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width: 600px) { .zh-employer-directory-grid { grid-template-columns:1fr; } }
+
+
+.zh-dashboard-applications { margin-top:20px; }
+.zh-dashboard-section-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
+.zh-dashboard-section-heading h2 { margin:0; font-size:19px; }
+.zh-dashboard-section-heading > a { color:var(--zh-orange-600); font-size:11px; font-weight:750; text-decoration:none; white-space:nowrap; }
+.zh-dashboard-table-wrap { overflow-x:auto; }
+.zh-dashboard-table-wrap table { min-width:580px; }
+.zh-dashboard-table-wrap td { font-size:11px; }
+.zh-dashboard-table-wrap td a { color:var(--zh-navy-900); font-weight:750; text-decoration:none; }
+.zh-application-status { display:inline-flex; padding:5px 8px; border-radius:999px; background:#E8F0FE; color:#1D4ED8; font-size:10px; font-weight:750; white-space:nowrap; }
+.zh-application-status.status-interview,.zh-application-status.status-offered { background:#DCFCE7; color:#166534; }
+.zh-application-status.status-under_review { background:#FEF3C7; color:#92400E; }
+.zh-application-status.status-rejected { background:#FEE2E2; color:#991B1B; }
+.zh-dashboard-recommendations { margin-top:22px; }
+.zh-dashboard-recommendation-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.zh-dashboard-recommendation-grid article { display:flex; flex-direction:column; align-items:flex-start; min-width:0; padding:16px; border:1px solid var(--zh-border); border-radius:13px; background:#fff; box-shadow:var(--zh-shadow-card); }
+.zh-dashboard-recommendation-grid h3 { margin:10px 0 5px; font-size:15px; }
+.zh-dashboard-recommendation-grid h3 a { color:var(--zh-navy-900); text-decoration:none; }
+.zh-dashboard-recommendation-grid p { margin:0 0 3px; font-size:11px; }
+.zh-dashboard-recommendation-grid small { color:#7B8492; font-size:10px; }
+.zh-dashboard-recommendation-grid strong { margin:12px 0; color:var(--zh-orange-600); font-size:13px; }
+.zh-dashboard-recommendation-grid .btn { width:100%; min-height:34px; margin-top:auto; font-size:10px; text-decoration:none; }
+@media (max-width: 900px) { .zh-dashboard-recommendation-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width: 600px) { .zh-dashboard-recommendation-grid { grid-template-columns:1fr; } }
