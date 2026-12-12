@@ -456,3 +456,99 @@ body.zh-app main .zh-trades-hero {
   .zh-career-quiz-cta,.zh-trades-quiz { flex-direction:column; align-items:flex-start; }
   .zh-trade-detail-stats { flex-wrap:wrap; }
 }
+
+
+/* Account access and candidate dashboard. */
+body.zh-app main .zh-auth-shell { width:100%; min-height:calc(100vh - 62px); display:grid; place-items:center; padding:46px 20px; background:var(--zh-cream-50) !important; }
+.zh-auth-card { width:min(980px,100%); min-height:530px; display:grid; grid-template-columns:1fr .92fr; overflow:hidden; border:1px solid var(--zh-border); border-radius:18px; background:#fff; box-shadow:0 18px 55px rgba(17,24,39,.12); }
+.zh-auth-form { padding:42px; display:flex; flex-direction:column; align-items:stretch; }
+.zh-auth-tabs { display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid #E8E0D6; margin-bottom:28px; }
+.zh-auth-tabs a,.zh-auth-tabs span { padding:12px; text-align:center; color:#4B5563; text-decoration:none; font-size:13px; font-weight:700; }
+.zh-auth-tabs .active { color:var(--zh-orange-600); border-bottom:2px solid var(--zh-orange-500); }
+.zh-auth-form h1 { font-size:32px; margin:0 0 8px; }
+.zh-auth-form > p { margin:0 0 20px; font-size:13px; }
+.zh-auth-form form { display:grid; gap:14px; }
+.zh-auth-form form label { display:grid; gap:7px; font-size:12px; color:#374151; font-weight:700; }
+.zh-auth-form form button[type="submit"] { width:100%; margin-top:10px; min-height:44px; }
+.zh-auth-help { display:flex; flex-direction:column; gap:12px; margin-top:17px; font-size:12px; color:#6B7280; }
+.zh-auth-help a { color:#B45309; font-weight:700; text-decoration:none; }
+.zh-auth-art { min-height:100%; display:flex; align-items:flex-end; padding:35px; color:#fff; background:linear-gradient(180deg,rgba(11,22,38,.02),rgba(11,22,38,.96)),url('/brand/hero-worker.jpg') center/cover no-repeat; }
+.zh-auth-art h2 { color:#fff !important; font-size:30px; margin:0 0 6px; }
+.zh-auth-art p { color:#E5EAF1 !important; margin:0; }
+.zh-dashboard-page { width:min(1240px,calc(100% - 40px)); min-height:690px; margin:34px auto 55px; display:grid; grid-template-columns:220px minmax(0,1fr); gap:24px; }
+.zh-dashboard-sidebar { display:flex; flex-direction:column; gap:6px; padding:18px 12px; border-radius:15px; background:var(--zh-navy-800); box-shadow:var(--zh-shadow-card); }
+.zh-dashboard-sidebar a { display:flex; align-items:center; gap:11px; padding:12px 13px; border-radius:8px; color:#E6EDF5; text-decoration:none; font-size:12px; }
+.zh-dashboard-sidebar a.active,.zh-dashboard-sidebar a:hover { color:#FDBA74; background:rgba(255,255,255,.1); }
+.zh-dashboard-sidebar a b { margin-left:auto; color:#fff; font-size:11px; }
+.zh-dashboard-main { min-width:0; }
+.zh-dashboard-welcome { display:flex; justify-content:space-between; align-items:flex-end; gap:18px; margin-bottom:23px; }
+.zh-dashboard-welcome h1 { font-size:34px; margin:9px 0 4px; }
+.zh-dashboard-welcome p { margin:0; }
+.zh-dashboard-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.zh-dashboard-stats a { display:flex; flex-direction:column; gap:5px; padding:18px; border:1px solid var(--zh-border); border-radius:13px; background:#fff; box-shadow:var(--zh-shadow-card); text-decoration:none; }
+.zh-dashboard-stats small { color:var(--zh-text-muted); font-size:11px; }
+.zh-dashboard-stats strong { color:var(--zh-navy-900); font-size:30px; }
+.zh-dashboard-stats span { color:var(--zh-orange-600); font-size:10px; font-weight:750; }
+.zh-dashboard-panels { display:grid; grid-template-columns:1.2fr .8fr; gap:16px; margin-top:20px; }
+.zh-dashboard-panel { padding:22px; border:1px solid var(--zh-border); border-radius:14px; background:#fff; box-shadow:var(--zh-shadow-card); }
+.zh-dashboard-panel h2 { margin:0 0 8px; font-size:19px; }
+.zh-dashboard-panel > p { margin:0 0 14px; font-size:13px; }
+.zh-dashboard-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.zh-dashboard-actions a,.zh-dashboard-account > a { color:var(--zh-orange-600); font-size:12px; font-weight:750; text-decoration:none; }
+.zh-dashboard-account p { display:flex; justify-content:space-between; gap:15px; padding:8px 0; border-bottom:1px solid #EFE7DE; font-size:12px; }
+.zh-dashboard-account p strong { color:#374151; }
+.zh-dashboard-account p span { color:#6B7280; text-align:right; }
+
+/* Employer landing page from the supplied visual reference. */
+body.zh-app main .zh-employer-page { width:100%; padding:0 0 55px; }
+.zh-employer-hero { background:linear-gradient(90deg,rgba(11,22,38,.98) 0%,rgba(11,22,38,.9) 46%,rgba(11,22,38,.28) 100%),url('/brand/hero-worker.jpg') right center/cover no-repeat; color:#fff; }
+.zh-employer-hero-inner { width:min(1200px,calc(100% - 40px)); margin:auto; padding:62px 0; }
+.zh-employer-hero .kicker { color:#FDBA74; }
+.zh-employer-hero h1 { color:#fff !important; font-size:clamp(40px,5vw,58px); line-height:1.04; margin:10px 0 14px; }
+.zh-employer-hero h1 em { color:var(--zh-orange-500); font-style:normal; }
+.zh-employer-hero-inner > p:not(.kicker) { max-width:560px; color:#E5EAF1; font-size:16px; }
+.zh-employer-actions,.zh-employer-final > div { display:flex; flex-wrap:wrap; gap:10px; margin:22px 0; }
+.zh-employer-proof { display:flex; flex-wrap:wrap; gap:8px; margin-top:24px; }
+.zh-employer-proof span { padding:7px 10px; border:1px solid rgba(255,255,255,.2); border-radius:999px; color:#E9EEF5; background:rgba(255,255,255,.08); font-size:10px; }
+.zh-employer-section,.zh-employer-how { width:min(1200px,calc(100% - 40px)); margin:42px auto; }
+.zh-employer-benefits { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.zh-employer-benefits article { padding:24px; text-align:center; border:1px solid var(--zh-border); border-radius:14px; background:#fff; box-shadow:var(--zh-shadow-card); }
+.zh-employer-benefits article > span { display:grid; place-items:center; width:48px; height:48px; margin:0 auto 12px; border-radius:12px; background:var(--zh-orange-100); color:var(--zh-orange-600); font-weight:850; }
+.zh-employer-benefits h3,.zh-employer-steps h3 { margin:0 0 8px; font-size:17px; }
+.zh-employer-benefits p,.zh-employer-steps p { margin:0; font-size:12px; }
+.zh-employer-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; }
+.zh-employer-steps article { padding:18px; text-align:center; }
+.zh-employer-steps strong { display:block; margin-bottom:12px; color:var(--zh-orange-500); font-size:30px; }
+.zh-employer-pricing { width:min(1200px,calc(100% - 40px)); margin:42px auto; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:28px; border:1px solid var(--zh-border); border-radius:15px; background:#fff; box-shadow:var(--zh-shadow-card); }
+.zh-employer-pricing h2 { margin:10px 0 7px; font-size:25px; }
+.zh-employer-pricing p { margin:0; }
+.zh-employer-final { width:min(1200px,calc(100% - 40px)); margin:44px auto 0; padding:38px; text-align:center; border-radius:15px; background:linear-gradient(110deg,#0B1626,#14243A 70%,#3A2A20); }
+.zh-employer-final h2 { color:#fff !important; margin:0 0 8px; font-size:28px; }
+.zh-employer-final p { color:#E4EAF2 !important; margin:0; }
+.zh-employer-final > div { justify-content:center; }
+
+@media (max-width: 900px) {
+  .zh-auth-card { grid-template-columns:1fr .75fr; }
+  .zh-auth-form { padding:28px; }
+  .zh-dashboard-page { grid-template-columns:1fr; }
+  .zh-dashboard-sidebar { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .zh-dashboard-sidebar a { justify-content:center; }
+  .zh-dashboard-sidebar a span { font-size:11px; }
+  .zh-dashboard-sidebar a b { display:none; }
+  .zh-dashboard-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .zh-employer-benefits { grid-template-columns:1fr; }
+}
+@media (max-width: 600px) {
+  body.zh-app main .zh-auth-shell { padding:22px 14px; }
+  .zh-auth-card { grid-template-columns:1fr; }
+  .zh-auth-form { padding:24px 20px; }
+  .zh-auth-art { min-height:190px; padding:22px; }
+  .zh-dashboard-page { width:calc(100% - 28px); }
+  .zh-dashboard-sidebar { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .zh-dashboard-welcome { align-items:flex-start; flex-direction:column; }
+  .zh-dashboard-welcome h1 { font-size:28px; }
+  .zh-dashboard-panels { grid-template-columns:1fr; }
+  .zh-employer-pricing { flex-direction:column; align-items:flex-start; }
+  .zh-employer-steps { grid-template-columns:1fr; gap:10px; }
+  .zh-employer-final { padding:26px 20px; }
+}
