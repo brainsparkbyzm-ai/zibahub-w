@@ -15,26 +15,15 @@ export const metadata = pageMeta({
 
 const popular = ["Electrician", "HVAC", "Plumber", "Welder", "Carpenter", "Construction"];
 
-const tradeCards = [
-  ["Electrician", "Install & maintain electrical systems", "bolt"],
-  ["HVAC Technician", "Heating, cooling & ventilation systems", "hvac"],
-  ["Plumber", "Water systems & piping", "pipe"],
-  ["Welder", "Fabrication & metalwork", "weld"],
-  ["Carpenter", "Woodwork & construction", "hammer"],
-  ["Construction", "Build & maintain structures", "crane"],
-] as const;
-
-const guideCards = [
-  { kicker: "Career advice", title: "How to Become an Electrician (Complete Guide)", image: "/brand/guide-electrician.jpg", href: "/guides" },
-  { kicker: "Industry insights", title: "Top 10 High-Paying Trades in 2025", image: "/brand/guide-tools.jpg", href: "/guides" },
-  { kicker: "Skills & training", title: "Resume Tips for Skilled Trades Professionals", image: "/brand/guide-resume.jpg", href: "/guides" },
-];
+const guideImages = ["/brand/guide-electrician.jpg", "/brand/guide-tools.jpg", "/brand/guide-resume.jpg"];
 
 export default async function HomePage() {
   const result = await load(homeData);
   const jobs = result.ok ? result.data.jobs.slice(0, 3) : [];
-  const trades = result.ok && result.data.trades.length ? result.data.trades.slice(0, 6) : null;
-  const guides = result.ok && result.data.guides.length ? result.data.guides.slice(0, 3) : null;
+  const trades = result.ok ? result.data.trades.slice(0, 6) : [];
+  const guides = result.ok ? result.data.guides.slice(0, 3) : [];
+  const salaryBands = result.ok ? result.data.salaryBands : [];
+  const maxSalaryMid = Math.max(1, ...salaryBands.map((band) => band.midCents));
   const highlights = result.ok ? result.data.highlights : null;
 
   return (
@@ -113,13 +102,13 @@ export default async function HomePage() {
             <Link href="/trades">View All Trades →</Link>
           </div>
           <div className="zh-trade-grid">
-            {(trades ? trades.map((trade) => [trade.name, trade.summary, trade.slug] as const) : tradeCards.map(([name, summary]) => [name, summary, ""] as const)).map(([name, summary, slug]) => (
-              <Link key={name} className="zh-trade" href={slug ? `/trades/${slug}` : `/jobs?q=${encodeURIComponent(name)}`}>
-                <TradeGlyph name={name} />
-                <strong>{name}</strong>
-                <span>{summary}</span>
+            {trades.length ? trades.map((trade) => (
+              <Link key={trade.id} className="zh-trade" href={`/trades/${trade.slug}`}>
+                <TradeGlyph name={trade.name} />
+                <strong>{trade.name}</strong>
+                <span>{trade.summary}</span>
               </Link>
-            ))}
+            )) : <EmptyState title="No published trades yet" body="Published trade profiles will appear here." href="/trades" action="Browse trades" />}
           </div>
         </div>
       </section>
@@ -147,16 +136,19 @@ export default async function HomePage() {
               <b>Salary data by trade</b>
               <span>Compare available salary ranges and review the source notes.</span>
               <form action="/salaries">
-                <select name="trade" aria-label="Trade" defaultValue="electrician"><option value="electrician">Electrician</option>{popular.map((item) => <option key={item} value={item.toLowerCase()}>{item}</option>)}</select>
-                <select name="country" aria-label="Country" defaultValue="United States"><option>United States</option><option>United Kingdom</option><option>Canada</option></select>
+                <select name="trade" aria-label="Trade" defaultValue=""><option value="">All trades</option>{trades.map((trade) => <option key={trade.id} value={trade.slug}>{trade.name}</option>)}</select>
+                <select name="country" aria-label="Country" defaultValue=""><option value="">All countries</option><option>United States</option><option>Canada</option><option>United Kingdom</option><option>Germany</option><option>France</option><option>Netherlands</option><option>Ireland</option><option>Spain</option><option>Italy</option></select>
                 <button type="submit">Explore Salaries</button>
               </form>
             </div>
-            <div className="zh-bars" aria-label="Illustrative salary comparison categories">
-              <div><b>Trade</b><span style={{ height: "76%" }} /><small>Compare</small></div>
-              <div><b>Region</b><span style={{ height: "58%" }} /><small>Filter</small></div>
-              <div><b>Level</b><span style={{ height: "88%" }} /><small>Experience</small></div>
-              <div><b>Source</b><span style={{ height: "68%" }} /><small>Review</small></div>
+            <div className="zh-bars" aria-label="Published salary band comparison">
+              {salaryBands.length ? salaryBands.map((band) => (
+                <div key={band.id}>
+                  <b>{band.trade?.name || "Trade"}</b>
+                  <span style={{ height: `${Math.max(8, Math.round((band.midCents / maxSalaryMid) * 100))}%` }} />
+                  <small>{band.country} · {band.experience} · {money(band.midCents, band.currency)}</small>
+                </div>
+              )) : <p className="zh-home-no-salary">No published salary records are available yet. Browse the salary directory for current information.</p>}
             </div>
             <div className="zh-insight">
               <p><b>Compare with confidence</b></p>
@@ -185,14 +177,14 @@ export default async function HomePage() {
           <Link href="/guides">Read all guides <span aria-hidden="true">→</span></Link>
         </div>
         <div className="zh-guides zh-guides-grid">
-          {(guides ? guides.map((guide, index) => ({ kicker: guide.category, title: guide.title, image: guideCards[index % guideCards.length].image, href: `/guides/${guide.slug}` })) : guideCards).map((guide) => (
-            <Link key={guide.title} href={guide.href} className="zh-guide">
-              <Image src={guide.image} alt="" width={480} height={240} />
-              <small>{guide.kicker}</small>
+          {guides.length ? guides.map((guide, index) => (
+            <Link key={guide.id} href={`/guides/${guide.slug}`} className="zh-guide">
+              <Image src={guideImages[index % guideImages.length]} alt="" width={480} height={240} />
+              <small>{guide.category.replaceAll("_", " ")}</small>
               <strong>{guide.title}</strong>
               <em>Read Guide →</em>
             </Link>
-          ))}
+          )) : <EmptyState title="No published career guides yet" body="Career guides will appear here once published." href="/guides" action="Explore guides" />}
         </div>
       </section>
 
