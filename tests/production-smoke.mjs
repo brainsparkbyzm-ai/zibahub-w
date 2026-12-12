@@ -499,7 +499,7 @@ const admin = await prisma.user.create({
   data: {
     name: "CI Smoke Admin",
     email: smokeAdminEmail,
-    passwordHash: await bcrypt.hash(smokeAdminPassword, 10),
+    passwordHash: await bcrypt.hash(smokePassword, 10),
     role: "ADMIN",
     status: "ACTIVE",
   },
@@ -509,7 +509,7 @@ smokeAccounts.push(admin.id);
 const adminLogin = await get("/api/auth/login", {
   method: "POST",
   headers: { "content-type": "application/json", origin: baseUrl },
-  body: JSON.stringify({ email: smokeAdminEmail, password: smokeAdminPassword }),
+  body: JSON.stringify({ email: smokeAdminEmail, password: smokePassword }),
 });
 assert.equal(adminLogin.status, 200, "admin should be able to sign in");
 const adminLoginBody = await adminLogin.json();
