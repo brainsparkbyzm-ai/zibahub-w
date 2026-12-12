@@ -552,3 +552,44 @@ body.zh-app main .zh-employer-page { width:100%; padding:0 0 55px; }
   .zh-employer-steps { grid-template-columns:1fr; gap:10px; }
   .zh-employer-final { padding:26px 20px; }
 }
+
+
+/* Job discovery cards with image-led presentation. */
+body.zh-app main .job-card-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; align-items:stretch; }
+body.zh-app main .job-row { padding:0 !important; display:flex; flex-direction:column; gap:0 !important; overflow:hidden; }
+.job-card-image { position:relative; display:block; height:176px; overflow:hidden; background:#F4EBDD; }
+.job-card-image img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .25s ease; }
+.job-row:hover .job-card-image img { transform:scale(1.035); }
+.job-card-featured { position:absolute; top:12px; left:12px; padding:5px 9px; border-radius:999px; color:#7C2D12; background:#FFEDD5; font-size:10px; font-weight:800; }
+.job-card-content { display:flex; flex-direction:column; flex:1; padding:16px; }
+.job-card-meta { display:flex; align-items:center; flex-wrap:wrap; gap:7px; }
+.job-card-meta > span:first-child { padding:4px 8px; border-radius:6px; background:#FFF0D8; color:#8A4B11; font-size:10px; font-weight:750; }
+.job-card-meta small { color:#87909D; font-size:10px; }
+.job-card-content h3 { margin:10px 0 5px; font-size:17px !important; line-height:1.3; }
+.job-card-content h3 a { color:var(--zh-navy-900) !important; text-decoration:none; }
+.job-card-company { margin:0 0 4px; color:#4B5563; font-size:12px; font-weight:650; }
+.job-card-location { margin:0; color:#687386; font-size:11px; }
+.job-card-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.job-card-tags span { padding:4px 7px; border:1px solid #EADFCF; border-radius:6px; background:#FBF6EE; color:#4B5563; font-size:10px; }
+.job-card-bottom { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:auto; padding-top:15px; }
+.job-card-bottom > strong { color:var(--zh-navy-900); font-size:14px; }
+.job-card-bottom > div { display:flex; align-items:center; gap:8px; }
+.job-card-bottom > div form { margin:0; }
+.job-card-save { width:34px; min-height:34px; padding:0; border:1px solid var(--zh-border); border-radius:8px; color:#6B7280; background:#fff; font-size:18px; cursor:pointer; }
+.job-card-bottom .btn { min-height:34px; padding:0 14px; font-size:11px; text-decoration:none; }
+.zh-salary-chart-panel { margin:26px 0 20px; padding:22px; border:1px solid var(--zh-border); border-radius:15px; background:#fff; box-shadow:var(--zh-shadow-card); }
+.zh-salary-bars { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px; align-items:end; min-height:220px; padding:20px 10px 0; border-top:1px solid #F0E8DE; }
+.zh-salary-bar-item { min-width:0; display:flex; flex-direction:column; align-items:center; gap:7px; }
+.zh-salary-bar-item > strong { color:var(--zh-navy-900); font-size:12px; text-align:center; }
+.zh-salary-bar-track { width:min(54px,75%); height:130px; display:flex; align-items:flex-end; background:#F3EEE7; border-radius:8px 8px 0 0; overflow:hidden; }
+.zh-salary-bar-track span { display:block; width:100%; min-height:10px; border-radius:8px 8px 0 0; background:linear-gradient(180deg,#F5B82E,#F97316); }
+.zh-salary-bar-item > b { color:#374151; font-size:11px; text-align:center; }
+.zh-salary-bar-item > small { color:#788292; font-size:10px; text-align:center; }
+@media (max-width: 900px) {
+  body.zh-app main .job-card-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+}
+@media (max-width: 600px) {
+  body.zh-app main .job-card-grid { grid-template-columns:1fr !important; }
+  .job-card-image { height:190px; }
+  .zh-salary-bars { grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:20px; }
+}
