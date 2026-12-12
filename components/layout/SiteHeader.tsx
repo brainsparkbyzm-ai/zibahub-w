@@ -29,8 +29,8 @@ export async function SiteHeader() {
     <header className="zh-header">
       <div className="zh-nav">
         <Link href="/" className="zh-brand" aria-label="ZibaHub home">
-          <LogoMark />
-          <Wordmark />
+          <LogoMark size={30} />
+          <Wordmark tagline={false} />
         </Link>
         <nav className="zh-nav-links zh-primary-nav" aria-label="Primary">
           {links.map((item) => (
@@ -46,8 +46,7 @@ export async function SiteHeader() {
             <HeartIcon />
             <span>Saved</span>
           </Link>
-          {user ? <Link className="zh-account-link" href={accountHref}>{accountLabel}</Link> : null}
-          {!user ? <><Link className="zh-signin" href="/sign-in">Sign In</Link><Link className="zh-signin zh-signup" href="/sign-up">Sign Up</Link></> : null}
+          {user ? <Link className="zh-account-link" href={accountHref}>{accountLabel}</Link> : <Link className="zh-signin" href="/sign-in">Sign In</Link>}
           <Link className="zh-post" href={postJobHref}>Post a Job</Link>
           <MobileNav signedIn={Boolean(user)} accountHref={accountHref} accountLabel={accountLabel} postJobHref={postJobHref} />
         </div>
