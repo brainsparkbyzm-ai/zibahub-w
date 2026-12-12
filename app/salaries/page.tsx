@@ -16,7 +16,7 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
   return (
     <div className="shell page zh-directory-page zh-page-salaries">
       <h1 className="page-title">Salary context</h1>
-      <p>Bands stored in the database are estimates. They are not official government wage claims. Use the calculators for arithmetic you control.</p>
+      <p>Bands stored in the database are estimates, not official government wage claims. Pay period is not recorded for every band, so do not assume a figure is hourly or annual unless its source note confirms that. Use the calculators for arithmetic you control.</p>
       <form className="filters glass" action="/salaries">
         <label>Trade<select name="trade" defaultValue={query.trade || ""}><option value="">Any</option>{result.ok ? result.data[1].map((trade) => <option key={trade.id} value={trade.slug}>{trade.name}</option>) : null}</select></label>
         <label>Country<select name="country" defaultValue={query.country || ""}><option value="">Any</option><option>United States</option><option>United Kingdom</option><option>Canada</option></select></label>
@@ -27,7 +27,7 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
       {!result.ok ? <DatabaseNotice /> : result.data[0].length === 0 ? <EmptyState title="No bands for that filter" body="No matching published salary records are available yet. We do not fill the chart with invented numbers." href="/calculators" action="Open calculators" /> : (
         <>
           <section className="zh-salary-chart-panel" aria-labelledby="salary-chart-heading">
-            <div className="zh-section-heading"><h2 id="salary-chart-heading">Published Skilled Trade Compensation</h2><p>Comparison based only on the salary records returned by your selected filters.</p></div>
+            <div className="zh-section-heading"><h2 id="salary-chart-heading">Published Skilled Trade Compensation</h2><p>Comparison based only on stored salary-record midpoints; units and pay period are shown only when the source provides them.</p></div>
             <div className="zh-salary-bars">
               {chartBands.map((band) => (
                 <div className="zh-salary-bar-item" key={band.id}>
