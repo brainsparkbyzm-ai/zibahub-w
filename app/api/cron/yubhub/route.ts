@@ -1,21 +1,17 @@
 export const maxDuration = 60;
 
-import { AppError } from "@/lib/errors";
 import { fail } from "@/lib/http";
+import { requireCronAuthorization } from "@/lib/cron-auth";
 import { importYubHubJobs } from "@/services/yubhub";
 
 async function runYubHubImport(request: Request, defaultDryRun: boolean) {
   try {
-    const secret = process.env.CRON_SECRET;
-    if (!secret) throw new AppError(503, "cron_not_configured", "CRON_SECRET is not configured.");
-    if (request.headers.get("authorization") !== `Bearer ${secret}`) {
-      throw new AppError(401, "unauthorized", "Invalid cron secret.");
-    }
+    requireCronAuthorization(request);
 
     const dryRunParam = new URL(request.url).searchParams.get("dryRun");
     const dryRun = dryRunParam === null ? defaultDryRun : dryRunParam === "true";
     const result = await importYubHubJobs({ dryRun });
-    console.info("yubhub_import_complete", result);
+    console.info("yubhub_import_complete", { dryRun, fetched: result.fetched, matched: result.matched, imported: result.imported, updated: result.updated, skipped: result.skipped, searches: result.searches, descriptionFetches: result.descriptionFetches, countries: result.countries });
     return Response.json({ ok: true, ...result });
   } catch (error) {
     return fail(error);
