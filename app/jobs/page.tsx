@@ -24,6 +24,12 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           <p className="kicker jobs-kicker">Skilled-trade marketplace</p>
           <h1 className="page-title">{sectorLabel ? `${sectorLabel} jobs` : query.country ? `Skilled Trade Jobs in ${query.country}` : "Find your next trade role"}</h1>
           <p className="jobs-intro">{sectorLabel ? `Explore live ${sectorLabel.toLowerCase()} opportunities. Refine by location, work type and experience.` : query.country ? `Browse active skilled-trade opportunities in ${query.country}. Filter electrician, HVAC, plumbing, welding, carpentry, construction and mechanic roles by city, experience, pay and work type.` : "Discover skilled-trade opportunities across the United States, United Kingdom, Canada and Europe. Search electrician, HVAC, plumbing, welding, carpentry, construction and mechanic jobs by country, location, experience and work type."}</p>
+          <form className="jobs-hero-search" action="/jobs">
+            <label><span>Keyword, title or trade</span><input name="q" placeholder="e.g. Electrician, HVAC, Welder" defaultValue={query.q || ""} /></label>
+            <label><span>Trade category</span><select name="trade" defaultValue={query.trade || ""}><option value="">All trades</option>{result.ok ? result.data[1].map((trade) => <option key={trade.id} value={trade.slug}>{trade.name}</option>) : null}</select></label>
+            <label><span>Country / Market</span><select name="country" defaultValue={query.country || ""}><option value="">Any market</option><option>United States</option><option>Canada</option><option>United Kingdom</option><option>Germany</option><option>France</option></select></label>
+            <button className="btn btn-amber" type="submit">Search Jobs <span aria-hidden="true">→</span></button>
+          </form>
           <nav className="jobs-country-link" aria-label="Browse jobs by country"><Link href="/jobs-in-usa">USA</Link><Link href="/jobs-in-uk">UK</Link><Link href="/jobs-in-canada">Canada</Link><Link href="/jobs-in-germany">Germany</Link><Link href="/jobs-in-france">France</Link><Link href="/jobs-in-netherlands">Netherlands</Link><Link href="/jobs-in-ireland">Ireland</Link><Link href="/jobs-in-spain">Spain</Link><Link href="/jobs-in-italy">Italy</Link></nav>
         </div>
         <div className="jobs-hero-note">
