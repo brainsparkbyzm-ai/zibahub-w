@@ -782,3 +782,52 @@ body.zh-app main .zh-industries-page { width:100%; padding:0 0 48px; }
   .zh-industry-feature-copy { padding:20px; }
   .zh-industries-search { grid-template-columns:1fr; }
 }
+
+
+/* Unified search results page. */
+body.zh-app main .zh-search-page { padding-top:32px !important; }
+.zh-search-header { margin:0 -40px 24px; padding:25px 40px 28px; background:#fff; border:1px solid var(--zh-border); border-radius:15px; box-shadow:var(--zh-shadow-card); }
+.zh-search-header .kicker { color:var(--zh-orange-600); font-size:10px; font-weight:800; }
+.zh-search-header h1 { margin:9px 0 8px; font-size:clamp(30px,3.4vw,42px); }
+.zh-search-header > p:not(.kicker) { margin:0; font-size:13px; }
+.zh-search-main-form { display:grid; grid-template-columns:1fr 240px auto; align-items:end; gap:10px; margin-top:18px; }
+.zh-search-main-form label { display:grid; gap:6px; color:#374151; font-size:11px; font-weight:750; }
+.zh-search-main-form input,.zh-search-main-form select { width:100%; padding:10px 12px; border:1px solid #D8D0C5 !important; border-radius:8px !important; background:#fff !important; }
+.zh-search-main-form .btn { min-height:42px; padding:0 18px; }
+.zh-search-result-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:18px 0; padding:6px; border-radius:11px; background:#F1E9DE; }
+.zh-search-result-tabs a { display:flex; justify-content:center; align-items:center; gap:7px; padding:10px 8px; border-radius:8px; color:#293447; text-decoration:none; font-size:12px; font-weight:750; }
+.zh-search-result-tabs a:hover { background:#fff; color:var(--zh-orange-600); }
+.zh-search-result-tabs b { font-size:10px; }
+.zh-search-result-summary { color:#6B7280; margin:0 0 20px; font-size:11px; }
+.zh-search-results-section { margin:25px 0; scroll-margin-top:80px; }
+.zh-search-results-section .zh-section-heading { text-align:left; margin:0 0 13px; }
+.zh-search-results-section .zh-section-heading h2 { font-size:21px; }
+.zh-search-results-section .zh-section-heading h2 span { color:#8992A0; font-size:12px; font-weight:550; }
+.zh-search-results-section .zh-section-heading p { font-size:11px; }
+.zh-search-result-list { display:grid; gap:10px; }
+.zh-search-result-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:16px; padding:16px; border:1px solid var(--zh-border); border-radius:12px; background:#fff; box-shadow:var(--zh-shadow-card); }
+.zh-search-result-row h3 { margin:0 0 4px; font-size:15px; }
+.zh-search-result-row h3 a { color:var(--zh-navy-900); text-decoration:none; }
+.zh-search-result-row p { margin:0 0 5px; font-size:11px; }
+.zh-search-result-row small { color:#8A929E; font-size:10px; }
+.zh-search-result-row > strong { color:var(--zh-navy-900); font-size:12px; white-space:nowrap; }
+.zh-search-result-row .btn { min-height:34px; padding:0 13px; font-size:10px; white-space:nowrap; text-decoration:none; }
+.zh-search-mini-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.zh-search-mini-card { display:flex; flex-direction:column; gap:8px; min-height:130px; padding:15px; border:1px solid var(--zh-border); border-radius:11px; background:#fff; box-shadow:var(--zh-shadow-card); text-decoration:none; }
+.zh-search-mini-card strong { color:var(--zh-navy-900); font-size:13px; }
+.zh-search-mini-card span { color:#687386; font-size:11px; }
+.zh-search-mini-card b { margin-top:auto; color:var(--zh-orange-600); font-size:10px; }
+.zh-search-empty { padding:14px; border:1px dashed var(--zh-border); border-radius:10px; color:#7A8492; background:#fff; font-size:12px; }
+@media (max-width: 900px) {
+  .zh-search-mini-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .zh-search-main-form { grid-template-columns:1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .zh-search-header { margin-inline:-14px; padding:22px 14px; }
+  .zh-search-main-form { grid-template-columns:1fr; }
+  .zh-search-result-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .zh-search-result-row { grid-template-columns:1fr auto; }
+  .zh-search-result-row > strong { grid-column:1; }
+  .zh-search-result-row .btn { grid-column:2; grid-row:1 / span 2; }
+  .zh-search-mini-grid { grid-template-columns:1fr; }
+}
