@@ -1,0 +1,92 @@
+/* ZibaHub site-wide layout and component consistency */
+:root { --zh-page-width: 1240px; --zh-page-gutter: clamp(18px, 3vw, 32px); --zh-ink: #172b3a; --zh-muted: #64727a; --zh-line: #e8e6df; }
+html, body, body.zh-app, body.zh-app main { background: #fdfcf9 !important; background-image: none !important; }
+body.zh-app::before, body.zh-app::after { content: none !important; display: none !important; }
+body.zh-app main { background-color: #fdfcf9 !important; background-image: none !important; }
+body.zh-app { color: var(--zh-ink) !important; }
+body.zh-app .zh-nav { width: min(1240px, calc(100% - 32px)) !important; }
+body.zh-app main > .shell, body.zh-app main > .shell.page, body.zh-app main > .zh-page, body.zh-app .zh-page.zh-home-refresh {
+  width: min(var(--zh-page-width), calc(100% - (var(--zh-page-gutter) * 2))) !important; max-width: var(--zh-page-width) !important; margin-inline: auto !important;
+}
+body.zh-app .zh-page.zh-home-refresh { padding-top: 30px; padding-bottom: 64px; }
+body.zh-app main :where(.card,.panel,.surface,.zh-panel,.zh-job,.zh-trade,.zh-stat,.zh-news,.jobs-filter-panel) {
+  background: #fff !important; background-image: none !important; border-color: var(--zh-line) !important; box-shadow: 0 8px 24px rgba(31,43,48,.045) !important;
+}
+body.zh-app main :where(.page-title,h1,h2,h3,h4) { color: #172b3a; }
+body.zh-app main :where(p,.muted,.muted-text) { line-height: 1.6; }
+body.zh-app main :where(input,select,textarea) { min-width: 0; border-color: #d9dedb !important; border-radius: 10px !important; background: #fff !important; color: #172b3a !important; }
+body.zh-app main :where(input,select,textarea):focus { border-color: #277b78 !important; box-shadow: 0 0 0 3px rgba(39,123,120,.12) !important; }
+body.zh-app .zh-footer {
+  display: grid !important; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 28px 22px !important;
+  width: min(var(--zh-page-width),calc(100% - (var(--zh-page-gutter) * 2))) !important; margin: 54px auto 0 !important;
+  padding: 34px 0 24px !important; border-top: 1px solid var(--zh-line) !important; background: transparent !important; color: var(--zh-ink) !important;
+}
+body.zh-app .zh-footer-brand { grid-column: 1 / -1; margin: 0 !important; }
+body.zh-app .zh-footer-brand .zh-brand { display: inline-flex; align-items: center; gap: 10px; }
+body.zh-app .zh-foot-col { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; min-width: 0; }
+body.zh-app .zh-foot-col > strong { margin: 0 0 5px; color: #172b3a; font-size: 13px; font-weight: 750; }
+body.zh-app .zh-foot-col a { color: #64727a; font-size: 13px; line-height: 1.4; text-decoration: none; }
+body.zh-app .zh-foot-col a:hover { color: #176d69; }
+body.zh-app .zh-footer-meta { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 18px; border-top: 1px solid var(--zh-line); }
+body.zh-app .zh-flags { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+body.zh-app .zh-flags > * { display: inline-flex; align-items: center; gap: 6px; color: #64727a; font-size: 12px; }
+body.zh-app .zh-footer-meta small { color: #78838a; font-size: 12px; }
+body.zh-app .zh-page-calculators { padding-bottom: 56px; }
+body.zh-app .calc-workspace { display: grid; gap: 22px; margin-top: 30px; }
+body.zh-app .calc-workspace-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 22px 24px; border: 1px solid var(--zh-line); border-radius: 18px; background: #fff; }
+body.zh-app .calc-workspace-head > div { max-width: 680px; }
+body.zh-app .calc-eyebrow { color: #a45e27; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+body.zh-app .calc-workspace-head h2 { margin: 7px 0 5px; font-size: clamp(22px,2.5vw,30px); }
+body.zh-app .calc-workspace-head p, body.zh-app .calc-card-heading p { margin: 0; color: var(--zh-muted); font-size: 14px; }
+body.zh-app .calc-currency { display: grid; gap: 7px; min-width: 220px; color: #43545b; font-size: 12px; font-weight: 700; }
+body.zh-app .calc-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; align-items: stretch; }
+body.zh-app .calc-card { display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 24px !important; border: 1px solid var(--zh-line) !important; border-radius: 18px !important; }
+body.zh-app .calc-card-heading { display: flex; align-items: flex-start; gap: 13px; }
+body.zh-app .calc-card-heading > span { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border-radius: 10px; background: #f8efe5; color: #9a5a26; font-size: 12px; font-weight: 800; }
+body.zh-app .calc-card-heading h2 { margin: 0 0 5px; font-size: 19px; line-height: 1.25; }
+body.zh-app .calc-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px 16px; }
+body.zh-app .calc-fields label { display: grid !important; gap: 7px !important; min-width: 0; color: #43545b; font-size: 12px; font-weight: 700; }
+body.zh-app .calc-fields input, body.zh-app .calc-fields select { width: 100%; min-height: 44px; }
+body.zh-app .calc-fields-single { grid-template-columns: minmax(0,1fr); max-width: 320px; }
+body.zh-app .calc-result { display: grid; gap: 5px; margin-top: auto; padding: 17px 18px; border: 1px solid var(--zh-line); border-radius: 14px; background: #fbfaf7; }
+body.zh-app .calc-result > span, body.zh-app .calc-result-pair span { color: #64727a; font-size: 12px; font-weight: 650; }
+body.zh-app .calc-result strong, body.zh-app .calc-result-pair strong { color: #176d68; font-size: clamp(24px,2.5vw,32px); font-weight: 800; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+body.zh-app .calc-result small { color: #7a8589; font-size: 12px; }
+body.zh-app .calc-note, body.zh-app .calc-disclaimer { margin: 0; color: #68757b; font-size: 12px; line-height: 1.6; }
+body.zh-app .calc-result-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: auto; }
+body.zh-app .calc-result-pair > div { display: grid; gap: 6px; min-width: 0; padding: 15px; border: 1px solid var(--zh-line); border-radius: 13px; background: #fbfaf7; }
+body.zh-app .calc-result-pair strong { font-size: clamp(19px,2vw,25px); }
+body.zh-app .calc-disclaimer { padding: 15px 18px; border-left: 3px solid #c87936; background: #fbfaf7; }
+body.zh-app main > .split { width: min(var(--zh-page-width),calc(100% - (var(--zh-page-gutter) * 2))) !important; margin-inline: auto !important; align-items: start; }
+body.zh-app main > .split > :last-child { min-width: 0; }
+body.zh-app main > .split .side { position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow: auto; }
+body.zh-app main :where(table) { width: 100%; border-collapse: collapse; }
+body.zh-app main :where(th,td) { padding: 12px 14px; border-bottom: 1px solid var(--zh-line); text-align: left; vertical-align: middle; }
+body.zh-app main :where(.bars) { display: grid; gap: 14px; margin-top: 24px; }
+body.zh-app main :where(.bar) { height: 9px; overflow: hidden; border-radius: 99px; background: #eeede8; }
+body.zh-app main :where(.bar > span) { display: block; height: 100%; border-radius: inherit; background: #277b78; }
+@media (max-width: 980px) {
+  body.zh-app .zh-footer { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  body.zh-app main > .split { grid-template-columns: minmax(0,1fr) !important; }
+  body.zh-app main > .split .side { position: static; max-height: none; display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding: 10px; scrollbar-width: thin; }
+  body.zh-app main > .split .side a { flex: 0 0 auto; white-space: nowrap; }
+}
+@media (max-width: 760px) {
+  body.zh-app .calc-workspace-head { align-items: stretch; flex-direction: column; }
+  body.zh-app .calc-currency { min-width: 0; max-width: 100%; }
+  body.zh-app .calc-grid { grid-template-columns: minmax(0,1fr); }
+  body.zh-app .zh-footer { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 16px !important; }
+  body.zh-app .zh-footer-meta { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 420px) { body.zh-app .calc-card { padding: 18px !important; } body.zh-app .calc-fields, body.zh-app .calc-result-pair { grid-template-columns: minmax(0,1fr); } }
+
+/* Neutralize legacy blue-tinted section surfaces while retaining brand accents. */
+body.zh-app main :where(.zh-destination,.zh-employer-band,.zh-industry-hero,.zh-industry-note,.jobs-hero,.filters.glass,.zh-directory-intro) {
+  background: #fff !important;
+  background-image: none !important;
+  border-color: var(--zh-line) !important;
+  box-shadow: 0 8px 24px rgba(31,43,48,.04) !important;
+}
+body.zh-app main :where(.zh-destination,.zh-employer-band,.zh-industry-hero,.zh-industry-note,.jobs-hero) :where(h1,h2,h3,p) {
+  text-shadow: none !important;
+}
