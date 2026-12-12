@@ -10,7 +10,8 @@ export const metadata = { ...pageMeta({ title: "Search Jobs, Trades, Training & 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;
   const q = (Array.isArray(raw.q) ? raw.q[0] : raw.q) || "";
-  const result = q.trim().length >= 2 ? await load(() => globalSearch(q)) : null;
+  const country = (Array.isArray(raw.country) ? raw.country[0] : raw.country) || "";
+  const result = q.trim().length >= 2 ? await load(() => globalSearch(q, country)) : null;
   const data = result?.ok ? result.data : null;
   const tabs = [
     ["jobs", "Jobs", data?.jobs.length || 0],
@@ -26,7 +27,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <p>Find skilled-trade jobs, career pathways, training and practical guidance.</p>
         <form className="zh-search-main-form" action="/search">
           <label><span>Job title, trade or keyword</span><input name="q" minLength={2} required defaultValue={q} placeholder="e.g. Electrician" /></label>
-          <label><span>Location or country</span><input name="country" defaultValue={Array.isArray(raw.country) ? raw.country[0] : raw.country || ""} placeholder="Any location" /></label>
+          <label><span>Country or market</span><select name="country" defaultValue={country}><option value="">Any country</option><option>United States</option><option>Canada</option><option>United Kingdom</option><option>Germany</option><option>France</option><option>Netherlands</option><option>Ireland</option><option>Spain</option><option>Italy</option></select></label>
           <button className="btn btn-amber" type="submit">Search</button>
         </form>
       </header>
@@ -35,7 +36,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <nav className="zh-search-result-tabs" aria-label="Search result categories">
             {tabs.map(([id, label, count]) => <a key={id} href={`#${id}`}>{label} <b>{count}</b></a>)}
           </nav>
-          <div className="zh-search-result-summary">Showing up to six matching items in each category for <strong>{q}</strong>.</div>
+          <div className="zh-search-result-summary">Showing up to six matching items in each category for <strong>{q}</strong>{country ? <> in <strong>{country}</strong></> : null}.</div>
 
           <section className="zh-search-results-section" id="jobs">
             <div className="zh-section-heading"><h2>Jobs <span>({data.jobs.length} shown)</span></h2><p>Published opportunities matching your search.</p></div>
