@@ -88,10 +88,12 @@ export async function salaryBands(query: Record<string, string | undefined>) {
   return db.salaryBand.findMany({ where, include: { trade: true }, take: 40, orderBy: { country: "asc" } });
 }
 
-export async function globalSearch(q: string) {
+export async function globalSearch(q: string, country?: string) {
   const term = q.trim();
+  const market = country?.trim();
   if (term.length < 2) return { jobs: [], trades: [], apprenticeships: [], courses: [], guides: [], employers: [] };
   const contains = { contains: term, mode: "insensitive" as const };
+  const marketContains = market ? { contains: market, mode: "insensitive" as const } : undefined;
   const [jobs, trades, apprenticeships, courses, guides, employers] = await Promise.all([
     db.job.findMany({
       where: {
@@ -101,16 +103,17 @@ export async function globalSearch(q: string) {
           { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
           { OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] },
           { OR: [{ title: contains }, { city: contains }] },
+          ...(marketContains ? [{ country: marketContains }] : []),
         ],
       },
       include: { company: true },
       take: 6,
     }),
     db.trade.findMany({ where: { status: "PUBLISHED", name: contains }, take: 6 }),
-    db.apprenticeship.findMany({ where: { status: "PUBLISHED", isSeed: false, title: contains }, take: 6 }),
-    db.course.findMany({ where: { status: "PUBLISHED", isSeed: false, title: contains }, take: 6 }),
+    db.apprenticeship.findMany({ where: { status: "PUBLISHED", isSeed: false, title: contains, ...(marketContains ? { country: marketContains } : {}) }, take: 6 }),
+    db.course.findMany({ where: { status: "PUBLISHED", isSeed: false, title: contains, ...(marketContains ? { country: marketContains } : {}) }, take: 6 }),
     db.guide.findMany({ where: { status: "PUBLISHED", isSeed: false, title: contains }, take: 6 }),
-    db.company.findMany({ where: { status: "PUBLISHED", isSeed: false, name: contains }, take: 6 }),
+    db.company.findMany({ where: { status: "PUBLISHED", isSeed: false, name: contains, ...(marketContains ? { country: marketContains } : {}) }, take: 6 }),
   ]);
   return { jobs, trades, apprenticeships, courses, guides, employers };
 }
