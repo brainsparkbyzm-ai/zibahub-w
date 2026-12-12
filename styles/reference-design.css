@@ -128,11 +128,11 @@ body.zh-app .zh-nav-links a:hover::after {
   content:""; position:absolute; left:9px; right:9px; bottom:9px; height:2px; border-radius:9px; background:var(--zh-orange-500);
 }
 body.zh-app .zh-nav-actions { display:flex !important; align-items:center !important; gap:8px !important; }
-body.zh-app .zh-tool, body.zh-app .zh-signin, body.zh-app .zh-account-link {
+body.zh-app .zh-tool, body.zh-app .zh-signin, body.zh-app .zh-signup, body.zh-app .zh-account-link {
   color:#E8EDF5 !important; font-size:12px !important; text-decoration:none !important;
   background:transparent !important; border:0 !important; padding:8px 5px !important;
 }
-body.zh-app .zh-tool:hover, body.zh-app .zh-signin:hover { color:#fff !important; }
+body.zh-app .zh-tool:hover, body.zh-app .zh-signin:hover, body.zh-app .zh-signup:hover { color:#FDBA74 !important; }
 body.zh-app .zh-post { min-height:34px !important; padding:0 13px !important; border-radius:8px !important; font-size:11px !important; text-decoration:none !important; }
 body.zh-app .zh-menu { color:#fff !important; border:1px solid rgba(255,255,255,.24) !important; background:transparent !important; border-radius:8px !important; }
 body.zh-app .zh-drawer { background:var(--zh-navy-800) !important; border:1px solid rgba(255,255,255,.12) !important; }
