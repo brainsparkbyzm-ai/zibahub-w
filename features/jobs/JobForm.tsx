@@ -91,11 +91,17 @@ export function JobForm({ action, trades, defaults = {} }: { action: string; tra
     for (let section = 1; section <= 3; section += 1) {
       if (!sectionIsValid(section)) return;
     }
+    const confirmation = formRef.current?.querySelector<HTMLInputElement>('input[name="publishConfirm"]');
+    if (!confirmation?.checked) {
+      setStep(4);
+      setError("Please confirm that you are authorised to submit this job.");
+      return;
+    }
     setPending(true);
     setError(null);
     setMessage(null);
     try {
-      const body = Object.fromEntries(new FormData(event.currentTarget).entries());
+      const body = values;
       const response = await fetch(action, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -198,7 +204,7 @@ export function JobForm({ action, trades, defaults = {} }: { action: string; tra
                 <h2 id="publish-confirm-heading">Submit your job for review</h2>
                 <p>Your listing will be saved through your employer account and will go through the platform's review process before public display.</p>
                 <p>Confirm that the role, pay information, work location and application details are accurate and that you have permission to publish this vacancy.</p>
-                <label className="zh-job-confirm-check"><input type="checkbox" required /> I confirm these job details are accurate and authorised for publication.</label>
+                <label className="zh-job-confirm-check"><input name="publishConfirm" type="checkbox" required /> I confirm these job details are accurate and authorised for publication.</label>
               </section>
             ) : null}
 
