@@ -1,43 +1,84 @@
 import Link from "next/link";
 import { listApprenticeships } from "@/services/content";
 import { load } from "@/lib/safe";
-import { DatabaseNotice, EmptyState, SampleBadge } from "@/components/ui/States";
+import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Skilled Trades Apprenticeships", description: "Compare skilled-trade apprenticeships by country, trade, provider, city, duration and paid status. Check requirements before applying.", path: "/apprenticeships" });
+export const metadata = pageMeta({
+  title: "Skilled Trades Apprenticeships",
+  description: "Compare published skilled-trade apprenticeships by country, trade, provider, duration and paid status.",
+  path: "/apprenticeships",
+});
 
 export default async function ApprenticeshipsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;
   const query = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value || ""]));
   const result = await load(() => listApprenticeships(query));
+  const steps = [
+    ["01", "Apply & match", "Find a published programme that fits your trade and location."],
+    ["02", "Paid on-the-job training", "Check the provider's wage terms, hours and supervision."],
+    ["03", "Classroom & practical study", "Build trade knowledge through the programme's stated training route."],
+    ["04", "Earn your qualification", "Confirm the final credential and local recognition with the provider."],
+  ];
+
   return (
     <div className="shell page zh-directory-page zh-page-apprenticeships">
-      <h1 className="page-title">Apprenticeships</h1>
-      <p>Compare published skilled-trade programmes by country, trade, city, provider, duration and whether the opportunity is marked paid. Listings can differ in entry requirements, training structure and application process, so read each programme description carefully.</p>
-      <p>Before applying, confirm the provider, employer, pay or wage arrangement, expected hours, training location and current application status on the programme's official website. A directory listing is a starting point, not a guarantee that a vacancy is still open or that a qualification is recognised in every jurisdiction.</p>
-      <section aria-labelledby="apprenticeship-checklist">
-        <h2 id="apprenticeship-checklist">How to compare a programme</h2>
-        <ol>
-          <li>Check the occupation, level and entry requirements against your previous experience.</li>
-          <li>Compare paid status, wage information, duration, working hours and where training takes place.</li>
-          <li>Ask who provides supervision, assessment and any recognised qualification.</li>
-          <li>Use the employer or training provider's official application page to confirm deadlines and availability.</li>
-        </ol>
-        <p>Useful official starting points include the <a href="https://www.apprenticeship.gov/apprenticeship-job-finder" target="_blank" rel="noopener noreferrer">United States Apprenticeship Job Finder</a>, <a href="https://www.gov.uk/apply-apprenticeship" target="_blank" rel="noopener noreferrer">Find an apprenticeship in England</a> and <a href="https://red-seal.ca/eng/resources/related-sites.shtml" target="_blank" rel="noopener noreferrer">Canadian Red Seal related trade resources</a>.</p>
+      <header className="zh-program-hero">
+        <p className="kicker">Home / Apprenticeships &amp; Training</p>
+        <h1 className="page-title">Earn While <em>You Learn</em></h1>
+        <p>Start your skilled-trade career with apprenticeship opportunities, hands-on training and recognised routes into work.</p>
+        <nav className="zh-program-tabs" aria-label="Training categories">
+          <Link className="active" href="/apprenticeships">Apprenticeships</Link>
+          <Link href="/training">Certifications</Link>
+          <Link href="/training">Trade Courses</Link>
+        </nav>
+      </header>
+
+      <section className="zh-program-filter" aria-label="Filter apprenticeship programmes">
+        <form className="filters glass" action="/apprenticeships">
+          <label>Trade<input name="trade" placeholder="Trade slug" defaultValue={query.trade || ""} /></label>
+          <label>Country<select name="country" defaultValue={query.country || ""}><option value="">Any country</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Germany</option><option>France</option><option>Australia</option></select></label>
+          <label>Duration<input name="duration" placeholder="e.g. 4 years" defaultValue={query.duration || ""} /></label>
+          <label>Paid<select name="paid" defaultValue={query.paid || ""}><option value="">Paid or unpaid</option><option value="1">Paid</option><option value="0">Unpaid</option></select></label>
+          <button className="btn btn-amber" type="submit">Search programmes</button>
+        </form>
+        <div className="zh-program-count">{result.ok ? `Showing ${result.data.length} published programmes` : "Programme directory"}</div>
       </section>
-      <form className="filters glass" action="/apprenticeships">
-        <label>Country<select name="country" defaultValue={query.country || ""}><option value="">Any</option><option>United States</option><option>United Kingdom</option><option>Canada</option></select></label>
-        <label>Trade slug<input name="trade" defaultValue={query.trade || ""} /></label>
-        <label>City<input name="city" defaultValue={query.city || ""} /></label>
-        <label>Provider<input name="provider" defaultValue={query.provider || ""} /></label>
-        <label>Duration<input name="duration" defaultValue={query.duration || ""} /></label>
-        <label>Paid<select name="paid" defaultValue={query.paid || ""}><option value="">Any</option><option value="1">Paid</option><option value="0">Unpaid</option></select></label>
-        <label>Entry requirement keyword<input name="requirements" defaultValue={query.requirements || ""} /></label>
-        <button className="btn" type="submit">Filter</button>
-      </form>
-      {!result.ok ? <DatabaseNotice /> : result.data.length === 0 ? <EmptyState title="No apprenticeships" body="Published programmes will appear here." /> : (
-        <div className="list">{result.data.map((item) => <article key={item.id} className="card"><h3><Link href={`/apprenticeships/${item.slug}`}>{item.title}</Link></h3><p>{item.providerName} · {item.country} · {item.paid ? "Paid" : "Unpaid"} {item.isSeed ? <SampleBadge /> : null}</p></article>)}</div>
+
+      {!result.ok ? <DatabaseNotice /> : result.data.length === 0 ? (
+        <EmptyState title="No matching programmes" body="Try another country, trade or duration. Only published programmes are shown." />
+      ) : (
+        <section className="zh-program-grid" aria-label="Published apprenticeship programmes">
+          {result.data.map((item, index) => (
+            <article className="zh-program-card" key={item.id}>
+              <div className={`zh-program-art zh-program-art-${index % 4}`} aria-hidden="true"><span>{["⚡", "❄", "🔧", "🛠"][index % 4]}</span></div>
+              <div className="zh-program-card-body">
+                <h2><Link href={`/apprenticeships/${item.slug}`}>{item.title}</Link></h2>
+                <p className="zh-program-provider">{item.providerName}{item.company?.name ? ` · ${item.company.name}` : ""}</p>
+                <div className="zh-program-meta">
+                  <span>{item.duration || "Duration varies"}</span>
+                  <span>{item.paid ? "Paid programme" : "Unpaid programme"}</span>
+                </div>
+                <p className="zh-program-place">{[item.city, item.region, item.country].filter(Boolean).join(" · ")}</p>
+                {item.wageNote ? <p className="zh-program-wage">{item.wageNote}</p> : null}
+                <Link className="btn btn-amber" href={`/apprenticeships/${item.slug}`}>Learn more</Link>
+              </div>
+            </article>
+          ))}
+        </section>
       )}
+
+      <section className="zh-apprenticeship-steps">
+        <div className="zh-section-heading"><h2>How Apprenticeships Work</h2><p>A four-step route from finding a programme to completing your training.</p></div>
+        <div className="zh-step-grid">
+          {steps.map(([number, title, description]) => <article className="zh-step-card" key={number}><strong>{number}</strong><h3>{title}</h3><p>{description}</p></article>)}
+        </div>
+      </section>
+
+      <section className="zh-career-quiz-cta">
+        <div><h2>Not sure which trade is right for you?</h2><p>Explore the trade directory and compare the work, skills and training routes.</p></div>
+        <Link className="btn btn-amber" href="/trades">Explore trades</Link>
+      </section>
     </div>
   );
 }
