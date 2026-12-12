@@ -127,7 +127,7 @@ export default async function HomePage() {
 
       <section className="zh-feature-section zh-salary-section" id="salary-intelligence">
         <div className="zh-feature-heading">
-          <div><span>PAY & MARKET DATA</span><h2>Salary Intelligence</h2><p>Explore salary ranges by trade, country and experience before choosing your next career move.</p></div>
+          <div><span>PAY & MARKET DATA</span><h2>Salary Intelligence</h2><p>Explore stored salary records by trade, country and experience. Check the source note: pay period is not recorded for every band.</p></div>
           <Link href="/salaries">Explore all salary data <span aria-hidden="true">→</span></Link>
         </div>
         <article className="zh-panel zh-salary-panel">
@@ -146,7 +146,7 @@ export default async function HomePage() {
                 <div key={band.id}>
                   <b>{band.trade?.name || "Trade"}</b>
                   <span style={{ height: `${Math.max(8, Math.round((band.midCents / maxSalaryMid) * 100))}%` }} />
-                  <small>{band.country} · {band.experience} · {money(band.midCents, band.currency)}</small>
+                  <small>{band.country} · {band.experience} · Recorded midpoint: {money(band.midCents, band.currency)}</small>
                 </div>
               )) : <p className="zh-home-no-salary">No published salary records are available yet. Browse the salary directory for current information.</p>}
             </div>
