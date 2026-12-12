@@ -4,8 +4,6 @@ export type SessionClaims = {
   sub: string;
   sid: string;
   role: Role;
-  email: string;
-  name: string;
 };
 
 export type PublicUser = {

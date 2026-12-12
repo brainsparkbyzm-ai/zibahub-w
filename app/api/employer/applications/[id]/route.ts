@@ -1,4 +1,5 @@
 import { requireRole } from "@/lib/session";
+import { findEmployerApplication } from "@/services/employer-applications";
 import { db } from "@/lib/db";
 import { notify } from "@/lib/notifications";
 import { AppError } from "@/lib/errors";
@@ -24,10 +25,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       throw new AppError(400, "bad_status", "Unsupported application status.");
     }
     const status = body.status as ApplicationStatus;
-    const application = await db.application.findFirst({
-      where: { id, job: { company: { ownerId: user.id, status: "PUBLISHED" } } },
-      include: { job: true },
-    });
+    const application = await findEmployerApplication(user.id, id);
     if (!application) throw new AppError(404, "not_found", "Application not found.");
     if (!allowedTransitions[application.status].includes(status)) {
       throw new AppError(409, "invalid_transition", "This application status transition is not allowed.");
