@@ -121,7 +121,7 @@ export async function globalSearch(q: string, country?: string) {
 export async function homeData() {
   const [
     jobs, trades, apprenticeships, courses, guides, employers, products, articles,
-    activeJobCount, publishedEmployerCount, publishedTradeCount, apprenticeshipCount, courseCount,
+    activeJobCount, publishedEmployerCount, publishedTradeCount, apprenticeshipCount, courseCount, salaryBands,
   ] = await Promise.all([
     db.job.findMany({
       where: {
@@ -159,9 +159,10 @@ export async function homeData() {
     db.trade.count({ where: { status: "PUBLISHED" } }),
     db.apprenticeship.count({ where: { status: "PUBLISHED", isSeed: false } }),
     db.course.count({ where: { status: "PUBLISHED", isSeed: false } }),
+    db.salaryBand.findMany({ where: { isSeed: false }, include: { trade: true }, take: 4, orderBy: [{ country: "asc" }, { experience: "asc" }] }),
   ]);
   return {
-    jobs, trades, apprenticeships, courses, guides, employers, products, articles,
+    jobs, trades, apprenticeships, courses, guides, employers, products, articles, salaryBands,
     highlights: {
       jobs: activeJobCount,
       employers: publishedEmployerCount,
