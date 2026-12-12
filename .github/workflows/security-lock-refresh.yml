@@ -25,6 +25,10 @@ jobs:
           cache: npm
       - name: Resolve lockfile from pinned secure dependencies
         run: npm install --package-lock-only --ignore-scripts
+      - name: Apply non-breaking dependency security fixes
+        run: npm audit fix --package-lock-only --ignore-scripts
+      - name: Verify the complete dependency tree
+        run: npm audit --audit-level=low
       - name: Commit lockfile if changed
         shell: bash
         run: |
