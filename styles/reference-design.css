@@ -311,3 +311,148 @@ body.zh-app .zh-footer-meta small { color:#AAB6C6 !important; font-size:11px; }
 @media (prefers-reduced-motion: reduce) {
   body.zh-app *, body.zh-app *::before, body.zh-app *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }
+
+
+/* Apprenticeship and training directory. */
+body.zh-app main .zh-program-hero {
+  margin: -36px -40px 28px; padding:52px max(24px,calc((100vw - 1200px)/2)) 30px;
+  color:#fff; background:
+    linear-gradient(90deg,rgba(11,22,38,.98) 0%,rgba(11,22,38,.86) 60%,rgba(11,22,38,.4) 100%),
+    url('/brand/hero-worker.jpg') right center/cover no-repeat;
+  min-height:270px;
+}
+body.zh-app main .zh-program-hero .kicker { color:#FDBA74; }
+body.zh-app main .zh-program-hero .page-title { color:#fff !important; max-width:620px; font-size:clamp(38px,4.2vw,54px) !important; }
+body.zh-app main .zh-program-hero .page-title em { color:var(--zh-orange-500); font-style:normal; }
+body.zh-app main .zh-program-hero > p:not(.kicker) { color:#E6EDF5; max-width:600px; font-size:16px; }
+.zh-program-tabs { display:flex; gap:10px; margin-top:25px; flex-wrap:wrap; }
+.zh-program-tabs a,.zh-guide-categories a,.zh-trades-hero-links a {
+  display:inline-flex; align-items:center; padding:9px 15px; border:1px solid rgba(255,255,255,.23);
+  border-radius:999px; color:#F8FAFC; background:rgba(255,255,255,.08); text-decoration:none; font-size:12px; font-weight:650;
+}
+.zh-program-tabs a.active,.zh-guide-categories a.active { background:var(--zh-orange-500); border-color:var(--zh-orange-500); color:#fff; }
+.zh-program-filter { margin:0 0 24px; }
+body.zh-app main .zh-program-filter .filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) auto; align-items:end; }
+.zh-program-count { text-align:right; color:var(--zh-text-muted); font-size:12px; margin-top:8px; }
+.zh-program-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.zh-program-card { display:grid; grid-template-columns:38% 1fr; overflow:hidden; border:1px solid var(--zh-border); background:#fff; border-radius:15px; box-shadow:var(--zh-shadow-card); }
+.zh-program-art { display:grid; place-items:center; min-height:210px; background:linear-gradient(145deg,#F4E8D7,#FBF4E9); }
+.zh-program-art span { font-size:64px; filter:drop-shadow(0 9px 6px rgba(17,24,39,.12)); }
+.zh-program-art-1 { background:linear-gradient(145deg,#E8EEF1,#F8F2E9); }
+.zh-program-art-2 { background:linear-gradient(145deg,#F6E9D8,#FDF8F0); }
+.zh-program-art-3 { background:linear-gradient(145deg,#E7EAF0,#F9F2E8); }
+.zh-program-card-body { display:flex; flex-direction:column; align-items:flex-start; padding:17px; min-width:0; }
+.zh-program-card-body h2 { margin:0 0 5px; font-size:17px; }
+.zh-program-card-body h2 a { color:var(--zh-navy-900); text-decoration:none; }
+.zh-program-provider { margin:0 0 12px; font-size:12px; }
+.zh-program-meta { display:flex; flex-wrap:wrap; gap:6px; }
+.zh-program-meta span { background:var(--zh-cream-100); color:#374151; border-radius:6px; padding:4px 7px; font-size:10px; }
+.zh-program-place,.zh-program-wage { margin:8px 0 0; font-size:12px; }
+.zh-program-card-body .btn { margin-top:auto; min-height:36px; padding:0 18px; font-size:12px; }
+.zh-apprenticeship-steps,.zh-latest-guides,.zh-trades-directory,.zh-trade-salary-section,.zh-trade-open-jobs { margin:44px 0; }
+.zh-section-heading { text-align:center; margin:0 auto 22px; max-width:760px; }
+.zh-section-heading h2 { font-size:28px; margin:0 0 8px; color:var(--zh-navy-900); }
+.zh-section-heading p { margin:0; font-size:14px; }
+.zh-step-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.zh-step-card { padding:20px 15px; text-align:center; border:1px solid var(--zh-border); background:#fff; border-radius:13px; }
+.zh-step-card > strong { display:block; color:var(--zh-orange-500); font-size:28px; }
+.zh-step-card h3 { margin:7px 0; font-size:15px; }
+.zh-step-card p { font-size:12px; margin:0; }
+.zh-career-quiz-cta,.zh-trades-quiz {
+  display:flex; justify-content:space-between; align-items:center; gap:20px; padding:27px 30px;
+  border:1px solid var(--zh-border); border-radius:15px; background:#fff; box-shadow:var(--zh-shadow-card);
+}
+.zh-career-quiz-cta h2,.zh-trades-quiz h2 { margin:0 0 5px; font-size:21px; }
+.zh-career-quiz-cta p,.zh-trades-quiz p { margin:0; }
+
+/* Editorial guide listing. */
+body.zh-app main .zh-guides-hero {
+  margin:-36px -40px 28px; padding:48px max(24px,calc((100vw - 1200px)/2)) 30px; color:#fff;
+  background:radial-gradient(circle at 87% 55%,rgba(249,115,22,.22),transparent 26%),linear-gradient(110deg,#0B1626,#14243A 75%,#352A20);
+}
+.zh-guides-hero .kicker { color:#FDBA74; }
+.zh-guides-hero .page-title { color:#fff !important; }
+.zh-guides-hero .page-title em { color:var(--zh-orange-500); font-style:normal; }
+.zh-guides-hero > p:not(.kicker) { color:#E5EAF1; max-width:650px; font-size:16px; }
+.zh-guide-categories { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
+.zh-featured-guide { display:grid; grid-template-columns:1fr 1fr; overflow:hidden; border:1px solid var(--zh-border); border-radius:16px; background:#fff; box-shadow:var(--zh-shadow-card); }
+.zh-featured-guide > img { width:100%; height:100%; min-height:260px; object-fit:cover; }
+.zh-featured-guide > div { padding:26px; display:flex; flex-direction:column; align-items:flex-start; }
+.zh-guide-label { display:inline-flex; color:#8A4B11; background:#FFF0D8; border-radius:999px; padding:5px 10px; font-size:10px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+.zh-featured-guide h2 { font-size:25px; margin:12px 0 8px; }
+.zh-featured-guide h2 a,.zh-guide-card h3 a { color:var(--zh-navy-900); text-decoration:none; }
+.zh-featured-guide p { margin:0 0 14px; }
+.zh-featured-guide .btn { margin-top:auto; }
+.zh-guide-category { display:inline-block; color:#8A4B11; background:#FFF0D8; border-radius:999px; padding:4px 8px; font-size:10px; font-weight:750; text-transform:capitalize; }
+.zh-guide-card-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.zh-guide-card { overflow:hidden; border:1px solid var(--zh-border); border-radius:14px; background:#fff; box-shadow:var(--zh-shadow-card); }
+.zh-guide-card > img { display:block; width:100%; height:170px; object-fit:cover; }
+.zh-guide-card > div { padding:16px; }
+.zh-guide-card h3 { font-size:16px; margin:9px 0 7px; }
+.zh-guide-card p { font-size:12px; margin:0 0 14px; }
+.zh-guide-card .btn { min-height:34px; padding:0 15px; font-size:11px; }
+.zh-guides-newsletter { margin:48px 0 12px; padding:26px; border-radius:16px; background:linear-gradient(110deg,#0B1626,#14243A); }
+.zh-guides-newsletter .zh-section-heading h2,.zh-guides-newsletter .zh-section-heading p { color:#fff; }
+
+/* Trade directory and trade profile. */
+body.zh-app main .zh-trades-hero {
+  margin:-36px -40px 30px; padding:48px max(24px,calc((100vw - 1200px)/2)) 38px; color:#fff;
+  background:radial-gradient(circle at 88% 50%,rgba(249,115,22,.2),transparent 28%),linear-gradient(110deg,#0B1626,#14243A);
+}
+.zh-trades-hero .kicker { color:#FDBA74; }
+.zh-trades-hero .page-title { color:#fff !important; }
+.zh-trades-hero > p:not(.kicker) { color:#E5EAF1; font-size:16px; }
+.zh-trades-hero-links { display:flex; gap:9px; flex-wrap:wrap; margin-top:18px; }
+.zh-trade-directory-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.zh-trade-directory-card { display:flex; flex-direction:column; min-height:240px; padding:18px; border:1px solid var(--zh-border); border-radius:15px; background:#fff; box-shadow:var(--zh-shadow-card); }
+.zh-trade-directory-art { display:grid; place-items:center; height:116px; border-radius:10px; background:linear-gradient(145deg,#F4E8D7,#FBF5EC); font-size:58px; }
+.zh-trade-directory-card h3 { margin:13px 0 5px; font-size:17px; }
+.zh-trade-directory-card h3 a { color:var(--zh-navy-900); text-decoration:none; }
+.zh-trade-directory-card p { margin:0 0 12px; font-size:12px; }
+.zh-text-link { margin-top:auto; color:var(--zh-orange-600); font-size:12px; font-weight:800; text-decoration:none; }
+.zh-trades-quiz { margin-top:38px; }
+.zh-trade-detail-hero { background:linear-gradient(100deg,#0B1626 0%,#14243A 70%,#3B2A1D 100%); color:#fff; }
+.zh-trade-detail-inner { width:min(1200px,calc(100% - 40px)); margin:auto; padding:54px 0; }
+.zh-trade-detail-inner .kicker { color:#FDBA74; }
+.zh-trade-detail-inner .page-title { color:#fff !important; font-size:clamp(38px,4vw,54px); }
+.zh-trade-detail-inner > p:not(.kicker) { color:#E5EAF1; font-size:16px; max-width:600px; }
+.zh-trade-detail-stats { display:flex; gap:12px; margin:22px 0; }
+.zh-trade-detail-stats span { min-width:145px; display:flex; flex-direction:column; gap:2px; padding:11px 15px; border:1px solid rgba(255,255,255,.16); border-radius:10px; background:rgba(255,255,255,.08); }
+.zh-trade-detail-stats small { color:#CAD4E1; font-size:10px; }
+.zh-trade-detail-stats strong { color:#fff; font-size:21px; }
+.zh-trade-detail-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.zh-outline-light { display:inline-flex; align-items:center; justify-content:center; padding:0 16px; min-height:40px; border:1px solid rgba(255,255,255,.38); border-radius:9px; color:#fff; text-decoration:none; font-size:12px; font-weight:700; }
+.zh-trade-detail-content { padding-top:34px !important; }
+.zh-trade-about { display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:24px; padding:24px; border:1px solid var(--zh-border); border-radius:15px; background:#fff; box-shadow:var(--zh-shadow-card); }
+.zh-trade-about h2 { margin:8px 0 10px; }
+.zh-trade-about aside { display:flex; flex-direction:column; gap:12px; padding:18px; border-radius:12px; background:#F8F1E7; }
+.zh-trade-about aside h3 { margin:0 0 4px; }
+.zh-trade-about aside a { font-size:12px; color:#A34B0A; font-weight:700; text-decoration:none; }
+.zh-trade-salary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.zh-trade-salary-card { padding:17px; border:1px solid var(--zh-border); border-radius:12px; background:#fff; box-shadow:var(--zh-shadow-card); }
+.zh-trade-salary-card > span,.zh-trade-salary-card small { display:block; color:var(--zh-text-muted); font-size:11px; }
+.zh-trade-salary-card strong { display:block; margin:7px 0; }
+.zh-trade-salary-card p { color:var(--zh-orange-600); font-size:20px; font-weight:800; margin:0 0 7px; }
+.zh-trade-empty { padding:20px; border:1px solid var(--zh-border); border-radius:12px; background:#fff; }
+
+@media (max-width: 900px) {
+  body.zh-app main .zh-program-hero, body.zh-app main .zh-guides-hero, body.zh-app main .zh-trades-hero { margin-inline:-20px; padding-inline:20px; }
+  .zh-program-grid { grid-template-columns:1fr; }
+  .zh-program-filter .filters { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .zh-step-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .zh-guide-card-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .zh-trade-directory-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .zh-trade-about { grid-template-columns:1fr; }
+  .zh-trade-salary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  .zh-program-grid,.zh-guide-card-grid,.zh-trade-directory-grid,.zh-trade-salary-grid { grid-template-columns:1fr; }
+  .zh-program-card { grid-template-columns:1fr; }
+  .zh-program-art { min-height:130px; }
+  .zh-program-filter .filters { grid-template-columns:1fr !important; }
+  .zh-step-grid { grid-template-columns:1fr; }
+  .zh-featured-guide { grid-template-columns:1fr; }
+  .zh-featured-guide > img { min-height:180px; max-height:220px; }
+  .zh-career-quiz-cta,.zh-trades-quiz { flex-direction:column; align-items:flex-start; }
+  .zh-trade-detail-stats { flex-wrap:wrap; }
+}
