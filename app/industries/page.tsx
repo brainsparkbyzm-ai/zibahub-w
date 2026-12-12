@@ -57,7 +57,7 @@ export default async function IndustriesPage() {
         <section className="zh-industry-stats">
           <div><strong>{result.ok ? total.toLocaleString() : "—"}</strong><span>Live matching roles</span></div>
           <div><strong>3</strong><span>Industry areas</span></div>
-          <div><strong>9</strong><span>Markets supported in search</span></div>
+          <div><strong>Global</strong><span>Country filters available</span></div>
           <div><strong>1</strong><span>Shared job directory</span></div>
         </section>
       </div>
