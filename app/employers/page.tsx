@@ -31,7 +31,7 @@ export default async function EmployersPage() {
   }));
 
   return (
-    <main className="zh-employer-page">
+    <div className="zh-employer-page">
       <header className="zh-employer-hero">
         <div className="zh-employer-hero-inner">
           <p className="kicker">Home / For Employers</p>
@@ -94,6 +94,6 @@ export default async function EmployersPage() {
         ) : <EmptyState title="No published employers yet" body="Company profiles appear here after an admin publishes them." href="/sign-up" action="Create an employer account" />}
         <p className="zh-employer-directory-link"><Link href="/employers">Browse published employer profiles</Link></p>
       </section>
-    </main>
+    </div>
   );
 }
