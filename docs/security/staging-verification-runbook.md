@@ -6,7 +6,7 @@ Preparation guide only; staging is not yet configured or verified.
 - Create a dedicated non-production PostgreSQL database with synthetic data only.
 - Use a dedicated staging custom hostname beginning with `staging.` or `stage.`; never use Production or a shared `.vercel.app` hostname for load tests.
 - Configure Preview/staging-only `DATABASE_URL`, a new random `AUTH_SECRET` (32+ bytes), a separate `CRON_SECRET` (32+ bytes), and exact HTTPS `APP_URL`.
-- Configure dedicated staging `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` if Redis is provisioned. Use a mail sandbox for SMTP. Keep Stripe disabled unless separate test-mode keys are configured. Never copy Production secrets or data.
+- PostgreSQL is the shared atomic rate-limit fallback; Redis is optional for higher throughput and separation of rate state. Configure dedicated staging `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` only if Redis is provisioned. Use a mail sandbox for SMTP. Keep Stripe disabled unless separate test-mode keys are configured. Never copy Production secrets or data.
 - Check environment variable names and scope without printing values; redeploy only the staging Preview branch.
 
 ## Staging verification
@@ -24,9 +24,9 @@ npm run build
 
 On the staging host, verify `/`, `/jobs`, `/api/health`, security headers, anonymous denial of protected actions, USER/EMPLOYER/ADMIN role boundaries, cross-employer object isolation, protected-field rejection, cron secret rejection, invalid Stripe webhook signatures, and password/email flows through a test mail sink. Keep importer runs in dry-run mode. Record commit SHA, deployment ID, role used, response status, and sanitized evidence; never record credentials, tokens, cookies, or connection strings.
 
-## Redis
+## Rate limiting and optional Redis
 
-Verify the staging rate-limited endpoint returns 429 after its configured threshold. Test Redis outage behavior only in isolated staging; protected actions should fail closed. If Redis is absent, record distributed rate limiting as pending: the PostgreSQL fallback is not equivalent across serverless instances.
+The current PostgreSQL fallback uses a shared atomic database counter and is tested under concurrent requests, so it is distributed across application instances. Verify a staging rate-limited endpoint returns 429 after its configured threshold. Redis is optional for higher throughput or to separate rate state from the application database. If configured, test Redis outage behavior only in isolated staging and ensure protected actions fail closed.
 
 ## Controlled load test
 
@@ -46,10 +46,11 @@ It ramps 100, 500, then 1,000 concurrent clients, records status counts and p50/
 - Complete route-by-route cross-account IDOR and role testing for all 34 handlers; inventory classification is not full coverage.
 - Complete property-level mutation and sensitive-response-field tests.
 - Test SSRF private/reserved IPs, DNS rebinding, redirect chains, and staging network egress.
-- Run dependency/secret scans and remediate actionable findings.
+- Keep CodeQL, Dependency Review, Dependabot and npm audit checks passing; enable GitHub secret scanning/push protection in repository settings when available and review any findings.
 - Complete independent penetration testing and retest.
 - Complete mobile/tablet and end-to-end regression testing.
 - Review WAF logs before enforcement changes; do not change project-wide firewall rules without separate approval.
+- Verify GitHub branch protection and required status checks. The current integration could not read those settings, and Neon branch protection is not available on the current plan.
 - Obtain explicit approval before PR merge or Production deployment.
 
 Do not mark 10/10 or release-ready until every gate has evidence, critical/high findings are closed, and independent retesting has no unresolved critical/high findings. CI PASS or READY Preview alone is insufficient.

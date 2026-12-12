@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { spawnSync } from "node:child_process";
 import { SignJWT } from "jose";
 import { hasValidCronAuthorization } from "../lib/cron-auth";
 import { assertSameOrigin, clientIp } from "../lib/origin";
@@ -238,4 +239,47 @@ test("session token verification pins HS256 and rejects malformed or privileged 
     if (previousSecret === undefined) delete process.env.AUTH_SECRET;
     else process.env.AUTH_SECRET = previousSecret;
   }
+});
+
+test("load-test runner refuses missing approval, Production hosts, shared Vercel hosts and invalid durations", () => {
+  const run = (extra: Record<string, string>) => spawnSync(
+    process.execPath,
+    ["scripts/security-load-test.mjs"],
+    {
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        LOAD_TEST_BASE_URL: "",
+        CONFIRM_STAGING_LOAD_TEST: "",
+        LOAD_TEST_DURATION_SECONDS: "",
+        ...extra,
+      },
+    },
+  );
+
+  const missingApproval = run({ LOAD_TEST_BASE_URL: "https://staging.example.com" });
+  assert.notEqual(missingApproval.status, 0);
+  assert.match(missingApproval.stderr, /CONFIRM_STAGING_LOAD_TEST=YES/);
+
+  const production = run({
+    LOAD_TEST_BASE_URL: "https://zibahub.vercel.app",
+    CONFIRM_STAGING_LOAD_TEST: "YES",
+  });
+  assert.notEqual(production.status, 0);
+  assert.match(production.stderr, /Production hosts are not permitted/);
+
+  const sharedVercelHost = run({
+    LOAD_TEST_BASE_URL: "https://staging-zibahub.vercel.app",
+    CONFIRM_STAGING_LOAD_TEST: "YES",
+  });
+  assert.notEqual(sharedVercelHost.status, 0);
+  assert.match(sharedVercelHost.stderr, /dedicated staging custom domain/);
+
+  const invalidDuration = run({
+    LOAD_TEST_BASE_URL: "https://staging.example.com",
+    CONFIRM_STAGING_LOAD_TEST: "YES",
+    LOAD_TEST_DURATION_SECONDS: "2",
+  });
+  assert.notEqual(invalidDuration.status, 0);
+  assert.match(invalidDuration.stderr, /must be an integer from 5 to 30/);
 });
