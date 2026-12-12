@@ -1,15 +1,13 @@
 import { reportJob } from "@/services/jobs";
 import { getCurrentUser } from "@/lib/session";
 import { reportSchema } from "@/validation/content";
-import { hashToken } from "@/lib/password";
+import { clientIp } from "@/lib/origin";
 import { rateLimit } from "@/lib/rate-limit";
 import { fail, ok, readBody } from "@/lib/http";
 
 export async function POST(request: Request, context: { params: Promise<{ slug: string }> }) {
   try {
-    const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-    const ip = forwarded || request.headers.get("x-real-ip") || "unknown";
-    await rateLimit(`job-report:${hashToken(ip)}`, 5, 60 * 60 * 1000);
+    await rateLimit(`job-report:${clientIp(request)}`, 5, 60 * 60 * 1000);
 
     const { slug } = await context.params;
     const user = await getCurrentUser();

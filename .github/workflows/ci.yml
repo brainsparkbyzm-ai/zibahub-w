@@ -2,11 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: ["**"]
   push:
-    branches:
-      - main
-      - "seo/**"
+    branches: ["**"]
   workflow_dispatch:
 
 permissions:
@@ -18,9 +16,23 @@ concurrency:
 
 jobs:
   verify:
-    name: Typecheck and production build
+    name: Lint, typecheck, schema validation and production build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: zibahub
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d zibahub"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/zibahub?schema=public
       AUTH_SECRET: ci-only-secret-not-for-production-0000000000000000
@@ -28,7 +40,7 @@ jobs:
       STRIPE_SECRET_KEY: ""
       STRIPE_WEBHOOK_SECRET: ""
       NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ""
-      CRON_SECRET: ci-only-cron-secret
+      CRON_SECRET: ci-only-cron-secret-for-regression-testing-0000000000000000
       ALLOW_SEED: "false"
     steps:
       - name: Checkout
@@ -40,7 +52,31 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Check guarded load-test script syntax
+        run: node --check scripts/security-load-test.mjs
+      - name: Lint
+        run: npm run lint
+      - name: Prisma schema validation
+        run: npx prisma validate
+      - name: Prepare test database
+        run: npx prisma db push --skip-generate
+      - name: Unit and security integration tests
+        run: npm test
       - name: TypeScript check
         run: npm run typecheck
       - name: Production build
         run: npm run build
+      - name: Production smoke checks
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3000 > /tmp/zibahub-next.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl --silent --fail http://127.0.0.1:3000/api/health > /dev/null; then break; fi
+            sleep 2
+          done
+          curl --fail http://127.0.0.1:3000/api/health > /dev/null
+          node tests/production-smoke.mjs
+          node tests/api-auth-smoke.mjs
