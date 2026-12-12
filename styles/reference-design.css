@@ -831,3 +831,22 @@ body.zh-app main .zh-search-page { padding-top:32px !important; }
   .zh-search-result-row .btn { grid-column:2; grid-row:1 / span 2; }
   .zh-search-mini-grid { grid-template-columns:1fr; }
 }
+
+
+/* Primary navigation active state and accessible mobile drawer. */
+body.zh-app .zh-menu { display:none !important; cursor:pointer; min-height:34px; padding:0 10px !important; font-size:11px; font-weight:750; }
+body.zh-app .zh-drawer[hidden] { display:none !important; }
+body.zh-app .zh-drawer:not([hidden]) {
+  position:fixed; top:62px; left:0; right:0; z-index:1200;
+  display:flex; flex-direction:column; gap:4px; max-height:calc(100dvh - 62px);
+  overflow:auto; padding:15px 18px 22px;
+  background:var(--zh-navy-800) !important; border-top:1px solid rgba(255,255,255,.12);
+  box-shadow:0 20px 35px rgba(5,15,29,.28);
+}
+body.zh-app .zh-drawer a { display:block; padding:12px 13px; border-radius:8px; color:#E8EDF5 !important; font-size:13px; text-decoration:none; }
+body.zh-app .zh-drawer a:hover,body.zh-app .zh-drawer a[aria-current="page"] { color:#FDBA74 !important; background:rgba(255,255,255,.1); }
+body.zh-app .zh-primary-nav a[aria-current="page"] { color:#fff !important; }
+body.zh-app .zh-primary-nav a[aria-current="page"]::after { content:""; position:absolute; left:9px; right:9px; bottom:9px; height:2px; border-radius:9px; background:var(--zh-orange-500); }
+@media (max-width: 900px) {
+  body.zh-app .zh-menu { display:inline-flex !important; align-items:center; justify-content:center; }
+}
