@@ -26,7 +26,9 @@ type JobCard = {
 
 function jobImage(tradeName: string | undefined) {
   const value = (tradeName || "").toLowerCase();
-  if (value.includes("electric") || value.includes("hvac") || value.includes("plumb")) return "/brand/guide-electrician.jpg";
+  if (value.includes("electric")) return "/brand/job-electrician.webp";
+  if (value.includes("hvac")) return "/brand/guide-electrician.jpg";
+  if (value.includes("plumb")) return "/brand/guide-tools.jpg";
   if (value.includes("weld") || value.includes("construct") || value.includes("carpent")) return "/brand/guide-tools.jpg";
   return "/brand/guide-resume.jpg";
 }
