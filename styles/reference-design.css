@@ -1326,3 +1326,89 @@ body.zh-app main .jobs-results-column .job-card-grid {
     grid-template-columns:1fr !important;
   }
 }
+
+
+/* Homepage content rhythm: keep featured opportunities and trade browsing as full-width sections. */
+body.zh-app .zh-home-refresh .zh-block {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  gap:34px !important;
+}
+body.zh-app .zh-home-refresh .zh-jobs-col,
+body.zh-app .zh-home-refresh .zh-popular-trades-col {
+  width:100%;
+  min-width:0;
+}
+body.zh-app .zh-home-refresh .zh-job-grid {
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:16px !important;
+}
+body.zh-app .zh-home-refresh .zh-trade-grid {
+  grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+  gap:12px !important;
+}
+body.zh-app .zh-home-refresh .zh-trade {
+  min-height:150px;
+  align-content:start;
+  justify-items:start;
+  padding:15px;
+  background:linear-gradient(155deg,#fff,#FBF6EE) !important;
+  border:1px solid var(--zh-border) !important;
+  border-radius:13px !important;
+  box-shadow:var(--zh-shadow-card) !important;
+}
+body.zh-app .zh-home-refresh .zh-trade .zh-glyph {
+  width:42px;
+  height:42px;
+  border-radius:11px;
+  background:#FFF0D8;
+  color:var(--zh-orange-600);
+}
+body.zh-app .zh-home-refresh .zh-industry-strip-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+}
+body.zh-app .zh-home-refresh .zh-industry-strip-grid > a {
+  min-height:176px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-end;
+  gap:8px;
+  padding:22px;
+  border:1px solid rgba(255,255,255,.15) !important;
+  border-radius:15px !important;
+  background:
+    radial-gradient(circle at 90% 10%,rgba(249,115,22,.22),transparent 35%),
+    linear-gradient(145deg,#0B1626,#243950) !important;
+  box-shadow:0 8px 22px rgba(11,22,38,.13);
+  text-decoration:none;
+}
+body.zh-app .zh-home-refresh .zh-industry-strip-grid > a span {
+  color:#FDBA74 !important;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.1em;
+}
+body.zh-app .zh-home-refresh .zh-industry-strip-grid > a b {
+  color:#fff !important;
+  font-size:18px;
+}
+body.zh-app .zh-home-refresh .zh-industry-strip-grid > a small {
+  color:#E3EAF2 !important;
+  font-size:10px;
+}
+body.zh-app .zh-home-refresh .zh-industry-strip-grid > a i {
+  margin-top:5px;
+  color:#FDBA74;
+  font-style:normal;
+}
+@media (max-width: 1050px) {
+  body.zh-app .zh-home-refresh .zh-trade-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+}
+@media (max-width: 720px) {
+  body.zh-app .zh-home-refresh .zh-job-grid { grid-template-columns:1fr !important; }
+  body.zh-app .zh-home-refresh .zh-trade-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  body.zh-app .zh-home-refresh .zh-industry-strip-grid { grid-template-columns:1fr; }
+}
