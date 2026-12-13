@@ -48,7 +48,15 @@ export async function readBody(request: Request) {
   const isJson = type.toLowerCase().includes("application/json");
   const isMultipart = type.toLowerCase().includes("multipart/form-data");
   const isUrlEncoded = type.toLowerCase().includes("application/x-www-form-urlencoded");
+
+  // Logout and other state-changing endpoints may legitimately send no body.
+  // The same-origin check still runs first, and any supplied payload remains
+  // subject to the normal size and content-type validation below.
+  if (!request.body) return {};
+
   if (!isJson && !isMultipart && !isUrlEncoded) {
+    const emptyBody = await readLimitedBytes(request, JSON_BODY_LIMIT);
+    if (emptyBody.byteLength === 0) return {};
     throw new AppError(415, "unsupported_content_type", "Use JSON or a supported form submission.");
   }
 
@@ -60,6 +68,7 @@ export async function readBody(request: Request) {
 
   // Enforce the cap while streaming, before JSON/form parsers allocate the full body.
   const bytes = await readLimitedBytes(request, limit);
+  if (bytes.byteLength === 0) return {};
 
   if (isJson) {
     try {
