@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { listJobs } from "@/services/jobs";
 import { salaryBands } from "@/services/content";
 import { load } from "@/lib/safe";
@@ -23,22 +24,8 @@ const trades = [
 
 function UnitedKingdomMap() {
   return (
-    <div className="zh-country-map-art" aria-hidden="true">
-      <svg viewBox="0 0 340 390" role="presentation">
-        <defs>
-          <linearGradient id="zh-uk-map-fill" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#F9D89C" />
-            <stop offset="1" stopColor="#B98538" />
-          </linearGradient>
-        </defs>
-        <path d="M170 20 150 31 155 48 140 59 149 77 133 91 142 109 126 125 137 143 123 158 139 178 132 199 148 213 139 232 154 248 151 270 167 286 161 304 176 322 189 307 185 289 201 272 194 251 208 234 197 215 211 196 199 177 211 158 196 140 208 121 192 101 207 82 190 65 198 44 181 33Z" fill="url(#zh-uk-map-fill)" stroke="#FCE8C7" strokeWidth="3" />
-        <path d="M80 254 64 262 69 277 57 286 67 302 62 317 76 326 91 318 89 302 101 289 94 273Z" fill="url(#zh-uk-map-fill)" stroke="#FCE8C7" strokeWidth="3" />
-        <path d="M228 332 218 338 221 350 232 353 241 345 237 334Z" fill="url(#zh-uk-map-fill)" stroke="#FCE8C7" strokeWidth="2" />
-        <g fill="#F97316" stroke="#FFE8C7" strokeWidth="3">
-          <circle cx="177" cy="75" r="8" /><circle cx="163" cy="139" r="8" /><circle cx="180" cy="192" r="8" />
-          <circle cx="164" cy="244" r="8" /><circle cx="183" cy="286" r="8" /><circle cx="80" cy="293" r="8" />
-        </g>
-      </svg>
+    <div className="zh-country-map-art">
+      <Image src="/brand/uk-map.webp" alt="Map of the United Kingdom" width={360} height={399} priority />
       <span>UNITED KINGDOM</span>
     </div>
   );
