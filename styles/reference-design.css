@@ -1623,3 +1623,21 @@ body.zh-app .zh-job-wizard-controls :where(a,button) { min-width:0; max-width:10
   body.zh-app .zh-job-wizard-controls :where(a,button,.btn) { flex:1 1 135px; min-width:0; white-space:normal; }
   body.zh-app .zh-job-wizard-section :where(input,select,textarea) { font-size:16px !important; }
 }
+
+
+/* ZIP redesign map asset treatment */
+body.zh-app main .zh-country-map-art img {
+  display:block;
+  width:min(100%,290px);
+  height:auto;
+  max-height:290px;
+  object-fit:contain;
+  filter:drop-shadow(0 12px 22px rgba(0,0,0,.24));
+}
+@media (max-width:720px) {
+  body.zh-app main .zh-country-map-art img {
+    width:min(68vw,210px);
+    max-height:210px;
+    margin-inline:auto;
+  }
+}
