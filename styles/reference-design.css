@@ -1263,3 +1263,66 @@ body.zh-app main .zh-salary-filters {
   .zh-salary-video-chart > .zh-section-heading { align-items:flex-start; flex-direction:column; }
   .zh-salary-record-grid { grid-template-columns:1fr; }
 }
+
+
+/* Jobs page filter rail/results split from the promotional reference. */
+body.zh-app main .jobs-page {
+  display:block !important;
+}
+body.zh-app main .jobs-discovery-layout {
+  display:grid;
+  grid-template-columns:270px minmax(0,1fr);
+  align-items:start;
+  gap:20px;
+}
+body.zh-app main .jobs-sidebar {
+  min-width:0;
+  position:sticky;
+  top:78px;
+  align-self:start;
+}
+body.zh-app main .jobs-sidebar .jobs-filter-panel {
+  position:static !important;
+  margin:0 !important;
+  padding:16px !important;
+  border:1px solid var(--zh-border) !important;
+  border-radius:14px !important;
+  background:#fff !important;
+  box-shadow:var(--zh-shadow-card) !important;
+}
+body.zh-app main .jobs-results-column {
+  min-width:0;
+}
+body.zh-app main .jobs-results-column .jobs-results {
+  margin:0 !important;
+}
+body.zh-app main .jobs-results-column .jobs-empty-wrap,
+body.zh-app main .jobs-results-column > .notice,
+body.zh-app main .jobs-results-column > .error-box {
+  min-width:0;
+}
+body.zh-app main .jobs-results-column .job-card-grid {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:14px !important;
+}
+@media (max-width: 1050px) {
+  body.zh-app main .jobs-discovery-layout {
+    grid-template-columns:230px minmax(0,1fr);
+    gap:14px;
+  }
+  body.zh-app main .jobs-results-column .job-card-grid {
+    grid-template-columns:1fr !important;
+  }
+}
+@media (max-width: 760px) {
+  body.zh-app main .jobs-discovery-layout {
+    grid-template-columns:1fr;
+    gap:18px;
+  }
+  body.zh-app main .jobs-sidebar { position:static; }
+  body.zh-app main .jobs-sidebar .jobs-filter-panel { padding:15px !important; }
+  body.zh-app main .jobs-results-column .job-card-grid {
+    grid-template-columns:1fr !important;
+  }
+}
