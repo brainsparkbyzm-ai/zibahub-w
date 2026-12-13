@@ -1,0 +1,114 @@
+/* Adapted from the supplied zibahub-redesign.zip for the live Next.js app. */
+:root {
+ --zh-navy-900:#0B1B2B; --zh-navy-800:#12263A; --zh-orange-500:#FF7A1A; --zh-orange-600:#E8630A;
+ --zh-orange-100:#FFF0E2; --zh-gold-400:#FFC83A; --zh-cream-50:#F6F1E9; --zh-cream-100:#FBF8F3;
+ --zh-white:#fff; --zh-ink-900:#14212F; --zh-ink-600:#5E6B7A; --zh-text:#14212F;
+ --zh-text-soft:#5E6B7A; --zh-text-muted:#738091; --zh-primary:#FF7A1A; --zh-border:#E7DFD2;
+ --zh-radius-card:16px; --zh-radius-button:10px;
+ --zh-shadow-card:0 8px 26px rgba(11,27,43,.075); --zh-shadow-hover:0 16px 36px rgba(11,27,43,.13);
+}
+html{background:var(--zh-cream-50);-webkit-text-size-adjust:100%}
+body.zh-app{color:var(--zh-ink-900)!important;background:var(--zh-cream-50)!important;background-image:none!important;font-family:"Poppins",system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important;font-size:14px;line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body.zh-app :where(button,input,select,textarea,h1,h2,h3,h4,h5,h6){font-family:"Poppins",system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
+body.zh-app :where(h1,h2,h3,h4,h5,h6){color:var(--zh-ink-900)!important;font-weight:700!important;letter-spacing:-.02em;line-height:1.18}
+body.zh-app :where(p,li,dd,dt){color:var(--zh-ink-600)}
+body.zh-app main{min-width:0;max-width:100%;overflow-x:clip}
+body.zh-app main :where(.shell,.zh-page){min-width:0}
+body.zh-app main :where(.card,.panel,.surface,.glass,.zh-panel,.zh-job,.zh-trade,.zh-news,.table-wrap){border-color:var(--zh-border)!important;border-radius:var(--zh-radius-card)!important;box-shadow:var(--zh-shadow-card)!important}
+body.zh-app main :where(input,select,textarea){min-width:0;max-width:100%;border-color:#D8D0C5!important;border-radius:9px!important;color:var(--zh-ink-900)!important;background:#fff!important;box-shadow:none!important}
+body.zh-app main :where(input,select,textarea):focus{border-color:var(--zh-orange-500)!important;outline:3px solid rgba(255,122,26,.17)!important;outline-offset:1px}
+body.zh-app :where(.btn,.btn-amber,.zh-post,.zh-search button,.jobs-search-button){background:var(--zh-orange-500)!important;border-color:var(--zh-orange-500)!important;color:#fff!important}
+body.zh-app :where(.btn,.btn-amber,.zh-post,.zh-search button,.jobs-search-button):hover{background:var(--zh-orange-600)!important;border-color:var(--zh-orange-600)!important}
+body.zh-app main :where(.chip,.badge){border-color:#F3D2B8}
+body.zh-app .zh-header{background:var(--zh-navy-900)!important}
+body.zh-app .zh-nav{min-width:0}
+body.zh-app .zh-nav-links a{white-space:nowrap}
+body.zh-app .zh-nav-links a[aria-current="page"]::after,body.zh-app .zh-nav-links a:hover::after{background:var(--zh-orange-500)!important}
+body.zh-app .zh-post{background:var(--zh-orange-500)!important}
+body.zh-app .zh-menu{display:none;min-width:42px;min-height:42px;padding:0 10px!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:9px!important;background:rgba(255,255,255,.06)!important;color:#fff!important;font-size:0!important}
+body.zh-app .zh-menu::before{content:"☰";font-size:22px;line-height:1}
+body.zh-app .zh-drawer{background:var(--zh-navy-800)!important}
+body.zh-app main :where(.jobs-hero,.zh-industry-hero,.zh-program-hero,.zh-guides-hero,.zh-trades-hero,.zh-trades-hero-video,.zh-salary-hero,.zh-country-hero,.zh-post-job-hero){background-color:var(--zh-navy-900)}
+body.zh-app main :where(.zh-guide-label,.jobs-section-eyebrow){color:var(--zh-orange-600)!important}
+body.zh-app main :where(.zh-job,.zh-trade,.job-row,.zh-program-card,.zh-industry-feature,.zh-featured-guide,.zh-guide-card){min-width:0;overflow:hidden;border-color:var(--zh-border)!important;background:#fff!important}
+body.zh-app main :where(.zh-job,.zh-trade,.job-row,.zh-program-card,.zh-industry-feature,.zh-featured-guide,.zh-guide-card):hover{border-color:#F1C39F!important;box-shadow:var(--zh-shadow-hover)!important}
+body.zh-app main img{max-width:100%}
+
+/* Job detail: metadata wraps and the application panel remains within the content grid. */
+body.zh-app main>.shell.page:has(>.kicker + .page-title + .meta){padding-top:34px}
+body.zh-app main>.shell.page:has(>.kicker + .page-title + .meta)>.page-title{margin:8px 0 12px;max-width:900px;font-size:clamp(32px,4.4vw,48px)}
+body.zh-app main>.shell.page:has(>.kicker + .page-title + .meta)>.meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:0 0 16px;color:var(--zh-text-soft);font-size:12px}
+body.zh-app main>.shell.page:has(>.kicker + .page-title + .meta)>.meta>*{padding:5px 9px;border:1px solid var(--zh-border);border-radius:999px;background:#fff}
+body.zh-app main>.shell.page:has(>.kicker + .page-title + .meta)>.grid-2{align-items:start;gap:18px;margin-top:18px}
+body.zh-app main>.shell.page:has(>.kicker + .page-title + .meta)>.grid-2>aside.card{position:sticky;top:86px;min-width:0}
+
+/* Dashboard: tablet/mobile sidebar becomes a horizontal, internally scrollable tab rail. */
+body.zh-app .zh-dashboard-page,body.zh-app .zh-dashboard-main,body.zh-app .zh-dashboard-sidebar{min-width:0;max-width:100%}
+body.zh-app .zh-dashboard-main{overflow-wrap:anywhere}
+body.zh-app .zh-dashboard-stats,body.zh-app .zh-dashboard-recommendation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.zh-app .zh-dashboard-table-wrap{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+body.zh-app .zh-dashboard-table-wrap table{min-width:620px}
+body.zh-app .zh-dashboard-sidebar a{min-width:0}
+
+/* Post-job: shrink form/grid children and wrap the five-step stepper on small screens. */
+body.zh-app .zh-job-wizard,body.zh-app .zh-job-wizard-layout,body.zh-app .zh-job-wizard-form,body.zh-app .zh-job-wizard-section,body.zh-app .zh-job-live-preview{min-width:0;max-width:100%}
+body.zh-app .zh-job-wizard-steps{min-width:0}
+body.zh-app .zh-job-wizard-steps li{min-width:0;overflow-wrap:anywhere}
+body.zh-app .zh-job-wizard-section :where(input,select,textarea){width:100%;min-width:0;max-width:100%}
+body.zh-app .zh-job-wizard-controls{flex-wrap:wrap}
+body.zh-app .zh-job-wizard-controls>:where(button,span){min-width:0}
+body.zh-app .zh-job-wizard-controls .btn{white-space:normal}
+body.zh-app .zh-job-review-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Wide tables scroll within their own container instead of widening the viewport. */
+body.zh-app main :where(.table-wrap,.zh-dashboard-table-wrap){max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+body.zh-app main :where(.grid-2,.grid-3,.grid-4,.list,.split,.filters,.zh-job-grid,.zh-trade-grid)>*{min-width:0}
+body.zh-app main :where(.job-card-content,.zh-job-card-content,.zh-trade-card-content,.zh-dashboard-panel){min-width:0;overflow-wrap:anywhere}
+@media(max-width:1180px){
+ body.zh-app .zh-nav-links{display:none!important}
+ body.zh-app .zh-menu{display:inline-flex!important;align-items:center;justify-content:center}
+ body.zh-app .zh-nav{gap:10px!important}
+ body.zh-app .zh-nav-actions{margin-left:auto;min-width:0}
+}
+@media(max-width:900px){
+ body.zh-app .zh-dashboard-page{grid-template-columns:minmax(0,1fr)!important}
+ body.zh-app .zh-dashboard-sidebar{display:flex!important;flex-direction:row!important;align-items:center;gap:7px!important;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:10px!important;white-space:nowrap;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+ body.zh-app .zh-dashboard-sidebar a{flex:0 0 auto;width:auto;justify-content:flex-start!important;white-space:nowrap}
+ body.zh-app .zh-dashboard-sidebar a span{font-size:12px!important}
+ body.zh-app .zh-dashboard-sidebar a b{display:inline!important}
+ body.zh-app .zh-job-wizard-layout{grid-template-columns:minmax(0,1fr)!important}
+ body.zh-app .zh-job-live-preview{position:static!important}
+ body.zh-app main>.shell.page:has(>.kicker + .page-title + .meta)>.grid-2>aside.card{position:static}
+}
+@media(max-width:700px){
+ body.zh-app .zh-dashboard-page{width:calc(100% - 28px)!important}
+ body.zh-app .zh-dashboard-sidebar{margin-inline:0;border-radius:12px!important}
+ body.zh-app .zh-dashboard-sidebar a{padding:10px 11px!important}
+ body.zh-app .zh-dashboard-sidebar a b{display:none!important}
+ body.zh-app .zh-dashboard-stats,body.zh-app .zh-dashboard-recommendation-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.zh-app .zh-dashboard-welcome{align-items:flex-start}
+ body.zh-app .zh-dashboard-welcome h1{overflow-wrap:anywhere}
+ body.zh-app .zh-dashboard-panel{padding:15px!important}
+ body.zh-app .zh-job-wizard-steps{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px 6px!important;padding:13px 9px!important}
+ body.zh-app .zh-job-wizard-steps li{font-size:10px!important;line-height:1.25;text-align:center}
+ body.zh-app .zh-job-wizard-steps li b{display:block;max-width:100%;white-space:normal}
+ body.zh-app .zh-job-wizard-steps li span{width:27px!important;height:27px!important}
+ body.zh-app .zh-job-wizard-form{padding:15px!important}
+ body.zh-app .zh-job-wizard-two-fields,body.zh-app .zh-job-review-list{grid-template-columns:minmax(0,1fr)!important}
+ body.zh-app .zh-job-wizard-controls{justify-content:space-between}
+ body.zh-app .zh-job-wizard-controls .btn,body.zh-app .zh-job-wizard-controls .zh-wizard-back{max-width:100%}
+ body.zh-app main>.shell.page:has(>.kicker + .page-title + .meta){width:calc(100% - 28px)!important}
+ body.zh-app main>.shell.page:has(>.kicker + .page-title + .meta)>.grid-2{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:420px){
+ body.zh-app .zh-nav{width:calc(100% - 22px)!important}
+ body.zh-app .zh-header-actions{gap:3px!important}
+ body.zh-app .zh-post{padding-inline:9px!important;font-size:10px!important}
+ body.zh-app .zh-dashboard-stats,body.zh-app .zh-dashboard-recommendation-grid{grid-template-columns:minmax(0,1fr)!important}
+ body.zh-app .zh-job-wizard-steps{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.zh-app .zh-job-wizard-controls{align-items:stretch}
+ body.zh-app .zh-job-wizard-controls .btn,body.zh-app .zh-job-wizard-controls .zh-wizard-back{flex:1 1 130px}
+}
+@media(prefers-reduced-motion:reduce){
+ body.zh-app *,body.zh-app *::before,body.zh-app *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
