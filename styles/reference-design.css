@@ -1412,3 +1412,68 @@ body.zh-app .zh-home-refresh .zh-industry-strip-grid > a i {
   body.zh-app .zh-home-refresh .zh-trade-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
   body.zh-app .zh-home-refresh .zh-industry-strip-grid { grid-template-columns:1fr; }
 }
+
+
+/* Country market hub — country-specific hero, sourced city chips and job cards. */
+body.zh-app main .zh-country-hub { padding-top:0 !important; }
+body.zh-app main .zh-country-hero {
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);
+  align-items:center;
+  gap:28px;
+  min-height:360px;
+  margin:-36px -40px 28px;
+  padding:38px max(24px,calc((100vw - 1200px)/2));
+  color:#fff !important;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 80% 32%,rgba(249,115,22,.22),transparent 28%),
+    linear-gradient(108deg,#0B1626 0%,#14243A 72%,#302719 100%) !important;
+}
+.zh-country-hero-copy { position:relative; z-index:1; max-width:720px; }
+.zh-country-hero .kicker { color:#FDBA74 !important; font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+.zh-country-hero .page-title { margin:8px 0 12px; color:#fff !important; font-size:clamp(32px,4vw,48px) !important; }
+.zh-country-hero .page-title em { color:#F97316; font-style:normal; }
+.zh-country-hero-copy > p:not(.kicker) { max-width:680px; color:#E3EAF2 !important; font-size:13px; }
+.zh-country-stats { display:flex; gap:12px; margin:20px 0 17px; }
+.zh-country-stats span { display:flex; min-width:145px; flex-direction:column; gap:2px; padding:10px 14px; border:1px solid rgba(255,255,255,.18); border-radius:10px; background:rgba(255,255,255,.08); }
+.zh-country-stats strong { color:#fff !important; font-size:23px; }
+.zh-country-stats small { color:#D6DFEA; font-size:9px; }
+.zh-country-city-links { display:flex; flex-wrap:wrap; gap:7px; }
+.zh-country-city-links a { padding:6px 10px; border:1px solid rgba(255,255,255,.23); border-radius:999px; background:rgba(255,255,255,.08); color:#F7F8FA !important; font-size:10px; text-decoration:none; }
+.zh-country-city-links a:hover { border-color:#F97316; background:rgba(249,115,22,.18); }
+.zh-country-map-art { position:relative; display:grid; place-items:center; min-height:280px; }
+.zh-country-map-art svg { display:block; width:min(100%,290px); height:290px; filter:drop-shadow(0 12px 22px rgba(0,0,0,.24)); }
+.zh-country-map-art > span { position:absolute; right:0; bottom:15px; color:rgba(255,255,255,.56); font-size:9px; font-weight:800; letter-spacing:.2em; }
+.zh-country-trade-links { margin:0 0 30px; }
+.zh-country-trade-chips { display:flex; flex-wrap:wrap; gap:9px; }
+.zh-country-trade-chips .chip { padding:9px 13px; text-decoration:none; font-size:11px; font-weight:750; }
+.zh-country-trade-chips .chip span { margin-left:5px; color:var(--zh-orange-600); }
+.zh-country-featured-jobs,.zh-country-more-jobs { margin:30px 0; }
+.zh-country-featured-jobs > .zh-section-heading { display:flex; justify-content:space-between; align-items:end; gap:16px; }
+.zh-country-featured-jobs > .zh-section-heading h2,.zh-country-more-jobs > .zh-section-heading h2 { margin:6px 0; color:var(--zh-navy-900) !important; font-size:23px; }
+.zh-country-featured-jobs > .zh-section-heading > a { color:var(--zh-orange-600) !important; font-size:11px; font-weight:750; text-decoration:none; }
+body.zh-app main .zh-country-featured-list .job-card-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:15px !important; }
+body.zh-app main .zh-country-more-jobs .job-card-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:15px !important; }
+.zh-country-career-note { margin-top:34px; padding:26px; border:1px solid var(--zh-border); border-radius:15px; background:#fff; box-shadow:var(--zh-shadow-card); }
+.zh-country-career-note h2 { margin:10px 0 7px; color:var(--zh-navy-900) !important; font-size:21px; }
+.zh-country-career-note p { margin:0; color:#5F6877; font-size:12px; }
+.zh-country-career-note > div { display:flex; flex-wrap:wrap; gap:18px; margin-top:16px; }
+.zh-country-career-note > div a { color:var(--zh-orange-600) !important; font-size:11px; font-weight:750; text-decoration:none; }
+@media (max-width: 1000px) {
+  body.zh-app main .zh-country-hero { grid-template-columns:minmax(0,1fr) 250px; gap:14px; }
+  body.zh-app main .zh-country-featured-list .job-card-grid,
+  body.zh-app main .zh-country-more-jobs .job-card-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+}
+@media (max-width: 720px) {
+  body.zh-app main .zh-country-hero { grid-template-columns:1fr; margin:-36px -14px 22px; padding:28px 16px 20px; }
+  .zh-country-map-art { min-height:190px; }
+  .zh-country-map-art svg { height:190px; width:190px; }
+  .zh-country-stats { flex-wrap:wrap; }
+  .zh-country-featured-jobs > .zh-section-heading { align-items:flex-start; flex-direction:column; }
+  body.zh-app main .zh-country-featured-list .job-card-grid,
+  body.zh-app main .zh-country-more-jobs .job-card-grid { grid-template-columns:1fr !important; }
+  .zh-country-career-note { padding:19px; }
+  .zh-country-career-note > div { flex-direction:column; gap:9px; }
+}
