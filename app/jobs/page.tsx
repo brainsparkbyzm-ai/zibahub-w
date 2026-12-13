@@ -38,6 +38,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         </div>
       </header>
 
+      <div className="jobs-discovery-layout">
+        <aside className="jobs-sidebar" aria-label="Filter job results">
       <section className="jobs-filter-panel" aria-labelledby="jobs-filter-title">
         <div className="jobs-filter-heading">
           <div>
@@ -135,7 +137,9 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           </div>
         </form>
       </section>
+        </aside>
 
+        <div className="jobs-results-column">
       {!result.ok ? <DatabaseNotice /> : result.data[0].jobs.length === 0 ? (
         <div className="jobs-empty-wrap">
           <EmptyState title="No matching jobs" body="Try removing a filter or searching a wider location. We never fill results with placeholder listings." href="/employers" action="Explore employers" />
@@ -162,6 +166,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           </nav>
         </section>
       )}
+        </div>
+      </div>
     </div>
   );
 }
