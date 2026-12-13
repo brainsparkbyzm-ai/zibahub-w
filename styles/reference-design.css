@@ -899,3 +899,290 @@ body.zh-app .zh-primary-nav a[aria-current="page"]::after { content:""; position
 .zh-dashboard-recommendation-grid .btn { width:100%; min-height:34px; margin-top:auto; font-size:10px; text-decoration:none; }
 @media (max-width: 900px) { .zh-dashboard-recommendation-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width: 600px) { .zh-dashboard-recommendation-grid { grid-template-columns:1fr; } }
+
+
+/* Trades directory — rebuilt around the video reference: photo-led hero, compact search controls and illustrated trade cards. */
+body.zh-app main .zh-trades-marketplace {
+  padding-top: 0 !important;
+}
+body.zh-app main .zh-trades-hero-video {
+  position: relative;
+  isolation: isolate;
+  min-height: 320px;
+  margin: -36px -40px 34px;
+  padding: 42px max(24px, calc((100vw - 1200px) / 2)) 30px;
+  overflow: hidden;
+  color: #fff !important;
+  background:
+    linear-gradient(90deg, rgba(7, 20, 35, .98) 0%, rgba(7, 20, 35, .88) 48%, rgba(7, 20, 35, .46) 100%),
+    url('/brand/guide-tools.jpg') right center / cover no-repeat !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body.zh-app main .zh-trades-hero-inner {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+}
+body.zh-app main .zh-trades-hero-video .kicker {
+  margin: 0 0 10px;
+  color: #FDBA74 !important;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+body.zh-app main .zh-trades-hero-video .page-title {
+  margin: 0 0 10px;
+  max-width: 760px;
+  color: #fff !important;
+  font-size: clamp(34px, 4.1vw, 50px) !important;
+}
+body.zh-app main .zh-trades-hero-video > .zh-trades-hero-inner > p:not(.kicker) {
+  max-width: 680px;
+  margin: 0;
+  color: #E5ECF5 !important;
+  font-size: 15px;
+}
+.zh-trades-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(155px, .8fr) minmax(155px, .8fr) auto;
+  align-items: end;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 10px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 12px;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 12px 30px rgba(0,0,0,.2);
+}
+.zh-trades-search label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: #374151 !important;
+  font-size: 10px;
+  font-weight: 750;
+}
+.zh-trades-search label span { color: #596579 !important; }
+.zh-trades-search input,
+.zh-trades-search select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #E0D9D0 !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  color: #172033 !important;
+  font-size: 12px !important;
+}
+.zh-trades-search button {
+  min-height: 42px;
+  padding: 0 16px;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.zh-trades-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 15px;
+}
+.zh-trades-quick-links a {
+  padding: 6px 12px;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 999px;
+  background: rgba(7,20,35,.4);
+  color: #F4F6FA !important;
+  font-size: 10px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.zh-trades-quick-links a:hover,
+.zh-trades-quick-links a[aria-current="page"] {
+  border-color: #F97316;
+  background: rgba(249,115,22,.18);
+  color: #fff !important;
+}
+.zh-trades-directory-video { margin-top: 0; }
+.zh-trades-directory-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 0 0 18px;
+}
+.zh-trades-directory-heading h2 {
+  margin: 5px 0 5px;
+  color: var(--zh-navy-900) !important;
+  font-size: clamp(21px, 2.3vw, 28px);
+}
+.zh-trades-directory-heading h2 span {
+  color: #7B8492;
+  font-size: 13px;
+  font-weight: 600;
+}
+.zh-trades-directory-heading p {
+  margin: 0;
+  color: #687386;
+  font-size: 12px;
+}
+.zh-trades-total {
+  padding: 7px 11px;
+  border: 1px solid var(--zh-border);
+  border-radius: 999px;
+  background: #fff;
+  color: #667085;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.zh-trade-directory-video-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px !important;
+}
+.zh-trade-card-video {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 0 !important;
+  overflow: hidden;
+  border: 1px solid var(--zh-border) !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  box-shadow: 0 4px 15px rgba(17,24,39,.07) !important;
+}
+.zh-trade-card-image {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #F5EBDD;
+}
+.zh-trade-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .3s ease;
+}
+.zh-trade-card-video:hover .zh-trade-card-image img { transform: scale(1.035); }
+.zh-trade-card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px;
+}
+.zh-trade-card-content h3 {
+  margin: 0 0 7px;
+  font-size: 17px;
+}
+.zh-trade-card-content h3 a {
+  color: var(--zh-navy-900) !important;
+  text-decoration: none;
+}
+.zh-trade-card-content > p {
+  min-height: 42px;
+  margin: 0 0 12px;
+  color: #5F6877 !important;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.zh-trade-pay-record {
+  display: grid;
+  width: 100%;
+  gap: 3px;
+  margin: auto 0 13px;
+  padding: 9px 10px;
+  border: 1px solid #F1E4D5;
+  border-radius: 8px;
+  background: #FBF6EE;
+}
+.zh-trade-pay-record strong {
+  color: #263247 !important;
+  font-size: 12px;
+}
+.zh-trade-pay-record small {
+  color: #737D8B;
+  font-size: 9px;
+}
+.zh-trade-pay-unavailable strong { color: #737D8B !important; }
+.zh-trade-card-actions {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+}
+.zh-trade-card-actions a:first-child {
+  display: inline-flex;
+  min-height: 36px;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--zh-orange-500);
+  color: #fff !important;
+  font-size: 10px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.zh-trade-card-actions a:last-child {
+  color: var(--zh-orange-600) !important;
+  font-size: 10px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.zh-trades-quiz-video {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 26px;
+  margin: 36px 0 0;
+  padding: 25px 28px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 15px;
+  background: linear-gradient(105deg, #0B1626, #14243A);
+}
+.zh-trades-quiz-video h2 {
+  margin: 6px 0;
+  color: #fff !important;
+  font-size: 22px;
+}
+.zh-trades-quiz-video p {
+  margin: 0;
+  color: #D7DFEA !important;
+  font-size: 12px;
+}
+.zh-trades-quiz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.zh-trades-quiz-actions .btn { white-space: nowrap; text-decoration: none; }
+.zh-trades-quiz-actions .zh-text-link { color: #FDBA74 !important; font-size: 11px; white-space: nowrap; }
+@media (max-width: 900px) {
+  .zh-trade-directory-video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zh-trades-search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zh-trades-search .zh-trades-keyword { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  body.zh-app main .zh-trades-hero-video {
+    margin: -36px -14px 26px;
+    padding: 30px 16px 22px;
+    background:
+      linear-gradient(90deg, rgba(7,20,35,.96), rgba(7,20,35,.78)),
+      url('/brand/guide-tools.jpg') center / cover no-repeat !important;
+  }
+  .zh-trades-search { grid-template-columns: 1fr; margin-top: 17px; }
+  .zh-trades-search .zh-trades-keyword { grid-column: auto; }
+  .zh-trades-quick-links { justify-content: flex-start; }
+  .zh-trades-directory-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .zh-trade-directory-video-grid { grid-template-columns: 1fr; }
+  .zh-trade-card-content > p { min-height: 0; }
+  .zh-trades-quiz-video { align-items: flex-start; flex-direction: column; padding: 20px; }
+  .zh-trades-quiz-actions { align-items: flex-start; flex-direction: column; gap: 10px; }
+}
