@@ -29,9 +29,9 @@ const CATEGORY_FACETS = [
 
 const MAX_SOURCE_RESPONSE_BYTES = 4 * 1024 * 1024;
 const MAX_SOURCE_PAGES_PER_RUN = COUNTRIES.length * CATEGORY_FACETS.length;
-const MAX_MATCHED_JOBS_PER_RUN = 420;
-const MAX_MATCHES_PER_FACET = 12;
-const MAX_MATCHES_PER_MARKET = 60;
+const MAX_MATCHED_JOBS_PER_RUN = 315;
+const MAX_MATCHES_PER_FACET = 10;
+const MAX_MATCHES_PER_MARKET = 45;
 const MAX_DETAIL_CONCURRENCY = 16;
 const MAX_IMPORT_CONCURRENCY = 8;
 const RUN_BUDGET_MS = 52_000;
@@ -182,7 +182,7 @@ function normalizeTitle(value: string): string {
 
 function matchTrade(title: string): string | null {
   const normalized = normalizeTitle(title);
-  if (/\b(intern(ship)?|student|software|data|cloud|network|cyber|devops)\b/i.test(normalized)) return null;
+  if (/\b(manager|management|director|project manager|intern(ship)?|student|software|data|cloud|network|cyber|devops)\b/i.test(normalized)) return null;
   const matches = Object.entries(TRADE_RULES).filter(([, pattern]) => pattern.test(normalized));
   return matches.length === 1 ? matches[0][0] : null;
 }
@@ -374,10 +374,38 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
         return { task, jobs: [] as YubHubJob[] };
       }
       const payload = await readBoundedJson(response, MAX_SOURCE_RESPONSE_BYTES, "YubHub API");
-      const jobs = extractJobs(payload);
+      const pageOneJobs = extractJobs(payload);
+      if (pageOneJobs.length > 100) throw new Error("YubHub returned more than the requested 100 jobs per page.");
+      const data = payload && typeof payload === "object" && "data" in payload
+        ? (payload as { data?: { totalPages?: number } }).data
+        : undefined;
+      const totalPages = Math.max(1, Number(data?.totalPages) || 1);
+      // Rotate through provider pages daily so fresh records are discovered.
+      const utcDay = Math.floor(now.getTime() / 86400000);
+      const page = 1 + (utcDay % totalPages);
+      if (page === 1 || totalPages <= 1) {
+        fetched += pageOneJobs.length;
+        return { task, jobs: pageOneJobs, page, totalPages };
+      }
+      const nextUrl = new URL(url);
+      nextUrl.searchParams.set("page", String(page));
+      const nextResponse = await fetch(nextUrl, {
+        headers: {
+          Accept: "application/json",
+          "User-Agent": "ZibaHub Job Aggregator (https://zibahub.vercel.app)",
+        },
+        signal: AbortSignal.timeout(Math.max(1, Math.min(4000, deadline - Date.now() - 25))),
+        cache: "no-store",
+      });
+      if (!nextResponse.ok) {
+        errors.push("YubHub " + task.market.country + "/" + task.facet + " page " + page + ": HTTP " + nextResponse.status);
+        return { task, jobs: [] as YubHubJob[], page, totalPages };
+      }
+      const nextPayload = await readBoundedJson(nextResponse, MAX_SOURCE_RESPONSE_BYTES, "YubHub API");
+      const jobs = extractJobs(nextPayload);
       if (jobs.length > 100) throw new Error("YubHub returned more than the requested 100 jobs per page.");
       fetched += jobs.length;
-      return { task, jobs };
+      return { task, jobs, page, totalPages };
     } catch (error) {
       errors.push(\`YubHub \${task.market.country}/\${task.facet}: \${error instanceof Error ? error.message : "Unknown error"}\`);
       return { task, jobs: [] as YubHubJob[] };
