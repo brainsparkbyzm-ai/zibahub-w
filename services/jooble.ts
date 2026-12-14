@@ -21,13 +21,15 @@ const TRADES = [
 
 const MAX_SOURCE_RESPONSE_BYTES = 2 * 1024 * 1024;
 const MAX_JOBS_PER_PAGE = 50;
-const MAX_CANDIDATES_PER_RUN = 500;
-const RUN_BUDGET_MS = 180_000;
+const MAX_CANDIDATES_PER_MARKET = 250;
+const MAX_CANDIDATES_PER_RUN = 750;
+const RUN_BUDGET_MS = 240_000;
 
 const INDUSTRIES = [
   { slug: "hotels", keyword: "hotel hospitality housekeeping front desk guest services hotel manager", titleRule: /\b(hotel|hospitality|housekeeping|front desk|concierge|guest services|room attendant|resort|hotel manager)\b/i },
   { slug: "grocery", keyword: "grocery supermarket cashier stocker produce clerk deli store associate", titleRule: /\b(grocery|supermarket|cashier|stocker|stocking|produce clerk|deli|store associate|retail grocery|butcher)\b/i },
   { slug: "trainers", keyword: "personal trainer fitness trainer gym instructor fitness coach strength coach", titleRule: /\b(personal trainer|fitness trainer|gym instructor|fitness coach|strength coach|sports coach|training instructor|vocational trainer)\b/i },
+  { slug: "warehousing", keyword: "warehouse worker forklift operator material handler order picker packer shipping receiving inventory clerk", titleRule: /\b(warehouse worker|warehouse associate|forklift operator|material handler|order picker|picker packer|warehouse packer|shipping and receiving|shipping receiving clerk|inventory clerk)\b/i },
 ];
 
 const TRADE_TITLE_RULES: Record<string, RegExp> = {
@@ -206,8 +208,10 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
 
   for (const market of markets) {
   if (budgetReached) break;
+  let marketCandidateCount = 0;
+  let marketCapReached = false;
   for (const tradeConfig of importSearches) {
-    if (budgetReached) break;
+    if (budgetReached || marketCapReached) break;
     const tradeId = tradeConfig.tradeId;
 
     if (tradeConfig.kind === "trade" && !tradeId) {
@@ -217,10 +221,14 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
 
     try {
       // Each country has its own Jooble key and daily quota. Keep each key below
-      // the documented 100 requests/day: 13 searches × at most 7 pages = 91 calls.
+      // the documented 100 requests/day: 14 searches × at most 7 pages = 98 calls.
       for (let page = 1; page <= 7; page++) {
       if (Date.now() >= deadline || candidates.length >= MAX_CANDIDATES_PER_RUN) {
         budgetReached = true;
+        break;
+      }
+      if (marketCandidateCount >= MAX_CANDIDATES_PER_MARKET) {
+        marketCapReached = true;
         break;
       }
       const response = await fetch(`https://${market.host}/api/${market.key}`, {
@@ -348,9 +356,14 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
             isSeed: false,
           },
         });
+        marketCandidateCount++;
+        if (marketCandidateCount >= MAX_CANDIDATES_PER_MARKET) {
+          marketCapReached = true;
+          break;
+        }
       }
       if (candidates.length >= MAX_CANDIDATES_PER_RUN) budgetReached = true;
-      if (budgetReached || (typeof payload.totalCount === "number" && Number.isFinite(payload.totalCount) && page * MAX_JOBS_PER_PAGE >= payload.totalCount)) break;
+      if (budgetReached || marketCapReached || (typeof payload.totalCount === "number" && Number.isFinite(payload.totalCount) && page * MAX_JOBS_PER_PAGE >= payload.totalCount)) break;
       }
     } catch (error) {
       errors.push(`Jooble ${market.country} / ${tradeConfig.slug}: ${error instanceof Error ? error.message : "Unknown error"}`);
@@ -364,8 +377,8 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     return { dryRun, imported, updated, skipped, deduplicated, searches, markets: markets.map(({ country }) => country), errors };
   }
 
-  let existingIds: Set<string>;
-  let preferredExternalIdByFingerprint: Map<string, string>;
+  let existingJoobleIds: Set<string>;
+  let preferredExternalIdByFingerprint: Map<string, { source: string; externalId: string }>;
 
   try {
     // Compare new provider results with recent stored listings, not just exact
@@ -373,11 +386,13 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     // different job IDs when the same search appears in multiple keyword feeds.
     const existingJobs = await db.job.findMany({
       where: {
-        source: "JOOBLE",
+        source: { in: ["JOOBLE", "YUBHUB"] },
         isSeed: false,
-        postedAt: { gte: new Date(Date.now() - 30 * 86400000) },
+        status: "ACTIVE",
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
       },
       select: {
+        source: true,
         externalId: true,
         title: true,
         externalCompanyName: true,
@@ -390,13 +405,13 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
       orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
     });
 
-    existingIds = new Set(existingJobs.map((job) => job.externalId).filter((id): id is string => Boolean(id)));
+    existingJoobleIds = new Set(existingJobs.filter((job) => job.source === "JOOBLE").map((job) => job.externalId).filter((id): id is string => Boolean(id)));
     preferredExternalIdByFingerprint = new Map();
     for (const job of existingJobs) {
-      if (!job.externalId) continue;
+      if (!job.externalId || !job.source) continue;
       const fingerprint = jobFingerprint(job);
       if (fingerprint && !preferredExternalIdByFingerprint.has(fingerprint)) {
-        preferredExternalIdByFingerprint.set(fingerprint, job.externalId);
+        preferredExternalIdByFingerprint.set(fingerprint, { source: job.source, externalId: job.externalId });
       }
     }
   } catch (error) {
@@ -408,20 +423,20 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
   }
 
   for (const candidate of candidates) {
-    const existing = existingIds.has(candidate.externalId);
+    const existing = existingJoobleIds.has(candidate.externalId);
     const fingerprint = jobFingerprint(candidate.data);
-    const preferredExternalId = fingerprint ? preferredExternalIdByFingerprint.get(fingerprint) : undefined;
+    const preferred = fingerprint ? preferredExternalIdByFingerprint.get(fingerprint) : undefined;
 
     // Keep one deterministic record for an indistinguishable posting. This is
-    // deliberately conservative: different descriptions, employers, locations
-    // or posting days remain separate listings for manual/provider verification.
-    if (fingerprint && preferredExternalId && preferredExternalId !== candidate.externalId) {
+    // deliberately conservative: different descriptions, employers or locations
+    // remain separate listings for manual/provider verification.
+    if (fingerprint && preferred && !(preferred.source === "JOOBLE" && preferred.externalId === candidate.externalId)) {
       deduplicated++;
       skipped++;
       continue;
     }
-    if (fingerprint && !preferredExternalId) {
-      preferredExternalIdByFingerprint.set(fingerprint, candidate.externalId);
+    if (fingerprint && !preferred) {
+      preferredExternalIdByFingerprint.set(fingerprint, { source: "JOOBLE", externalId: candidate.externalId });
     }
 
     if (dryRun) {

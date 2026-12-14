@@ -3,19 +3,28 @@ import { db } from "@/lib/db";
 import { uniqueSlug } from "@/lib/format";
 import { readBoundedJson, readBoundedText } from "@/lib/bounded-response";
 import { parseImportedSalary } from "@/lib/salary";
+import { jobFingerprint } from "@/lib/job-fingerprint";
 
 const COUNTRIES = [
+  { country: "Canada", code: "CA", currency: "CAD" },
+  { country: "United States", code: "US", currency: "USD" },
+  { country: "United Kingdom", code: "GB", currency: "GBP" },
   { country: "Germany", code: "DE", currency: "EUR" },
   { country: "France", code: "FR", currency: "EUR" },
+  { country: "Netherlands", code: "NL", currency: "EUR" },
+  { country: "Ireland", code: "IE", currency: "EUR" },
+  { country: "Spain", code: "ES", currency: "EUR" },
+  { country: "Italy", code: "IT", currency: "EUR" },
 ] as const;
 
 const CATEGORY_FACETS = ["skilled-trades", "facilities & maintenance", "manufacturing", "engineering", "hospitality"] as const;
 
 const MAX_SOURCE_RESPONSE_BYTES = 4 * 1024 * 1024;
 const MAX_EMPLOYER_PAGE_BYTES = 256 * 1024;
-const MAX_SOURCE_PAGES_PER_RUN = 40;
-const MAX_MATCHED_JOBS_PER_RUN = 150;
-const RUN_BUDGET_MS = 45_000;
+const MAX_SOURCE_PAGES_PER_RUN = 45;
+const MAX_MATCHED_JOBS_PER_RUN = 360;
+const MAX_MATCHES_PER_FACET = 8;
+const RUN_BUDGET_MS = 50_000;
 
 const TRADE_RULES: Record<string, RegExp> = {
   electrician: /\b(electrician|electrical fitter|electrical technician|elektriker|elektroinstallateur|elektroniker|electricien|technicien electricite)\b/i,
@@ -204,13 +213,37 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
   let updated = 0;
   let searches = 0;
   let matched = 0;
+  let deduplicated = 0;
   let descriptionFetches = 0;
+
+  // Load active third-party listings once and dedupe by stable content identity.
+  const existingJobs = await db.job.findMany({
+    where: {
+      source: { in: ["JOOBLE", "YUBHUB"] },
+      isSeed: false,
+      status: "ACTIVE",
+      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+    },
+    select: {
+      source: true, externalId: true, title: true, externalCompanyName: true,
+      country: true, region: true, city: true, description: true,
+    },
+  });
+  const preferredByFingerprint = new Map<string, { source: string; externalId: string }>();
+  for (const existingJob of existingJobs) {
+    if (!existingJob.source || !existingJob.externalId) continue;
+    const fingerprint = jobFingerprint(existingJob);
+    if (fingerprint && !preferredByFingerprint.has(fingerprint)) {
+      preferredByFingerprint.set(fingerprint, { source: existingJob.source, externalId: existingJob.externalId });
+    }
+  }
 
   for (const market of COUNTRIES) {
     if (budgetReached) break;
     for (const facet of CATEGORY_FACETS) {
       if (budgetReached) break;
-      for (let page = 1; page <= 20; page++) {
+      let facetMatched = 0;
+      for (let page = 1; page <= 1; page++) {
       if (sourcePages >= MAX_SOURCE_PAGES_PER_RUN || Date.now() >= deadline || matched >= MAX_MATCHED_JOBS_PER_RUN) {
         budgetReached = true;
         break;
@@ -242,6 +275,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
         if (!jobs.length) break;
 
         for (const rawItem of jobs) {
+          if (facetMatched >= MAX_MATCHES_PER_FACET) break;
           if (!rawItem || typeof rawItem !== "object" || Array.isArray(rawItem)) {
             skipped++;
             continue;
@@ -277,9 +311,6 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
             continue;
           }
           seen.add(identifier);
-          matched++;
-          const jobCapReached = matched >= MAX_MATCHED_JOBS_PER_RUN;
-          if (jobCapReached) budgetReached = true;
 
           const externalId = createHash("sha256").update(identifier).digest("hex");
           const locationParts = locality.split(",").map((part) => part.trim()).filter(Boolean);
@@ -324,6 +355,22 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
             isSeed: false,
           };
 
+          const fingerprint = jobFingerprint(data);
+          const preferred = fingerprint ? preferredByFingerprint.get(fingerprint) : undefined;
+          if (fingerprint && preferred && !(preferred.source === "YUBHUB" && preferred.externalId === externalId)) {
+            deduplicated++;
+            skipped++;
+            continue;
+          }
+          if (fingerprint && !preferred) {
+            preferredByFingerprint.set(fingerprint, { source: "YUBHUB", externalId });
+          }
+
+          matched++;
+          facetMatched++;
+          const jobCapReached = matched >= MAX_MATCHED_JOBS_PER_RUN;
+          if (jobCapReached) budgetReached = true;
+
           if (dryRun) {
             if (jobCapReached) break;
             continue;
@@ -366,6 +413,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
     budgetReached,
     fetched,
     matched,
+    deduplicated,
     imported,
     updated,
     skipped,
