@@ -1,4 +1,5 @@
 import type { Application, Prisma } from "@prisma/client";
+import { cache } from "react";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { audit } from "@/lib/audit";
@@ -87,8 +88,31 @@ export async function listJobs(query: Record<string, string | undefined>) {
   return { jobs, total, page, pages: Math.max(1, Math.ceil(total / take)) };
 }
 
-export async function getPublicJob(slug: string) {
-  return db.job.findFirst({ where: { slug, ...activeWhere() }, include: jobInclude });
+export const getPublicJob = cache((slug: string) =>
+  db.job.findFirst({ where: { slug, ...activeWhere() }, include: jobInclude })
+);
+
+export async function listRelatedJobs(tradeSlug: string, excludedSlug: string) {
+  return db.job.findMany({
+    where: {
+      ...activeWhere(),
+      trade: { slug: tradeSlug },
+      slug: { not: excludedSlug },
+    },
+    select: {
+      slug: true,
+      title: true,
+      city: true,
+      region: true,
+      country: true,
+      salaryMin: true,
+      salaryMax: true,
+      salaryCurrency: true,
+      salaryType: true,
+    },
+    orderBy: [{ tier: "desc" }, { postedAt: "desc" }],
+    take: 3,
+  });
 }
 
 export async function recordJobView(id: string) {
