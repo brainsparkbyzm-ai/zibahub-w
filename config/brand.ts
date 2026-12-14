@@ -4,7 +4,7 @@ export const brand = {
   tagline: "Careers for the skilled trades.",
   description:
     "ZibaHub is a marketplace for skilled-trade jobs, apprenticeships, training, salaries, and employer hiring across the United States, the United Kingdom, and Canada.",
-  url: process.env.APP_URL || "http://localhost:3000",
+  url: process.env.APP_URL || "https://zibahub.vercel.app",
   colors: {
     paper: "#f4f0e8",
     ink: "#1b1915",
