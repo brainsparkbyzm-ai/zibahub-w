@@ -36,9 +36,14 @@ export async function listJobs(query: Record<string, string | undefined>) {
     // Sector landing pages must classify from the job title, never from a
     // description or employer name that may mention an unrelated service.
     const sectorTitleTerms: Record<string, string[]> = {
-      hotels: ["hotel", "hospitality", "housekeeping", "housekeeper", "front desk", "concierge", "guest services", "room attendant", "hotel manager", "hotel receptionist", "hotel porter", "resort"],
-      grocery: ["grocery clerk", "grocery associate", "grocery manager", "supermarket", "cashier", "stocker", "stock clerk", "produce clerk", "deli clerk", "deli associate", "butcher", "meat cutter", "grocery department", "retail grocery"],
+      hotels: ["hotel", "hospitality", "housekeeping", "housekeeper", "front desk", "concierge", "guest services", "room attendant", "hotel manager", "hotel receptionist", "hotel porter", "resort", "chef", "cook", "waiter", "waitress", "barista"],
+      grocery: ["grocery clerk", "grocery associate", "grocery manager", "supermarket", "cashier", "stocker", "stock clerk", "produce clerk", "deli clerk", "deli associate", "butcher", "meat cutter", "grocery department", "retail grocery", "retail assistant", "store associate"],
       trainers: ["personal trainer", "fitness trainer", "gym instructor", "fitness coach", "strength coach", "sports coach", "training instructor", "vocational trainer"],
+      warehousing: ["warehouse", "forklift", "material handler", "order picker", "picker packer", "shipping and receiving", "shipping clerk", "receiving clerk", "distribution", "delivery driver", "truck driver", "inventory clerk", "dispatch operative"],
+      manufacturing: ["cnc", "machinist", "toolmaker", "fabricator", "machine operator", "machine setter", "production operator", "production technician", "production worker", "production supervisor", "assembly technician", "assembly operator", "quality inspector", "plant operator", "line operator", "factory operative", "manufacturing technician"],
+      engineering: ["mechanical engineer", "electrical engineer", "civil engineer", "structural engineer", "industrial engineer", "manufacturing engineer", "process engineer", "automation engineer", "controls engineer", "instrumentation engineer", "mechatronics engineer", "facilities engineer", "maintenance engineer", "field service engineer", "construction engineer", "building services engineer", "reliability engineer", "quality engineer"],
+      maintenance: ["maintenance technician", "maintenance mechanic", "maintenance engineer", "facilities technician", "facilities manager", "facilities operative", "building services technician", "property maintenance", "electrical maintenance", "mechanical maintenance", "refrigeration technician", "boiler technician", "lift engineer", "elevator technician", "hvac technician", "building maintenance"],
+      operations: ["plant operator", "process operator", "utilities operator", "water treatment operator", "wastewater operator", "operations technician", "shift operator", "site operative", "production operative", "industrial operative"],
     };
     const terms = sectorTitleTerms[query.sector];
     if (terms) {
