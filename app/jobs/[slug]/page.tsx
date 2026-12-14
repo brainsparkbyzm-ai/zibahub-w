@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPublicJob, listJobs, recordJobView } from "@/services/jobs";
+import { getPublicJob, listRelatedJobs, recordJobView } from "@/services/jobs";
 import { load } from "@/lib/safe";
 import { DatabaseNotice, SampleBadge } from "@/components/ui/States";
 import { renderMarkdown } from "@/lib/markdown";
@@ -8,17 +8,17 @@ import { salaryRange, titleCaseEnum, formatDate } from "@/lib/format";
 import { brand } from "@/config/brand";
 import { ShareBar } from "@/features/jobs/ShareBar";
 import { pageMeta } from "@/lib/seo";
+import { isIndexableJob } from "@/lib/job-indexability";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const result = await load(() => getPublicJob(slug));
 
   if (!result.ok || !result.data) {
-    return pageMeta({
+    return {
       title: "Skilled Trade Job | ZibaHub",
-      description: "Explore skilled-trade job opportunities across the United States, United Kingdom and Canada.",
-      path: `/jobs/${slug}`,
-    });
+      robots: { index: false, follow: false },
+    };
   }
 
   const job = result.data;
@@ -42,11 +42,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     ? `${conciseRole} · ${uniqueContext}`
     : conciseRole;
 
-  return pageMeta({
+  const metadata = pageMeta({
     title: conciseTitle,
     description: `${location ? `${location}. ` : ""}${description}`.slice(0, 160),
     path: `/jobs/${slug}`,
   });
+
+  return isIndexableJob(job)
+    ? metadata
+    : { ...metadata, robots: { index: false, follow: true } };
 }
 export default async function JobDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -96,10 +100,10 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
     ],
   };
   const tradeSlug = job.trade?.slug;
-  const relatedResult = tradeSlug ? await load(() => listJobs({ trade: tradeSlug, page: "1" })) : null;
-  const relatedJobs = relatedResult?.ok ? relatedResult.data.jobs.filter((item) => item.slug !== job.slug).slice(0, 3) : [];
+  const relatedResult = tradeSlug ? await load(() => listRelatedJobs(tradeSlug, job.slug)) : null;
+  const relatedJobs = relatedResult?.ok ? relatedResult.data : [];
   await recordJobView(job.id).catch(() => undefined);
-  const schema = job.isSeed ? null : {
+  const schema = job.isSeed || !isIndexableJob(job) ? null : {
     "@context": "https://schema.org",
     "@type": "JobPosting",
     title: job.title,

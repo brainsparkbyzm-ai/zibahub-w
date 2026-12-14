@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { brand } from "@/config/brand";
 import { db } from "@/lib/db";
+import { isIndexableJob } from "@/lib/job-indexability";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +62,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             { OR: [{ companyId: null }, { company: { status: "PUBLISHED" } }] },
           ],
         },
-        select: { slug: true, updatedAt: true },
+        select: {
+          slug: true,
+          updatedAt: true,
+          description: true,
+          country: true,
+          companyId: true,
+          externalCompanyName: true,
+          sourceUrl: true,
+          applicationTarget: true,
+          city: true,
+          region: true,
+        },
       }),
       db.trade.findMany({
         where: { status: "PUBLISHED" },
@@ -99,7 +111,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     return [
       ...staticRoutes,
-      ...jobs.map((row) => ({
+      ...jobs.filter(isIndexableJob).map((row) => ({
         url: `${brand.url}/jobs/${row.slug}`,
         lastModified: row.updatedAt,
       })),
