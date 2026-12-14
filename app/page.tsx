@@ -54,12 +54,14 @@ export default async function HomePage() {
         <HeroVisual />
       </section>
 
-      <section className="zh-stats" aria-label="Directory highlights">
-        <Stat icon={<Briefcase />} value={highlights ? highlights.jobs.toLocaleString() : "—"} label="Active Job Listings" />
-        <Stat icon={<People />} value={highlights ? highlights.employers.toLocaleString() : "—"} label="Published Employers" />
-        <Stat icon={<Wrench />} value={highlights ? highlights.trades.toLocaleString() : "—"} label="Trade Categories" />
-        <Stat icon={<Cap />} value={highlights ? highlights.training.toLocaleString() : "—"} label="Training Opportunities" />
-      </section>
+      {highlights ? (
+        <section className="zh-stats" aria-label="Directory highlights">
+          {highlights.jobs > 0 ? <Stat icon={<Briefcase />} value={highlights.jobs.toLocaleString()} label="Active Job Listings" /> : null}
+          {highlights.employers >= 5 ? <Stat icon={<People />} value={highlights.employers.toLocaleString()} label="Published Employers" /> : null}
+          {highlights.trades > 0 ? <Stat icon={<Wrench />} value={highlights.trades.toLocaleString()} label="Trade Categories" /> : null}
+          {highlights.training > 0 ? <Stat icon={<Cap />} value={highlights.training.toLocaleString()} label="Training Opportunities" /> : null}
+        </section>
+      ) : null}
 
       {!result.ok ? <DatabaseNotice /> : null}
 
@@ -73,7 +75,7 @@ export default async function HomePage() {
             {jobs.length ? jobs.map((job) => (
               <article key={job.id} className="zh-job">
                 <div className="zh-job-top">
-                  <Image className="zh-job-photo" src={jobPhoto(job.trade?.name || job.title)} alt="" width={112} height={132} />
+                  <div className="zh-job-photo" aria-hidden="true"><TradeGlyph name={job.trade?.name || job.title} /></div>
                   <div>
                     <h3><Link href={`/jobs/${job.slug}`}>{job.title}</Link></h3>
                     <p>{job.externalCompanyName || job.company?.name || "Employer"}</p>
