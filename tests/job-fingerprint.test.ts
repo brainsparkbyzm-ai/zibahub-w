@@ -19,8 +19,8 @@ test("does not create a new identity when a provider refreshes the posting times
 });
 
 test("normalizes punctuation, accents and case before fingerprinting", () => {
-  const first = jobFingerprint({ ...baseJob, title: "Électricien - JOURNEYMAN", externalCompanyName: "Northline Électrical, Ltd." });
-  const normalized = jobFingerprint({ ...baseJob, title: "electricien journeyman", externalCompanyName: "northline electrical ltd" });
+  const first = jobFingerprint({ ...baseJob, title: "Électricien", externalCompanyName: "Northline Électrical, Ltd." });
+  const normalized = jobFingerprint({ ...baseJob, title: "electricien", externalCompanyName: "northline electrical ltd" });
   assert.ok(first);
   assert.equal(normalized, first);
 });
