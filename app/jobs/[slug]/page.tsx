@@ -30,17 +30,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     .slice(0, 160);
 
   const roleTitle = job.title.replace(/\s+/g, " ").trim();
-  const localContext = [job.city, job.region].filter(Boolean).join(", ");
-  const listingRef = job.slug.slice(-5).toUpperCase();
-  const conciseLocation = localContext.length > 23 ? `${localContext.slice(0, 22).trimEnd()}…` : localContext;
-  const uniqueContext = [conciseLocation, `Ref ${listingRef}`].filter(Boolean).join(" · ");
-  const maxRoleLength = Math.max(10, 49 - uniqueContext.length - 3);
+  const localContext = [job.city, job.region, job.country].filter(Boolean).join(", ");
+  const locationSuffix = localContext ? ` in ${localContext}` : "";
+  const maxRoleLength = Math.max(18, 66 - locationSuffix.length);
   const conciseRole = roleTitle.length > maxRoleLength
     ? `${roleTitle.slice(0, maxRoleLength - 1).trimEnd()}…`
     : roleTitle;
-  const conciseTitle = uniqueContext
-    ? `${conciseRole} · ${uniqueContext}`
-    : conciseRole;
+  const conciseTitle = `${conciseRole}${locationSuffix}`;
 
   const metadata = pageMeta({
     title: conciseTitle,
