@@ -6,8 +6,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      // Keep public employer/company profiles and public job pages crawlable.
-      // Private account and utility routes should not consume crawl budget.
+      // Public job and employer profile pages remain crawlable. Query-based
+      // discovery variants use the clean /jobs canonical and are not sitemap URLs.
       disallow: [
         "/admin$",
         "/admin/",
@@ -22,6 +22,9 @@ export default function robots(): MetadataRoute.Robots {
         "/reset-password",
         "/jobs/saved",
         "/jobs/alerts",
+        "/jobs?*q=",
+        "/jobs?*sector=",
+        "/jobs?*sort=",
       ],
     },
     sitemap: `${brand.url}/sitemap.xml`,
