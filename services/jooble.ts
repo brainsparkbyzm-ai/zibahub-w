@@ -428,8 +428,8 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     const preferred = fingerprint ? preferredExternalIdByFingerprint.get(fingerprint) : undefined;
 
     // Keep one deterministic record for an indistinguishable posting. This is
-    // deliberately conservative: different descriptions, employers, locations
-    // or posting days remain separate listings for manual/provider verification.
+    // deliberately conservative: different descriptions, employers or locations
+    // remain separate listings for manual/provider verification.
     if (fingerprint && preferred && !(preferred.source === "JOOBLE" && preferred.externalId === candidate.externalId)) {
       deduplicated++;
       skipped++;
