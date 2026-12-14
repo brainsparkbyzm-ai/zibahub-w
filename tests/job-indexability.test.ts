@@ -19,6 +19,13 @@ test("rejects short search-feed snippets from indexing", () => {
   assert.equal(isIndexableJob({ ...externalJob, description: "Welder Job Reference: EJ17111402" }), false);
 });
 
+
+test("rejects descriptions made up of cookie-consent and footer boilerplate", () => {
+  const cookieBoilerplate = `All Rights Reserved. Cookie Preferences Cookie Preferences We use technology, such as cookies, to improve site functionality, personalize content, and analyze web traffic. By clicking "Accept" you also allow optional advertising, analytics, and candidate conversion. `.repeat(4);
+  assert.ok(cookieBoilerplate.length >= MIN_INDEXABLE_JOB_DESCRIPTION_CHARS);
+  assert.equal(isIndexableJob({ ...externalJob, description: cookieBoilerplate }), false);
+});
+
 test("allows a sufficiently detailed external vacancy with employer and application details", () => {
   assert.equal(isIndexableJob(externalJob), true);
 });
