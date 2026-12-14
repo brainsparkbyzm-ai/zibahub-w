@@ -3,10 +3,12 @@ import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { audit } from "@/lib/audit";
 import { fail, ok, readBody } from "@/lib/http";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   try {
     const user = await requireRole(["EMPLOYER"]);
+    await rateLimit(`employer:candidate-save:${user.id}`, 30, 60 * 60 * 1000);
     const body = await readBody(request);
     const candidateId = typeof body.candidateId === "string" ? body.candidateId.trim() : "";
     if (!candidateId) throw new AppError(400, "invalid_candidate", "A candidate ID is required.");

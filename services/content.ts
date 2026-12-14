@@ -11,14 +11,14 @@ export async function tradeBySlug(slug: string) {
   return db.trade.findFirst({
     where: { slug, status: "PUBLISHED" },
     include: {
-      jobs: { where: { status: "ACTIVE", isSeed: false, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }], AND: [{ OR: [{ companyId: null }, { company: { status: "PUBLISHED" } }] }] }, take: 50, include: { company: true }, orderBy: { postedAt: "desc" } },
-      salaryBands: { where: { isSeed: true }, take: 6 },
+      jobs: { where: { status: "ACTIVE", isSeed: false, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }], AND: [{ OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] }] }, take: 50, include: { company: true }, orderBy: { postedAt: "desc" } },
+      salaryBands: { where: { isSeed: false }, take: 6 },
     },
   });
 }
 
 export async function listApprenticeships(query: Record<string, string | undefined>) {
-  const where: Prisma.ApprenticeshipWhereInput = { status: "PUBLISHED" };
+  const where: Prisma.ApprenticeshipWhereInput = { status: "PUBLISHED", isSeed: false };
   if (query.country) where.country = query.country;
   if (query.trade) where.trade = { slug: query.trade };
   if (query.city) where.city = { contains: query.city, mode: "insensitive" };
@@ -31,7 +31,7 @@ export async function listApprenticeships(query: Record<string, string | undefin
 }
 
 export async function listCourses(query: Record<string, string | undefined>) {
-  const where: Prisma.CourseWhereInput = { status: "PUBLISHED" };
+  const where: Prisma.CourseWhereInput = { status: "PUBLISHED", isSeed: false };
   if (query.trade) where.trade = { slug: query.trade };
   if (query.country) where.country = query.country;
   if (query.delivery) where.delivery = query.delivery;
@@ -40,7 +40,7 @@ export async function listCourses(query: Record<string, string | undefined>) {
 
 export async function listGuides(category?: string) {
   return db.guide.findMany({
-    where: { status: "PUBLISHED", ...(category ? { category } : {}) },
+    where: { status: "PUBLISHED", isSeed: false, ...(category ? { category } : {}) },
     include: { trade: true, author: { select: { name: true } } },
     orderBy: { publishedAt: "desc" },
     take: 40,
@@ -49,7 +49,7 @@ export async function listGuides(category?: string) {
 
 export async function listProducts(category?: string) {
   return db.affiliateProduct.findMany({
-    where: { status: "PUBLISHED", ...(category ? { category } : {}) },
+    where: { status: "PUBLISHED", isSeed: false, ...(category ? { category } : {}) },
     include: { trade: true, _count: { select: { clicks: true } } },
     orderBy: [{ featured: "desc" }, { name: "asc" }],
     take: 60,
@@ -57,7 +57,7 @@ export async function listProducts(category?: string) {
 }
 
 export async function recordAffiliateClick(slug: string, userId?: string | null) {
-  const product = await db.affiliateProduct.findFirst({ where: { slug, status: "PUBLISHED" } });
+  const product = await db.affiliateProduct.findFirst({ where: { slug, status: "PUBLISHED", isSeed: false } });
   if (!product) throw new AppError(404, "not_found", "Product not found.");
   if (!product.affiliateUrl) throw new AppError(409, "link_not_configured", "An affiliate link has not been configured for this product.");
   let destination: URL;
@@ -74,19 +74,26 @@ export async function recordAffiliateClick(slug: string, userId?: string | null)
 }
 
 export async function salaryBands(query: Record<string, string | undefined>) {
-  const where: Prisma.SalaryBandWhereInput = {};
+  const where: Prisma.SalaryBandWhereInput = { isSeed: false };
   if (query.trade) where.trade = { slug: query.trade };
   if (query.country) where.country = query.country;
-  if (query.region) where.region = query.region;
-  if (query.city) where.city = query.city;
+  if (query.region) {
+    where.OR = [
+      { region: { contains: query.region, mode: "insensitive" } },
+      { city: { contains: query.region, mode: "insensitive" } },
+    ];
+  }
+  if (query.city) where.city = { contains: query.city, mode: "insensitive" };
   if (query.experience) where.experience = query.experience;
   return db.salaryBand.findMany({ where, include: { trade: true }, take: 40, orderBy: { country: "asc" } });
 }
 
-export async function globalSearch(q: string) {
+export async function globalSearch(q: string, country?: string) {
   const term = q.trim();
+  const market = country?.trim();
   if (term.length < 2) return { jobs: [], trades: [], apprenticeships: [], courses: [], guides: [], employers: [] };
   const contains = { contains: term, mode: "insensitive" as const };
+  const marketContains = market ? { contains: market, mode: "insensitive" as const } : undefined;
   const [jobs, trades, apprenticeships, courses, guides, employers] = await Promise.all([
     db.job.findMany({
       where: {
@@ -94,18 +101,19 @@ export async function globalSearch(q: string) {
         isSeed: false,
         AND: [
           { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
-          { OR: [{ companyId: null }, { company: { status: "PUBLISHED" } }] },
+          { OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] },
           { OR: [{ title: contains }, { city: contains }] },
+          ...(marketContains ? [{ country: marketContains }] : []),
         ],
       },
       include: { company: true },
       take: 6,
     }),
     db.trade.findMany({ where: { status: "PUBLISHED", name: contains }, take: 6 }),
-    db.apprenticeship.findMany({ where: { status: "PUBLISHED", title: contains }, take: 6 }),
-    db.course.findMany({ where: { status: "PUBLISHED", title: contains }, take: 6 }),
-    db.guide.findMany({ where: { status: "PUBLISHED", title: contains }, take: 6 }),
-    db.company.findMany({ where: { status: "PUBLISHED", name: contains }, take: 6 }),
+    db.apprenticeship.findMany({ where: { status: "PUBLISHED", isSeed: false, title: contains, ...(marketContains ? { country: marketContains } : {}) }, take: 6 }),
+    db.course.findMany({ where: { status: "PUBLISHED", isSeed: false, title: contains, ...(marketContains ? { country: marketContains } : {}) }, include: { provider: true }, take: 6 }),
+    db.guide.findMany({ where: { status: "PUBLISHED", isSeed: false, title: contains }, take: 6 }),
+    db.company.findMany({ where: { status: "PUBLISHED", isSeed: false, name: contains, ...(marketContains ? { country: marketContains } : {}) }, take: 6 }),
   ]);
   return { jobs, trades, apprenticeships, courses, guides, employers };
 }
@@ -113,15 +121,16 @@ export async function globalSearch(q: string) {
 export async function homeData() {
   const [
     jobs, trades, apprenticeships, courses, guides, employers, products, articles,
-    activeJobCount, publishedEmployerCount, publishedTradeCount, apprenticeshipCount, courseCount,
+    activeJobCount, publishedEmployerCount, publishedTradeCount, apprenticeshipCount, courseCount, salaryBands,
   ] = await Promise.all([
     db.job.findMany({
       where: {
         status: "ACTIVE",
         isSeed: false,
+        tradeId: { not: null },
         AND: [
           { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
-          { OR: [{ companyId: null }, { company: { status: "PUBLISHED" } }] },
+          { OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] },
         ],
       },
       include: { company: true, trade: true },
@@ -129,29 +138,31 @@ export async function homeData() {
       take: 6,
     }),
     db.trade.findMany({ where: { status: "PUBLISHED" }, take: 10, orderBy: { name: "asc" } }),
-    db.apprenticeship.findMany({ where: { status: "PUBLISHED" }, include: { trade: true }, take: 3 }),
-    db.course.findMany({ where: { status: "PUBLISHED" }, include: { provider: true }, take: 3 }),
-    db.guide.findMany({ where: { status: "PUBLISHED" }, take: 3, orderBy: { publishedAt: "desc" } }),
-    db.company.findMany({ where: { status: "PUBLISHED" }, take: 4 }),
-    db.affiliateProduct.findMany({ where: { status: "PUBLISHED" }, take: 4 }),
-    db.article.findMany({ where: { status: "PUBLISHED", sponsored: true }, take: 2 }),
+    db.apprenticeship.findMany({ where: { status: "PUBLISHED", isSeed: false }, include: { trade: true }, take: 3 }),
+    db.course.findMany({ where: { status: "PUBLISHED", isSeed: false }, include: { provider: true }, take: 3 }),
+    db.guide.findMany({ where: { status: "PUBLISHED", isSeed: false }, take: 3, orderBy: { publishedAt: "desc" } }),
+    db.company.findMany({ where: { status: "PUBLISHED", isSeed: false }, take: 4 }),
+    db.affiliateProduct.findMany({ where: { status: "PUBLISHED", isSeed: false }, take: 4 }),
+    db.article.findMany({ where: { status: "PUBLISHED", isSeed: false, sponsored: true }, take: 2 }),
     db.job.count({
       where: {
         status: "ACTIVE",
         isSeed: false,
+        tradeId: { not: null },
         AND: [
           { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
-          { OR: [{ companyId: null }, { company: { status: "PUBLISHED" } }] },
+          { OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] },
         ],
       },
     }),
-    db.company.count({ where: { status: "PUBLISHED" } }),
+    db.company.count({ where: { status: "PUBLISHED", isSeed: false } }),
     db.trade.count({ where: { status: "PUBLISHED" } }),
-    db.apprenticeship.count({ where: { status: "PUBLISHED" } }),
-    db.course.count({ where: { status: "PUBLISHED" } }),
+    db.apprenticeship.count({ where: { status: "PUBLISHED", isSeed: false } }),
+    db.course.count({ where: { status: "PUBLISHED", isSeed: false } }),
+    db.salaryBand.findMany({ where: { isSeed: false }, include: { trade: true }, take: 4, orderBy: [{ country: "asc" }, { experience: "asc" }] }),
   ]);
   return {
-    jobs, trades, apprenticeships, courses, guides, employers, products, articles,
+    jobs, trades, apprenticeships, courses, guides, employers, products, articles, salaryBands,
     highlights: {
       jobs: activeJobCount,
       employers: publishedEmployerCount,
@@ -164,7 +175,7 @@ export async function homeData() {
 export async function metrics() {
   const [users, employers, jobs, applications, views, clicks, posts, payments, reports, subscriptions] = await Promise.all([
     db.user.count(),
-    db.company.count(),
+    db.company.count({ where: { isSeed: false } }),
     db.job.count(),
     db.application.count(),
     db.job.aggregate({ _sum: { viewCount: true } }),

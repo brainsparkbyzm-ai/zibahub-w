@@ -1,0 +1,46 @@
+import Link from "next/link";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta({
+  title: "Terms of Use",
+  description: "Terms governing candidate, employer and visitor use of the ZibaHub careers platform.",
+  path: "/terms",
+});
+
+export default function TermsPage() {
+  return (
+    <main className="shell page prose" style={{ maxWidth: 860 }}>
+      <p className="kicker jobs-kicker">ZibaHub policies</p>
+      <h1 className="page-title">Terms of use</h1>
+      <p><strong>Last updated: 12 December 2026</strong></p>
+      <p>These terms describe the basic rules for using ZibaHub. By accessing the platform, creating an account or submitting content, you agree to use the service lawfully and responsibly. If you do not agree, do not use the account or submission features.</p>
+      <h2>What ZibaHub provides</h2>
+      <p>ZibaHub is a careers marketplace and information platform for skilled trades. It provides job listings, employer profiles, applications, apprenticeships, training information, salary information, career resources and related tools. The platform is not an employer and is not a party to an employment agreement between a candidate and an employer.</p>
+      <h2>Accounts and security</h2>
+      <ul>
+        <li>Provide accurate account and company information and keep it up to date.</li>
+        <li>Keep passwords, sign-in links and session access private.</li>
+        <li>Use your own account and do not impersonate another person or organisation.</li>
+        <li>Tell us through the <Link href="/contact">Contact page</Link> if you suspect unauthorised account use.</li>
+        <li>We may restrict access where an account is suspended, compromised or used in breach of these terms.</li>
+      </ul>
+      <h2>Candidate responsibilities</h2>
+      <p>Candidates are responsible for the accuracy of profile information, resumes and application materials they submit. Review job requirements, pay, location, employer identity and application destinations before applying. A listing does not guarantee that a vacancy remains open or that an employer will contact, interview or hire an applicant.</p>
+      <h2>Employer responsibilities</h2>
+      <p>Employers must be authorised to represent the organisation and submit genuine, accurate and lawful vacancies. Posts must not be misleading, discriminatory, fraudulent, unlawful or designed to collect sensitive information improperly. Employers are responsible for their hiring decisions, workplace conditions, licences and legal obligations. Company profiles and vacancies may be reviewed, delayed, rejected or removed.</p>
+      <h2>Content and acceptable use</h2>
+      <p>Do not upload malware, bypass security controls, scrape or overload the service, probe accounts or APIs without permission, misuse personal information, submit false reports or interfere with another user's access. Do not post content that infringes rights or violates applicable law. You must have the rights needed to submit text, images, logos and other materials.</p>
+      <p>You retain rights you already hold in submitted content. You give ZibaHub permission to host, process, review and display that content as needed to operate the service and the features you choose, including publishing approved public job or company information.</p>
+      <h2>Third-party listings and services</h2>
+      <p>Some opportunities and links are provided by third parties. ZibaHub does not control every external website, employer, vacancy, course, product or payment provider. Verify important details with the original provider and review its terms and privacy notice before continuing. External links are not a guarantee or endorsement of the external service.</p>
+      <h2>Fees and payments</h2>
+      <p>Standard job submission may be available without a fee. Optional Featured or Premium upgrades, where offered, are charged at the price and currency shown in checkout. A payment is treated as complete only after confirmation from the payment provider. Rights that apply under mandatory law are unaffected.</p>
+      <h2>Moderation and availability</h2>
+      <p>We may review, limit, suspend or remove accounts, listings or content to protect users, investigate reports, enforce these terms or comply with law. We work to keep the platform available but do not promise uninterrupted access, error-free operation or that every feature will always be available.</p>
+      <h2>Disclaimers</h2>
+      <p>Job, salary, training and career information is provided for general information and may be incomplete, delayed or supplied by third parties. Verify material facts independently. To the extent allowed by applicable law, ZibaHub does not guarantee employment outcomes or the accuracy or continued availability of third-party opportunities. Nothing here excludes a right that cannot lawfully be excluded.</p>
+      <h2>Updates and contact</h2>
+      <p>We may update these terms as the platform changes. The date above indicates the latest revision. For questions, use the <Link href="/contact">Contact page</Link>. Read the <Link href="/privacy">Privacy notice</Link> for information about data handling.</p>
+    </main>
+  );
+}

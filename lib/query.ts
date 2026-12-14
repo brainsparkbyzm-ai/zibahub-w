@@ -5,5 +5,5 @@ export function one(value: string | string[] | undefined) {
 export function pageNumber(value: string | undefined) {
   const page = Number(value || 1);
   if (!Number.isFinite(page) || page < 1) return 1;
-  return Math.floor(page);
+  return Math.min(500, Math.floor(page));
 }

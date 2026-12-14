@@ -1,5 +1,6 @@
 import { requireRole } from "@/lib/session";
 import { fail, ok, readBody } from "@/lib/http";
+import { rateLimit } from "@/lib/rate-limit";
 import { AppError } from "@/lib/errors";
 import { adminVerifyEmail, deleteEntity, saveSetting, setContentStatus, setGuestStatus, setJobModeration, setReportStatus, setUserRole, upsertGuide, upsertProduct, upsertTrade } from "@/services/admin";
 import { markPayment } from "@/services/billing";
@@ -16,6 +17,7 @@ const reportStatuses: readonly ReportStatus[] = ["OPEN", "REVIEWING", "RESOLVED"
 export async function POST(request: Request) {
   try {
     const actor = await requireRole(["ADMIN"]);
+    await rateLimit(`admin-write:${actor.id}`, 120, 60 * 1000);
     const body = await readBody(request);
     const action = String(body.action || "status");
     const entity = String(body.entity || "");

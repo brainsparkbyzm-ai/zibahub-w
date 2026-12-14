@@ -4,8 +4,8 @@ import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { hashToken, randomToken } from "@/lib/password";
 import type { Role, SessionClaims } from "@/types/domain";
+import { SESSION_COOKIE, LEGACY_SESSION_COOKIE } from "@/lib/session-edge";
 
-export const SESSION_COOKIE = "zibahub_session";
 const WEEK = 60 * 60 * 24 * 7;
 
 function secret() {
@@ -24,11 +24,13 @@ export async function createSession(user: { id: string; email: string; name: str
       userId: user.id,
       tokenHash: hashToken(raw),
       expiresAt,
-      userAgent: meta?.userAgent || null,
-      ip: meta?.ip || null,
+      userAgent: meta?.userAgent?.slice(0, 256) || null,
+      // Store a one-way fingerprint rather than a raw personal IP address.
+      ip: meta?.ip ? hashToken(meta.ip) : null,
     },
   });
-  const token = await new SignJWT({ sid: session.id, role: user.role, email: user.email, name: user.name })
+  // Keep personal data out of the readable JWT payload; the server session is authoritative.
+  const token = await new SignJWT({ sid: session.id, role: user.role })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(user.id)
     .setIssuedAt()
@@ -47,17 +49,21 @@ export async function createSession(user: { id: string; email: string; name: str
 
 export async function readClaims(): Promise<SessionClaims | null> {
   const jar = await cookies();
-  const token = jar.get(SESSION_COOKIE)?.value;
+  const token = jar.get(SESSION_COOKIE)?.value ?? jar.get(LEGACY_SESSION_COOKIE)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, secret());
-    if (!payload.sub || typeof payload.sid !== "string" || typeof payload.role !== "string") return null;
+    const { payload } = await jwtVerify(token, secret(), { algorithms: ["HS256"] });
+    if (
+      typeof payload.sub !== "string" ||
+      !payload.sub ||
+      typeof payload.sid !== "string" ||
+      !payload.sid ||
+      (payload.role !== "USER" && payload.role !== "EMPLOYER" && payload.role !== "ADMIN")
+    ) return null;
     return {
       sub: payload.sub,
       sid: payload.sid,
       role: payload.role as Role,
-      email: String(payload.email || ""),
-      name: String(payload.name || ""),
     };
   } catch {
     return null;
@@ -94,4 +100,5 @@ export async function clearSession() {
   }
   const jar = await cookies();
   jar.delete(SESSION_COOKIE);
+  if (SESSION_COOKIE !== LEGACY_SESSION_COOKIE) jar.delete(LEGACY_SESSION_COOKIE);
 }
