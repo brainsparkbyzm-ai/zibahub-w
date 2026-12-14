@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@prisma/client": "6.16.2",
-    "bcryptjs": "2.4.3",
+    "bcryptjs": "3.0.3",
     "jose": "6.3.1",
     "next": "15.5.29",
     "nodemailer": "10.6.6",
@@ -34,7 +34,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^9.36.0",
-    "@types/bcryptjs": "2.4.6",
+    "@types/bcryptjs": "3.0.0",
     "@types/node": "24.5.2",
     "@types/nodemailer": "6.4.17",
     "@types/react": "19.3.3",
