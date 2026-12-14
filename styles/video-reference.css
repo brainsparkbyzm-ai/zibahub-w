@@ -1158,3 +1158,32 @@ body.zh-app .zh-footer-meta small { color: #AAB6C6 !important; font-size: 10px; 
     transition-duration: .01ms !important;
   }
 }
+
+/* Final contrast guard: legacy portrait rules previously forced the mobile
+   menu button and its drawer text to black after the navy navigation layer. */
+@media screen and (max-width: 1180px) and (orientation: portrait) {
+  body.zh-app .zh-header .zh-menu,
+  body.zh-app .zh-header .zh-menu::before,
+  body.zh-app .zh-header .zh-menu * {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+  }
+
+  body.zh-app .zh-header .zh-menu {
+    background: rgba(255,255,255,.06) !important;
+    border: 1px solid rgba(255,255,255,.28) !important;
+  }
+
+  body.zh-app .zh-header .zh-drawer,
+  body.zh-app .zh-header .zh-drawer *,
+  body.zh-app .zh-header .zh-drawer a {
+    color: #F6F7FA !important;
+    -webkit-text-fill-color: #F6F7FA !important;
+  }
+
+  body.zh-app .zh-header .zh-drawer a:hover,
+  body.zh-app .zh-header .zh-drawer a[aria-current="page"] {
+    color: #FDBA74 !important;
+    -webkit-text-fill-color: #FDBA74 !important;
+  }
+}
