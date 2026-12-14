@@ -221,13 +221,6 @@ export default async function HomePage() {
   );
 }
 
-function jobPhoto(name: string) {
-  const value = name.toLowerCase();
-  if (value.includes("electric") || value.includes("hvac") || value.includes("plumb")) return "/brand/guide-electrician.jpg";
-  if (value.includes("weld") || value.includes("construct") || value.includes("carpent")) return "/brand/guide-tools.jpg";
-  return "/brand/guide-resume.jpg";
-}
-
 function payLine(min: number | null, max: number | null, currency: string, type: string) {
   if (min == null && max == null) return "Pay not listed";
   const suffix = type === "HOURLY" ? "/ hour" : type === "DAILY" ? "/ day" : "/ year";
