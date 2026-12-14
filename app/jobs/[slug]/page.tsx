@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (!result.ok || !result.data) {
     return {
-      title: "Skilled Trade Job | ZibaHub",
+      title: "Skilled Trade Job",
       robots: { index: false, follow: false },
     };
   }
