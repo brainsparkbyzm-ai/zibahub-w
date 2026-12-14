@@ -6,11 +6,23 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      // Keep authenticated employer workspace private without blocking public
-      // /employers and /employers/[slug] company profiles from search engines.
-      // Exact roots plus their subpaths; keep similarly named public
-      // routes such as /employers and /articles crawlable.
-      disallow: ["/admin$", "/admin/", "/dashboard$", "/dashboard/", "/employer$", "/employer/", "/api"],
+      // Keep public employer/company profiles and public job pages crawlable.
+      // Private account and utility routes should not consume crawl budget.
+      disallow: [
+        "/admin$",
+        "/admin/",
+        "/dashboard$",
+        "/dashboard/",
+        "/employer$",
+        "/employer/",
+        "/api",
+        "/sign-in",
+        "/sign-up",
+        "/forgot-password",
+        "/reset-password",
+        "/jobs/saved",
+        "/jobs/alerts",
+      ],
     },
     sitemap: `${brand.url}/sitemap.xml`,
   };
