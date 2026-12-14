@@ -22,10 +22,10 @@ function normalize(value: string | null | undefined) {
 /**
  * Fingerprint only indistinguishable provider copies. Pay is intentionally
  * excluded because aggregators may attach slightly different salary metadata
- * to the same text listing; company, precise location, post date and body must
+ * to the same text listing; company, precise location and body must
  * all match. A missing-employer placeholder is treated as a literal identity,
  * and is deduped only when the full normalized description also matches.
- * Listings without a trustworthy posting date are deliberately not fingerprinted.
+ * Posting and last-updated dates are deliberately excluded because aggregators refresh them on every import.
  */
 export function jobFingerprint(job: JobFingerprintInput): string | null {
   const title = normalize(job.title);
@@ -40,14 +40,11 @@ export function jobFingerprint(job: JobFingerprintInput): string | null {
     !employer ||
     !country ||
     (!city && !region) ||
-    description.length < 60 ||
-    !job.postedAt
+    description.length < 60
   ) {
     return null;
   }
 
-  const postedAt = new Date(job.postedAt);
-  if (Number.isNaN(postedAt.getTime())) return null;
 
   const identity = [
     title,
@@ -55,7 +52,6 @@ export function jobFingerprint(job: JobFingerprintInput): string | null {
     country,
     region,
     city,
-    postedAt.toISOString().slice(0, 10),
     description,
   ].join("|");
 
