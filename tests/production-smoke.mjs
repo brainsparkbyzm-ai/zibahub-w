@@ -106,8 +106,11 @@ await prisma.job.createMany({
     {
       slug: sectorFixtureSlugs[0],
       title: "Hotel Housekeeper",
-      description: "Housekeeping role at a hotel.",
+      description: "Hotel housekeeping role supporting safe, clean and welcoming guest rooms and shared spaces. The successful candidate will prepare rooms between guest stays, replenish approved supplies, report maintenance issues, follow workplace health and safety procedures, use cleaning products according to instructions, and coordinate with the front desk and facilities teams. Applicants should be able to work reliably as part of a team, communicate clearly with supervisors, prioritize assigned rooms, protect guest privacy, and follow the employer's written procedures. The schedule, training, equipment and final duties will be confirmed by the hiring employer before an offer. Candidates should review the original employer listing and application instructions before sharing personal information. The role is based at the employer's hotel in Toronto, Canada, with on-site work and a full-time schedule. Previous housekeeping or hospitality experience is useful; role-specific orientation and safety training are provided by the employer.",
       country: "Canada",
+      city: "Toronto",
+      sourceUrl: "https://jobs.example.invalid/ci-smoke/hotel-housekeeper",
+      applicationTarget: "https://jobs.example.invalid/ci-smoke/hotel-housekeeper/apply",
       employmentType: "FULL_TIME",
       locationType: "ON_SITE",
       applicationMethod: "URL",
