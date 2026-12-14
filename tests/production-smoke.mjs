@@ -67,7 +67,7 @@ for (const path of publicPages) {
 const root = await get("/");
 const homeHtml = await root.text();
 assert.match(homeHtml, /href="\/sign-in"/i, "home header should show Sign In");
-assert.match(homeHtml, /href="\/sign-up"/i, "home header should show Sign Up");
+assert.match(homeHtml, /href="\/for-employers"/i, "original header should retain the Post a Job link");
 const primaryNav = homeHtml.match(/<nav[^>]*aria-label="Primary"[^>]*>[\s\S]*?<\/nav>/i);
 assert.ok(primaryNav, "homepage should render its primary navigation");
 for (const label of ["Jobs", "Industries", "Trades", "Apprenticeships", "Salaries", "Training", "Guides"]) {
