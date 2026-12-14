@@ -38,8 +38,11 @@ export default async function ApprenticeshipsPage({ searchParams }: { searchPara
         <form className="filters glass" action="/apprenticeships">
           <label>Trade<input name="trade" placeholder="Trade slug" defaultValue={query.trade || ""} /></label>
           <label>Country<select name="country" defaultValue={query.country || ""}><option value="">Any country</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Germany</option><option>France</option><option>Australia</option></select></label>
+          <label>City<input name="city" placeholder="Any city" defaultValue={query.city || ""} /></label>
+          <label>Provider<input name="provider" placeholder="Training provider" defaultValue={query.provider || ""} /></label>
           <label>Duration<input name="duration" placeholder="e.g. 4 years" defaultValue={query.duration || ""} /></label>
           <label>Paid<select name="paid" defaultValue={query.paid || ""}><option value="">Paid or unpaid</option><option value="1">Paid</option><option value="0">Unpaid</option></select></label>
+          <label>Entry requirements<input name="requirements" placeholder="Keyword or qualification" defaultValue={query.requirements || ""} /></label>
           <button className="btn btn-amber" type="submit">Search programmes</button>
         </form>
         <div className="zh-program-count">{result.ok ? `Showing ${result.data.length} published programmes` : "Programme directory"}</div>
