@@ -6,7 +6,7 @@ import { JobList } from "@/components/jobs/JobList";
 import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Skilled Trades Jobs in USA, UK, Canada & Europe | ZibaHub", description: "Find electrician, HVAC, plumbing, welding and construction jobs across the USA, UK, Canada and Europe. Filter by trade, location and pay.", path: "/jobs" });
+export const metadata = pageMeta({ title: "Skilled Trades, Engineering & Warehouse Jobs Worldwide | ZibaHub", description: "Find skilled trades, engineering, manufacturing, maintenance, warehouse, retail and hospitality jobs across the USA, UK, Canada, Germany, France, Australia and New Zealand.", path: "/jobs" });
 
 export default async function JobsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;
