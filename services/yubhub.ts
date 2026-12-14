@@ -28,7 +28,7 @@ const CATEGORY_FACETS = [
 ] as const;
 
 const MAX_SOURCE_RESPONSE_BYTES = 4 * 1024 * 1024;
-const MAX_SOURCE_PAGES_PER_RUN = COUNTRIES.length * CATEGORY_FACETS.length;
+const MAX_SOURCE_PAGES_PER_RUN = COUNTRIES.length * CATEGORY_FACETS.length * 2;
 const MAX_MATCHED_JOBS_PER_RUN = 315;
 const MAX_MATCHES_PER_FACET = 10;
 const MAX_MATCHES_PER_MARKET = 45;
@@ -382,10 +382,18 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
       const totalPages = Math.max(1, Number(data?.totalPages) || 1);
       // Rotate through provider pages daily so fresh records are discovered.
       const utcDay = Math.floor(now.getTime() / 86400000);
-      const page = 1 + (utcDay % totalPages);
+      const marketIndex = COUNTRIES.findIndex((market) => market.code === task.market.code);
+      const facetIndex = CATEGORY_FACETS.indexOf(task.facet);
+      const page = 1 + ((utcDay + marketIndex * 3 + facetIndex * 5) % totalPages);
       if (page === 1 || totalPages <= 1) {
         fetched += pageOneJobs.length;
         return { task, jobs: pageOneJobs, page, totalPages };
+      }
+      sourcePages++;
+      if (sourcePages >= MAX_SOURCE_PAGES_PER_RUN) {
+        budgetReached = true;
+        fetched += pageOneJobs.length;
+        return { task, jobs: pageOneJobs, page: 1, totalPages };
       }
       sourcePages++;
       const nextUrl = new URL(url);
