@@ -387,6 +387,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
         fetched += pageOneJobs.length;
         return { task, jobs: pageOneJobs, page, totalPages };
       }
+      sourcePages++;
       const nextUrl = new URL(url);
       nextUrl.searchParams.set("page", String(page));
       const nextResponse = await fetch(nextUrl, {
