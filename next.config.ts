@@ -15,6 +15,11 @@ const securityHeaders = [
   { key: "X-DNS-Prefetch-Control", value: "on" },
   { key: "X-Download-Options", value: "noopen" },
   { key: "Origin-Agent-Cluster", value: "?1" },
+  // Roll out CSP in report-only mode first; validate app flows before enforcement.
+  {
+    key: "Content-Security-Policy-Report-Only",
+    value: "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; connect-src 'self' https: wss:; upgrade-insecure-requests",
+  },
 ];
 
 const nextConfig: NextConfig = {
