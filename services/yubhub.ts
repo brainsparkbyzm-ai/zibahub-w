@@ -244,7 +244,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
       if (budgetReached) break;
       let facetMatched = 0;
       for (let page = 1; page <= 1; page++) {
-      if (sourcePages >= MAX_SOURCE_PAGES_PER_RUN || Date.now() >= deadline || matched >= MAX_MATCHED_JOBS_PER_RUN || facetMatched >= MAX_MATCHES_PER_FACET) {
+      if (sourcePages >= MAX_SOURCE_PAGES_PER_RUN || Date.now() >= deadline || matched >= MAX_MATCHED_JOBS_PER_RUN) {
         budgetReached = true;
         break;
       }
@@ -275,6 +275,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
         if (!jobs.length) break;
 
         for (const rawItem of jobs) {
+          if (facetMatched >= MAX_MATCHES_PER_FACET) break;
           if (!rawItem || typeof rawItem !== "object" || Array.isArray(rawItem)) {
             skipped++;
             continue;
