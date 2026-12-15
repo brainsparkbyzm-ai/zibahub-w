@@ -434,7 +434,7 @@ body.zh-app main > .zh-workspace-layout {
 @media (max-width: 640px) {
   body.zh-app main > .zh-workspace-layout {
     width: calc(100% - 20px);
-    padding: 13px 0 94px;
+    padding: 13px 0 34px;
     gap: 10px;
   }
   .zh-workspace-nav { border-radius: 14px; }
