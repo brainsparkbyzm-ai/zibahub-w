@@ -1,5 +1,6 @@
 import { Badge, Button, Card } from "@/components/ui/DesignPrimitives";
 import { pageMeta } from "@/lib/seo";
+import { SearchBar } from "@/components/jobs/SearchBar";
 
 export const metadata = {
   ...pageMeta({
@@ -48,6 +49,11 @@ export default function DesignSystemPage() {
           <p>Body copy uses a calm, readable line-height with high-contrast text and clear hierarchy across phone, tablet and desktop screens.</p>
           <small>Supporting text · 14px minimum readable size</small>
         </Card>
+      </section>
+
+      <section className="zh-design-section" aria-labelledby="zh-search-title">
+        <h2 id="zh-search-title">Reusable job search</h2>
+        <SearchBar compact />
       </section>
 
       <section className="zh-design-section" aria-labelledby="zh-buttons-title">
