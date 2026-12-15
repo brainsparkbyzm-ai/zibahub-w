@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { MarketSwitcher } from "@/components/layout/MarketSwitcher";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 const links = [
   ["/jobs", "Jobs"],
@@ -15,8 +17,9 @@ const links = [
   ["/search", "Search"],
   ["/jobs/saved", "Saved jobs"],
   ["/employers", "Employers"],
-  ["/calculators", "Tools"],
-];
+  ["/calculators", "Calculators"],
+  ["/tools", "Tools & Workwear"],
+] as const;
 
 export function MobileNav({
   signedIn,
@@ -35,12 +38,11 @@ export function MobileNav({
   const drawerRef = useRef<HTMLElement>(null);
   const isActive = (href: string) =>
     pathname === href ||
-    (href !== "/jobs" && pathname.startsWith(`${href}/`)) ||
+    (href !== "/jobs" && pathname.startsWith(href + "/")) ||
     (href === "/jobs" && pathname.startsWith("/jobs/") && !pathname.startsWith("/jobs/saved"));
 
   useEffect(() => {
     if (!open) return;
-
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     drawerRef.current?.querySelector<HTMLElement>("a[href]")?.focus();
@@ -51,7 +53,6 @@ export function MobileNav({
         menuButtonRef.current?.focus();
         return;
       }
-
       if (event.key === "Tab") {
         const items = drawerRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])');
         if (!items?.length) {
@@ -61,7 +62,6 @@ export function MobileNav({
         const first = items[0];
         const last = items[items.length - 1];
         const focusIsInsideDrawer = drawerRef.current?.contains(document.activeElement);
-
         if (!focusIsInsideDrawer) {
           event.preventDefault();
           (event.shiftKey ? last : first).focus();
@@ -74,19 +74,15 @@ export function MobileNav({
         }
       }
     };
-
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target;
       if (!(target instanceof Node)) return;
       if (!drawerRef.current?.contains(target) && !menuButtonRef.current?.contains(target)) {
         setOpen(false);
-        const clickedControl =
-          target instanceof Element &&
-          target.closest('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        const clickedControl = target instanceof Element && target.closest('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])');
         if (!clickedControl) menuButtonRef.current?.focus();
       }
     };
-
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointerDown);
     return () => {
@@ -111,22 +107,22 @@ export function MobileNav({
         aria-label={open ? "Close navigation menu" : "Open navigation menu"}
         onClick={() => setOpen((value) => !value)}
       >
-        Menu
+        {open ? "Close" : "Menu"}
       </button>
       <nav ref={drawerRef} id="zh-mobile-nav" className="zh-drawer" aria-label="Mobile navigation" hidden={!open}>
+        <div className="zh-drawer-market">
+          <MarketSwitcher />
+          <div className="zh-drawer-theme"><span>Appearance</span><ThemeToggle /></div>
+        </div>
         {links.map(([href, label]) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={isActive(href) ? "page" : undefined}
-            onClick={() => setOpen(false)}
-          >
+          <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} onClick={() => setOpen(false)}>
             {label}
           </Link>
         ))}
-        {signedIn ? <Link href={accountHref} aria-current={isActive(accountHref) ? "page" : undefined} onClick={() => setOpen(false)}>{accountLabel}</Link> : null}
-        {!signedIn ? <Link href="/sign-in" aria-current={isActive("/sign-in") ? "page" : undefined} onClick={() => setOpen(false)}>Sign In</Link> : null}
-        <Link href={postJobHref} aria-current={isActive(postJobHref) ? "page" : undefined} onClick={() => setOpen(false)}>Post a Job</Link>
+        <div className="zh-drawer-actions">
+          {signedIn ? <Link href={accountHref} aria-current={isActive(accountHref) ? "page" : undefined} onClick={() => setOpen(false)}>{accountLabel}</Link> : <Link href="/sign-in" onClick={() => setOpen(false)}>Sign In</Link>}
+          <Link className="zh-post" href={postJobHref} onClick={() => setOpen(false)}>Post a Job</Link>
+        </div>
       </nav>
     </>
   );
