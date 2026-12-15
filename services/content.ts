@@ -134,9 +134,7 @@ export async function homeData() {
     apprenticeships,
     courses,
     guides,
-    employers,
     products,
-    articles,
     activeJobCount,
     publishedEmployerCount,
     publishedTradeCount,
@@ -147,12 +145,12 @@ export async function homeData() {
     cities,
   ] = await Promise.all([
     db.job.findMany({
-      where: activePublicJobWhere,
+      where: { ...activePublicJobWhere, tradeId: { not: null } },
       include: { company: true, trade: true },
       orderBy: [{ tier: "desc" }, { postedAt: "desc" }],
       take: 6,
     }),
-    db.trade.findMany({ where: { status: "PUBLISHED" }, take: 10, orderBy: { name: "asc" } }),
+    db.trade.findMany({ where: { status: "PUBLISHED", isSeed: false }, take: 10, orderBy: { name: "asc" } }),
     db.apprenticeship.findMany({
       where: { status: "PUBLISHED", isSeed: false },
       include: { trade: true },
@@ -170,25 +168,15 @@ export async function homeData() {
       take: 3,
       orderBy: { publishedAt: "desc" },
     }),
-    db.company.findMany({
-      where: { status: "PUBLISHED", isSeed: false },
-      take: 4,
-      orderBy: { updatedAt: "desc" },
-    }),
     db.affiliateProduct.findMany({
       where: { status: "PUBLISHED", isSeed: false },
       include: { trade: true, _count: { select: { clicks: true } } },
       orderBy: [{ featured: "desc" }, { updatedAt: "desc" }],
       take: 6,
     }),
-    db.article.findMany({
-      where: { status: "PUBLISHED", isSeed: false, sponsored: true },
-      take: 2,
-      orderBy: { publishedAt: "desc" },
-    }),
     db.job.count({ where: activePublicJobWhere }),
     db.company.count({ where: { status: "PUBLISHED", isSeed: false } }),
-    db.trade.count({ where: { status: "PUBLISHED" } }),
+    db.trade.count({ where: { status: "PUBLISHED", isSeed: false } }),
     db.apprenticeship.count({ where: { status: "PUBLISHED", isSeed: false } }),
     db.course.count({ where: { status: "PUBLISHED", isSeed: false } }),
     db.salaryBand.findMany({
@@ -219,9 +207,7 @@ export async function homeData() {
     apprenticeships,
     courses,
     guides,
-    employers,
     products,
-    articles,
     salaryBands,
     markets: markets.map((market) => ({ country: market.country, jobs: market._count.id })),
     cities: cities
