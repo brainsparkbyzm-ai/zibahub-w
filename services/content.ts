@@ -101,7 +101,7 @@ export async function globalSearch(q: string, country?: string) {
         isSeed: false,
         AND: [
           { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
-          { OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] },
+          { OR: [{ companyId: null }, { companyId: { in: publishedCompanyIds } }] },
           { OR: [{ title: contains }, { city: contains }] },
           ...(marketContains ? [{ country: marketContains }] : []),
         ],
@@ -119,6 +119,13 @@ export async function globalSearch(q: string, country?: string) {
 }
 
 export async function homeData() {
+  // Resolve public company IDs before Job grouping. Relational filters on Job.groupBy
+  // generate ambiguous shared-column references in PostgreSQL (Job.id / Company.id).
+  const publishedCompanyIds = (await db.company.findMany({
+    where: { status: "PUBLISHED", isSeed: false },
+    select: { id: true },
+  })).map((company) => company.id);
+
   const activePublicJobWhere: Prisma.JobWhereInput = {
     status: "ACTIVE",
     isSeed: false,
