@@ -213,9 +213,9 @@ function salaryFromDetail(detail: YubHubJobDetail, item: YubHubJob, fallbackCurr
     : Number.NaN;
   const period = typeof detail.salary_period === "string" ? detail.salary_period : "";
   const amountText = range || (Number.isFinite(min) || Number.isFinite(max)
-    ? \`\${Number.isFinite(min) ? min : max} - \${Number.isFinite(max) ? max : min}\`
+    ? `${Number.isFinite(min) ? min : max} - ${Number.isFinite(max) ? max : min}`
     : "");
-  return parseImportedSalary(amountText ? \`\${amountText} \${period} \${currency}\` : undefined, currency);
+  return parseImportedSalary(amountText ? `${amountText} ${period} ${currency}` : undefined, currency);
 }
 
 function locationType(job: YubHubJobDetail): "REMOTE" | "HYBRID" | "ON_SITE" {
@@ -250,7 +250,7 @@ async function fetchYubHubJobDetail(
   const remaining = deadline - Date.now();
   if (remaining <= 50) return null;
   try {
-    const url = new URL(\`https://api.yubhub.co/stats/job/\${encodeURIComponent(id)}\`);
+    const url = new URL(`https://api.yubhub.co/stats/job/${encodeURIComponent(id)}`);
     const response = await fetch(url, {
       headers: {
         Accept: "application/json",
@@ -355,7 +355,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
       return { task, jobs: [] as YubHubJob[] };
     }
     try {
-      const url = new URL(\`https://api.yubhub.co/stats/by-facet/category/\${encodeURIComponent(task.facet)}\`);
+      const url = new URL(`https://api.yubhub.co/stats/by-facet/category/${encodeURIComponent(task.facet)}`);
       url.searchParams.set("country", task.market.code);
       url.searchParams.set("page", "1");
       url.searchParams.set("perPage", "100");
@@ -370,7 +370,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
       sourcePages++;
       searches++;
       if (!response.ok) {
-        errors.push(\`YubHub \${task.market.country}/\${task.facet}: HTTP \${response.status}\`);
+        errors.push(`YubHub ${task.market.country}/${task.facet}: HTTP ${response.status}`);
         return { task, jobs: [] as YubHubJob[] };
       }
       const payload = await readBoundedJson(response, MAX_SOURCE_RESPONSE_BYTES, "YubHub API");
@@ -416,7 +416,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
       fetched += jobs.length;
       return { task, jobs, page, totalPages };
     } catch (error) {
-      errors.push(\`YubHub \${task.market.country}/\${task.facet}: \${error instanceof Error ? error.message : "Unknown error"}\`);
+      errors.push(`YubHub ${task.market.country}/${task.facet}: ${error instanceof Error ? error.message : "Unknown error"}`);
       return { task, jobs: [] as YubHubJob[] };
     }
   });
@@ -445,7 +445,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
       const tradeSlug = title ? matchTrade(title) : null;
       const sector = title && !tradeSlug ? matchYubHubSectorTitle(title, facet) : null;
       const employer = cleanText(typeof item.company === "string" ? item.company.slice(0, 180) : "");
-      const key = \`\${market.code}:\${facet}\`;
+      const key = `${market.code}:${facet}`;
       const facetCount = matchCountByFacet.get(key) || 0;
 
       if (!title || !identifier || !link || !employer || (!tradeSlug && !sector)) {
@@ -609,7 +609,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
 
     const data = {
       title,
-      description: \`\${description}\n\nData by YubHub (https://yubhub.co).\`,
+      description: `${description}\n\nData by YubHub (https://yubhub.co).`,
       companyId: null,
       externalCompanyName: employer,
       source: "YUBHUB" as const,
@@ -670,7 +670,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
         if (existing) updated++;
         else imported++;
       } catch (error) {
-        errors.push(\`YubHub job \${candidate.externalId.slice(0, 12)}: \${error instanceof Error ? error.message : "Unknown error"}\`);
+        errors.push(`YubHub job ${candidate.externalId.slice(0, 12)}: ${error instanceof Error ? error.message : "Unknown error"}`);
       }
       return undefined;
     });
