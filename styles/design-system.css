@@ -273,3 +273,13 @@ body.zh-app :where(button,.btn,.zh-button):active { transform:scale(.98); }
   :root:not([data-theme="light"]) .zh-mega-menu { background:var(--zh-surface); border-color:var(--zh-border); }
   :root:not([data-theme="light"]) .zh-mega-column a { color:var(--zh-ink)!important; }
 }
+
+@media (max-width:380px) {
+  .zh-nav { padding-inline:7px!important; gap:5px!important; }
+  .zh-brand { gap:6px!important; }
+  .zh-wordmark strong { font-size:18px!important; }
+  .zh-wordmark small { display:none!important; }
+  .zh-header-actions { gap:3px!important; }
+  .zh-header-actions .zh-tool[href="/jobs/saved"] { display:none!important; }
+  .zh-menu { min-width:44px; padding-inline:9px!important; }
+}
