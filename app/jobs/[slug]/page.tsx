@@ -8,7 +8,7 @@ import { salaryRange, titleCaseEnum, formatDate } from "@/lib/format";
 import { brand } from "@/config/brand";
 import { ShareBar } from "@/features/jobs/ShareBar";
 import { pageMeta } from "@/lib/seo";
-import { isIndexableJob } from "@/lib/job-indexability";
+import { isIndexableJob, isJobPostingSchemaEligible } from "@/lib/job-indexability";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -99,7 +99,7 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
   const relatedResult = tradeSlug ? await load(() => listRelatedJobs(tradeSlug, job.slug)) : null;
   const relatedJobs = relatedResult?.ok ? relatedResult.data : [];
   await recordJobView(job.id).catch(() => undefined);
-  const schema = job.isSeed || !isIndexableJob(job) ? null : {
+  const schema = job.isSeed || !isJobPostingSchemaEligible(job) ? null : {
     "@context": "https://schema.org",
     "@type": "JobPosting",
     title: job.title,

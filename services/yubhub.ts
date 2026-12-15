@@ -447,7 +447,6 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
         fetched += pageOneJobs.length;
         return { task, jobs: pageOneJobs, page, totalPages };
       }
-      sourcePages++;
       if (sourcePages >= MAX_SOURCE_PAGES_PER_RUN) {
         budgetReached = true;
         fetched += pageOneJobs.length;

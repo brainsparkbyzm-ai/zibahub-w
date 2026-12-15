@@ -5,6 +5,9 @@ import { isIndexableJob } from "@/lib/job-indexability";
 
 export const dynamic = "force-dynamic";
 
+// The indexing policy changed on 15 Dec 2026; sitemap lastmod reflects the page-level robots update.
+const JOB_INDEXABILITY_POLICY_UPDATED_AT = new Date("2026-12-15T00:00:00.000Z");
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
@@ -116,7 +119,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...staticRoutes,
       ...jobs.filter(isIndexableJob).map((row) => ({
         url: `${brand.url}/jobs/${row.slug}`,
-        lastModified: row.updatedAt,
+        lastModified: row.updatedAt > JOB_INDEXABILITY_POLICY_UPDATED_AT
+          ? row.updatedAt
+          : JOB_INDEXABILITY_POLICY_UPDATED_AT,
       })),
       ...trades.map((row) => ({
         url: `${brand.url}/trades/${row.slug}`,
