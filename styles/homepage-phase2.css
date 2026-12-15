@@ -591,13 +591,13 @@
 :root[data-theme="dark"] .zh-home-v2 :where(.zh-v2-stat,.zh-v2-trade-card,.zh-v2-job-card,.zh-v2-country-card,.zh-v2-learning-card,.zh-v2-guide-card,.zh-v2-product-card,.zh-v2-newsletter,.zh-v2-faq-list details) { background: var(--zh-surface); border-color: var(--zh-border); }
 :root[data-theme="dark"] .zh-home-v2 :where(.zh-v2-trade-card strong,.zh-v2-job-main h3 a,.zh-v2-job-main p,.zh-v2-job-bottom > strong,.zh-v2-country-card strong,.zh-v2-learning-card strong,.zh-v2-guide-card > strong,.zh-v2-product-content h3 a,.zh-v2-newsletter h2,.zh-v2-faq-list summary) { color: var(--zh-ink)!important; }
 :root[data-theme="dark"] .zh-v2-salary { border-color: var(--zh-border); background: #102a30; }
-:root[data-theme="dark"] .zh-v2-salary-card,.zh-v2-salary-empty { background: var(--zh-surface); border-color: var(--zh-border); }
+:root[data-theme="dark"] .zh-home-v2 .zh-v2-salary-card,:root[data-theme="dark"] .zh-home-v2 .zh-v2-salary-empty { background: var(--zh-surface); border-color: var(--zh-border); }
 :root[data-theme="dark"] .zh-v2-salary-card :where(h3,.zh-v2-salary-mid,.zh-v2-range-values b) { color: var(--zh-ink); }
 :root[data-theme="dark"] .zh-v2-how { background: #102a30; }
 :root[data-theme="dark"] .zh-v2-step { background: var(--zh-surface); border-color: var(--zh-border); }
 :root[data-theme="dark"] .zh-v2-step h3 { color: var(--zh-ink); }
 :root[data-theme="dark"] .zh-v2-affiliate { background: var(--zh-surface); }
-:root[data-theme="dark"] .zh-v2-affiliate-empty,.zh-v2-data-note { background: #102a30; border-color: var(--zh-border); }
+:root[data-theme="dark"] .zh-home-v2 .zh-v2-affiliate-empty,:root[data-theme="dark"] .zh-home-v2 .zh-v2-data-note { background: #102a30; border-color: var(--zh-border); }
 @media (prefers-color-scheme:dark) {
   :root:not([data-theme="light"]) .zh-home-v2 :where(.zh-v2-stat,.zh-v2-trade-card,.zh-v2-job-card,.zh-v2-country-card,.zh-v2-learning-card,.zh-v2-guide-card,.zh-v2-product-card,.zh-v2-newsletter,.zh-v2-faq-list details) { background: var(--zh-surface); border-color: var(--zh-border); }
   :root:not([data-theme="light"]) .zh-home-v2 :where(.zh-v2-trade-card strong,.zh-v2-job-main h3 a,.zh-v2-job-main p,.zh-v2-job-bottom > strong,.zh-v2-country-card strong,.zh-v2-learning-card strong,.zh-v2-guide-card > strong,.zh-v2-product-content h3 a,.zh-v2-newsletter h2,.zh-v2-faq-list summary) { color: var(--zh-ink)!important; }
