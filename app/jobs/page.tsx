@@ -6,7 +6,7 @@ import { JobList } from "@/components/jobs/JobList";
 import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Skilled Trades Jobs in USA, UK, Canada & Europe | ZibaHub", description: "Find electrician, HVAC, plumbing, welding and construction jobs across the USA, UK, Canada and Europe. Filter by trade, location and pay.", path: "/jobs" });
+export const metadata = pageMeta({ title: "Skilled Trades, Engineering & Warehouse Jobs Worldwide | ZibaHub", description: "Find skilled trades, engineering, manufacturing, maintenance, warehouse, retail and hospitality jobs across the USA, UK, Canada, Germany, France, Australia and New Zealand.", path: "/jobs" });
 
 export default async function JobsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;
@@ -14,7 +14,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const result = await load(() => Promise.all([listJobs(query), publishedTrades()]));
   const total = result.ok ? result.data[0].total : 0;
   const shown = result.ok ? result.data[0].jobs.length : 0;
-  const sectorLabels: Record<string, string> = { hotels: "Hotel & Hospitality", grocery: "Grocery & Supermarket", trainers: "Fitness & Trainer" };
+  const sectorLabels: Record<string, string> = { hotels: "Hotel & Hospitality", grocery: "Grocery & Supermarket", trainers: "Fitness & Trainer", warehousing: "Warehouse & Logistics", manufacturing: "Manufacturing", engineering: "Engineering", maintenance: "Facilities & Maintenance", operations: "Industrial Operations" };
   const sectorLabel = sectorLabels[query.sector || ""];
 
   return (
@@ -23,8 +23,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         <div className="jobs-hero-copy">
           <p className="kicker jobs-kicker">Skilled-trade marketplace</p>
           <h1 className="page-title">{sectorLabel ? `${sectorLabel} jobs` : query.country ? `Skilled Trade Jobs in ${query.country}` : "Find your next trade role"}</h1>
-          <p className="jobs-intro">{sectorLabel ? `Explore live ${sectorLabel.toLowerCase()} opportunities. Refine by location, work type and experience.` : query.country ? `Browse active skilled-trade opportunities in ${query.country}. Filter electrician, HVAC, plumbing, welding, carpentry, construction and mechanic roles by city, experience, pay and work type.` : "Discover skilled-trade opportunities across the United States, United Kingdom, Canada and Europe. Search electrician, HVAC, plumbing, welding, carpentry, construction and mechanic jobs by country, location, experience and work type."}</p>
-          <nav className="jobs-country-link" aria-label="Browse jobs by country"><Link href="/jobs-in-usa">USA</Link><Link href="/jobs-in-uk">UK</Link><Link href="/jobs-in-canada">Canada</Link><Link href="/jobs-in-germany">Germany</Link><Link href="/jobs-in-france">France</Link><Link href="/jobs-in-netherlands">Netherlands</Link><Link href="/jobs-in-ireland">Ireland</Link><Link href="/jobs-in-spain">Spain</Link><Link href="/jobs-in-italy">Italy</Link></nav>
+          <p className="jobs-intro">{sectorLabel ? `Explore live ${sectorLabel.toLowerCase()} opportunities. Refine by location, work type and experience.` : query.country ? `Browse active skilled-trade opportunities in ${query.country}. Filter electrician, HVAC, plumbing, welding, carpentry, construction and mechanic roles by city, experience, pay and work type.` : "Discover skilled-trade, engineering, manufacturing, warehouse, retail and hospitality opportunities across the USA, UK, Canada, Europe, Australia and New Zealand. Filter by country, location, experience and work type."}</p>
+          <nav className="jobs-country-link" aria-label="Browse jobs by country"><Link href="/jobs-in-usa">USA</Link><Link href="/jobs-in-uk">UK</Link><Link href="/jobs-in-canada">Canada</Link><Link href="/jobs-in-germany">Germany</Link><Link href="/jobs-in-france">France</Link><Link href="/jobs-in-netherlands">Netherlands</Link><Link href="/jobs-in-ireland">Ireland</Link><Link href="/jobs-in-spain">Spain</Link><Link href="/jobs-in-italy">Italy</Link><Link href="/jobs-in-australia">Australia</Link><Link href="/jobs-in-new-zealand">New Zealand</Link></nav>
         </div>
         <div className="jobs-hero-note">
           <span className="jobs-note-icon" aria-hidden="true">↗</span>
@@ -52,6 +52,11 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
               <option value="hotels">Hotels &amp; Hospitality</option>
               <option value="grocery">Grocery &amp; Supermarkets</option>
               <option value="trainers">Fitness &amp; Trainers</option>
+              <option value="warehousing">Warehouse &amp; Logistics</option>
+              <option value="manufacturing">Manufacturing</option>
+              <option value="engineering">Engineering</option>
+              <option value="maintenance">Facilities &amp; Maintenance</option>
+              <option value="operations">Industrial Operations</option>
             </select>
           </label>
           <label className="jobs-field"><span>Country</span>
@@ -66,6 +71,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
               <option value="Ireland">Ireland</option>
               <option value="Spain">Spain</option>
               <option value="Italy">Italy</option>
+              <option value="Australia">Australia</option>
+              <option value="New Zealand">New Zealand</option>
             </select>
           </label>
           <label className="jobs-field"><span>City</span>

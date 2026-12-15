@@ -12,3 +12,10 @@ test("explicit non-trade sector pages can include industry jobs without a trade 
   assert.equal(defaultTradeListingScope({ sector: "grocery" }), null);
   assert.equal(defaultTradeListingScope({ sector: "trainers" }), null);
 });
+
+
+test("keeps expanded public YubHub sectors outside the trade-only default scope", () => {
+  for (const sector of ["warehousing", "manufacturing", "engineering", "maintenance", "operations"]) {
+    assert.equal(defaultTradeListingScope({ sector }), null);
+  }
+});

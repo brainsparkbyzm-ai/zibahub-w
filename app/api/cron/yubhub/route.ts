@@ -11,7 +11,7 @@ async function runYubHubImport(request: Request, defaultDryRun: boolean) {
     const dryRunParam = new URL(request.url).searchParams.get("dryRun");
     const dryRun = dryRunParam === null ? defaultDryRun : dryRunParam === "true";
     const result = await importYubHubJobs({ dryRun });
-    console.info("yubhub_import_complete", { dryRun, fetched: result.fetched, matched: result.matched, imported: result.imported, updated: result.updated, skipped: result.skipped, searches: result.searches, descriptionFetches: result.descriptionFetches, countries: result.countries });
+    console.info("yubhub_import_complete", { dryRun, fetched: result.fetched, matched: result.matched, imported: result.imported, updated: result.updated, skipped: result.skipped, searches: result.searches, detailFetches: result.detailFetches, detailFailures: result.detailFailures, countries: result.countries });
     return Response.json({ ok: true, ...result });
   } catch (error) {
     return fail(error);
