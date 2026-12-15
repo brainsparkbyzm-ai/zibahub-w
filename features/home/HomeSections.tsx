@@ -359,7 +359,7 @@ function SalaryBandCard({ band }: { band: SalaryBand }) {
 
 function AffiliateCard({ product }: { product: HomeProduct }) {
   const image = safeImageUrl(product.imageUrl) ? product.imageUrl : null;
-  const configured = Boolean(product.affiliateUrl);
+  const configured = isSafeAffiliateLink(product.affiliateUrl);
   return (
     <article className="zh-v2-product-card">
       <Link href={"/tools/" + product.slug} className="zh-v2-product-visual" aria-label={"View " + product.name}>
@@ -393,6 +393,15 @@ function guideImage(text: string) {
   return "/brand/guide-resume.jpg";
 }
 
+function isSafeAffiliateLink(value: string | null): boolean {
+  if (!value) return false;
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 function safeImageUrl(value: string | null): value is string {
   if (!value) return false;
   if (value.startsWith("/") && !value.startsWith("//")) return true;
@@ -401,10 +410,6 @@ function safeImageUrl(value: string | null): value is string {
   } catch {
     return false;
   }
-}
-
-function countryFlag(country: string) {
-  return markets.find((market) => market.name.toLowerCase() === country.toLowerCase())?.flag || "🌍";
 }
 
 function TradeIcon({ name }: { name: string }) {
