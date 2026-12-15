@@ -200,15 +200,15 @@ export async function homeData() {
     db.job.groupBy({
       by: ["country"],
       where: activePublicJobWhere,
-      _count: { _all: true },
-      orderBy: { _count: { _all: "desc" } },
+      _count: { id: true },
+      orderBy: { _count: { id: "desc" } },
       take: 7,
     }),
     db.job.groupBy({
       by: ["city", "country"],
       where: { ...activePublicJobWhere, city: { not: null } },
-      _count: { _all: true },
-      orderBy: { _count: { _all: "desc" } },
+      _count: { id: true },
+      orderBy: { _count: { id: "desc" } },
       take: 6,
     }),
   ]);
@@ -223,10 +223,10 @@ export async function homeData() {
     products,
     articles,
     salaryBands,
-    markets: markets.map((market) => ({ country: market.country, jobs: market._count._all })),
+    markets: markets.map((market) => ({ country: market.country, jobs: market._count.id })),
     cities: cities
       .filter((item): item is typeof item & { city: string } => Boolean(item.city))
-      .map((item) => ({ city: item.city, country: item.country, jobs: item._count._all })),
+      .map((item) => ({ city: item.city, country: item.country, jobs: item._count.id })),
     highlights: {
       jobs: activeJobCount,
       employers: publishedEmployerCount,
