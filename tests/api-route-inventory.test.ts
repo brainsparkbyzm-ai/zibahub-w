@@ -24,6 +24,11 @@ const EXPECTED_API_ROUTES = [
   "cron/yubhub/batch-2/route.ts",
   "cron/yubhub/batch-3/route.ts",
   "cron/yubhub/batch-4/route.ts",
+  "cron/yubhub/batch-5/route.ts",
+  "cron/yubhub/batch-6/route.ts",
+  "cron/yubhub/batch-7/route.ts",
+  "cron/yubhub/batch-8/route.ts",
+  "cron/yubhub/batch-9/route.ts",
   "employer/applications/[id]/route.ts",
   "employer/candidates/route.ts",
   "employer/company/route.ts",
@@ -89,6 +94,11 @@ const REQUIRED_ROUTE_GUARDS: Record<string, RegExp> = {
   "cron/yubhub/batch-2/route.ts": /requireCronAuthorization\(request\)/,
   "cron/yubhub/batch-3/route.ts": /requireCronAuthorization\(request\)/,
   "cron/yubhub/batch-4/route.ts": /requireCronAuthorization\(request\)/,
+  "cron/yubhub/batch-5/route.ts": /requireCronAuthorization\(request\)/,
+  "cron/yubhub/batch-6/route.ts": /requireCronAuthorization\(request\)/,
+  "cron/yubhub/batch-7/route.ts": /requireCronAuthorization\(request\)/,
+  "cron/yubhub/batch-8/route.ts": /requireCronAuthorization\(request\)/,
+  "cron/yubhub/batch-9/route.ts": /requireCronAuthorization\(request\)/,
   "employer/applications/[id]/route.ts": /requireRole\(\["EMPLOYER"\]\)/,
   "employer/candidates/route.ts": /requireRole\(\["EMPLOYER"\]\)/,
   "employer/company/route.ts": /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/,
@@ -120,7 +130,7 @@ const PUBLIC_ROUTE_CONTROLS: Record<string, RegExp[]> = {
   "webhooks/stripe/route.ts": [/stripe\.webhooks\.constructEvent/],
 };
 
-test("all 38 routes have an explicit authorization or public-abuse-control classification", () => {
+test("all 43 routes have an explicit authorization or public-abuse-control classification", () => {
   const classifiedRoutes = [...Object.keys(REQUIRED_ROUTE_GUARDS), ...Object.keys(PUBLIC_ROUTE_CONTROLS)].sort();
   assert.deepEqual(classifiedRoutes, [...EXPECTED_API_ROUTES].sort(), "Every route must have exactly one security classification.");
 });
