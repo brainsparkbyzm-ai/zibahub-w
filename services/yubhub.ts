@@ -5,6 +5,7 @@ import { readBoundedJson, readBoundedText } from "@/lib/bounded-response";
 import { parseImportedSalary } from "@/lib/salary";
 import { jobFingerprint } from "@/lib/job-fingerprint";
 import { matchYubHubSectorTitle } from "@/lib/yubhub-sector";
+import { selectYubHubPage } from "@/lib/yubhub-page";
 
 const COUNTRIES = [
   { country: "Canada", code: "CA", currency: "CAD" },
@@ -328,8 +329,9 @@ async function fetchYubHubJobDetail(
   }
 }
 
-export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
+export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?: number } = {}) {
   const dryRun = options.dryRun ?? true;
+  const pageOffset = Number.isSafeInteger(options.pageOffset) ? Math.min(500, Math.max(0, options.pageOffset ?? 0)) : 0;
   const now = new Date();
   const deadline = Date.now() + RUN_BUDGET_MS;
   const errors: string[] = [];
@@ -440,7 +442,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
       const utcDay = Math.floor(now.getTime() / 86400000);
       const marketIndex = COUNTRIES.findIndex((market) => market.code === task.market.code);
       const facetIndex = CATEGORY_FACETS.indexOf(task.facet);
-      const page = 1 + ((utcDay + marketIndex * 3 + facetIndex * 5) % totalPages);
+      const page = selectYubHubPage(totalPages, utcDay, marketIndex, facetIndex, pageOffset);
       if (page === 1 || totalPages <= 1) {
         fetched += pageOneJobs.length;
         return { task, jobs: pageOneJobs, page, totalPages };
@@ -712,6 +714,12 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
   }
 
   matched = readyToImport.length;
+  const countryStats: Record<string, { matched: number; imported: number; updated: number }> = Object.fromEntries(
+    COUNTRIES.map(({ country }) => [country, { matched: 0, imported: 0, updated: 0 }]),
+  );
+  for (const candidate of readyToImport) {
+    countryStats[candidate.data.country].matched++;
+  }
   if (budgetReached || Date.now() >= deadline - 250) budgetReached = true;
 
   if (!dryRun) {
@@ -723,8 +731,13 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
           create: { ...candidate.data, slug: uniqueSlug(candidate.title) },
           update: candidate.data,
         });
-        if (existing) updated++;
-        else imported++;
+        if (existing) {
+          updated++;
+          countryStats[candidate.data.country].updated++;
+        } else {
+          imported++;
+          countryStats[candidate.data.country].imported++;
+        }
       } catch (error) {
         errors.push(`YubHub job ${candidate.externalId.slice(0, 12)}: ${error instanceof Error ? error.message : "Unknown error"}`);
       }
@@ -732,8 +745,13 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
     });
   } else {
     for (const candidate of readyToImport) {
-      if (existingYubHubIds.has(candidate.externalId)) updated++;
-      else imported++;
+      if (existingYubHubIds.has(candidate.externalId)) {
+        updated++;
+        countryStats[candidate.data.country].updated++;
+      } else {
+        imported++;
+        countryStats[candidate.data.country].imported++;
+      }
     }
   }
 
@@ -743,6 +761,8 @@ export async function importYubHubJobs(options: { dryRun?: boolean } = {}) {
 
   return {
     dryRun,
+    pageOffset,
+    countryStats,
     scope: dryRun ? "source-only" : "database-import",
     sourcePages,
     budgetReached,
