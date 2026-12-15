@@ -46,6 +46,13 @@ export default async function CanadaJobsPage() {
         </div>
       </section>
 
+      <section aria-labelledby="canada-featured-city">
+        <h2 id="canada-featured-city">Explore local skilled-trades opportunities</h2>
+        <div className="chips">
+          <Link className="chip" href="/jobs-in-north-bay-ontario">North Bay, Ontario jobs</Link>
+        </div>
+      </section>
+
       <section aria-labelledby="canada-provinces">
         <h2 id="canada-provinces">Explore jobs by province</h2>
         <div className="chips">
