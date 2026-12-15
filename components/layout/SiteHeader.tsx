@@ -2,7 +2,6 @@ import Link from "next/link";
 import { LogoMark, Wordmark } from "@/components/brand/Logo";
 import { getCurrentUser } from "@/lib/session";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
-import { BottomTabBar } from "@/components/layout/BottomTabBar";
 import { MarketSwitcher } from "@/components/layout/MarketSwitcher";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { PrimaryNav } from "@/components/layout/PrimaryNav";
@@ -47,7 +46,6 @@ export async function SiteHeader() {
           </div>
         </div>
       </header>
-      <BottomTabBar />
     </>
   );
 }
