@@ -16,15 +16,15 @@
     {
       "path": "/api/cron/yubhub/batch-1",
       "schedule": "0 9 * * *"
-    },,
+    },
     {
       "path": "/api/cron/yubhub/batch-2",
       "schedule": "0 13 * * *"
-    },,
+    },
     {
       "path": "/api/cron/yubhub/batch-3",
       "schedule": "0 17 * * *"
-    },,
+    },
     {
       "path": "/api/cron/yubhub/batch-4",
       "schedule": "0 21 * * *"
