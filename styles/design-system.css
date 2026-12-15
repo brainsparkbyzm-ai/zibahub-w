@@ -192,3 +192,32 @@ body.zh-app :where(button,.btn,.zh-button):active { transform:scale(.98); }
   :root:not([data-theme="light"]) .zh-nav,:root:not([data-theme="light"]) .zh-drawer,:root:not([data-theme="light"]) .zh-bottom-tabs { background:var(--zh-surface)!important; border-color:var(--zh-border)!important; }
   :root:not([data-theme="light"]) .zh-primary-nav a,:root:not([data-theme="light"]) .zh-header-actions .zh-tool,:root:not([data-theme="light"]) .zh-header-actions .zh-signin,:root:not([data-theme="light"]) .zh-market-trigger,:root:not([data-theme="light"]) .zh-theme-toggle { color:var(--zh-ink)!important; background:var(--zh-surface)!important; border-color:var(--zh-border)!important; }
 }
+
+/* Final accessibility, state and action refinements */
+.zh-skip-link { position:fixed; left:12px; top:12px; z-index:200; padding:12px 16px; border-radius:10px; color:#fff!important; background:var(--zh-teal-900); transform:translateY(-160%); }
+.zh-skip-link:focus { transform:translateY(0); }
+.zh-header-actions .zh-account-link { min-height:44px; display:inline-flex; align-items:center; padding:0 10px; border-radius:10px; color:var(--zh-teal-900)!important; font-weight:750; }
+.zh-header-actions .zh-account-link:hover { background:var(--zh-teal-50); }
+.zh-drawer-theme { min-height:50px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 4px; color:var(--zh-muted); font-size:13px; font-weight:700; }
+.zh-badge--neutral { color:var(--zh-muted); background:#eef2f7; }
+.zh-button--secondary:hover { background:var(--zh-teal-900); border-color:var(--zh-teal-900); transform:translateY(-1px); box-shadow:var(--zh-shadow-md); }
+.zh-button--outline:hover,.zh-button--ghost:hover { color:var(--zh-teal-900); background:var(--zh-teal-50); transform:translateY(-1px); }
+.zh-button--danger:hover { background:#b91c1c; border-color:#b91c1c; transform:translateY(-1px); }
+.zh-button:disabled { opacity:.55; cursor:not-allowed; box-shadow:none; transform:none; }
+.zh-card:hover { border-color:#b6ddd8; box-shadow:var(--zh-shadow-md); }
+.zh-footer-news .zh-news button { color:#1f2937!important; background:var(--zh-amber-500)!important; border:1px solid var(--zh-amber-500)!important; border-radius:11px; font-weight:800; }
+.zh-footer-news .zh-news button:hover { background:var(--zh-amber-600)!important; border-color:var(--zh-amber-600)!important; }
+.zh-footer-news .zh-news .zh-form-error { color:#fecaca!important; }
+.zh-footer-news .zh-news .zh-form-ok { color:#bbf7d0!important; }
+.zh-loading-page { min-height:50vh; }
+.zh-loading-page > .zh-card { padding:clamp(20px,4vw,38px); }
+@media (max-width:767px) {
+  .zh-drawer-theme { padding:14px 8px; }
+  .zh-header-actions .zh-account-link { display:none; }
+}
+:root[data-theme="dark"] .zh-footer { background:#081c2d!important; }
+:root[data-theme="dark"] .zh-footer .zh-market-trigger { background:#102c3d!important; }
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) .zh-footer { background:#081c2d!important; }
+  :root:not([data-theme="light"]) .zh-footer .zh-market-trigger { background:#102c3d!important; }
+}
