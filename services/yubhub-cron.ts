@@ -1,5 +1,4 @@
 import { fail } from "@/lib/http";
-import { requireCronAuthorization } from "@/lib/cron-auth";
 import { importYubHubJobs } from "@/services/yubhub";
 
 export async function runYubHubCron(
@@ -8,8 +7,6 @@ export async function runYubHubCron(
   fixedPageOffset?: number,
 ) {
   try {
-    requireCronAuthorization(request);
-
     const url = new URL(request.url);
     const dryRunParam = url.searchParams.get("dryRun");
     const dryRun = dryRunParam === null ? defaultDryRun : dryRunParam === "true";
