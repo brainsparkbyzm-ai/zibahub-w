@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
 import { uniqueSlug } from "@/lib/format";
-import { readBoundedJson } from "@/lib/bounded-response";
+import { readBoundedJson, readBoundedText } from "@/lib/bounded-response";
 import { parseImportedSalary } from "@/lib/salary";
 import { jobFingerprint } from "@/lib/job-fingerprint";
 import { matchYubHubSectorTitle } from "@/lib/yubhub-sector";
@@ -28,6 +28,7 @@ const CATEGORY_FACETS = [
 ] as const;
 
 const MAX_SOURCE_RESPONSE_BYTES = 4 * 1024 * 1024;
+const MAX_EMPLOYER_PAGE_BYTES = 256 * 1024;
 const MAX_SOURCE_PAGES_PER_RUN = COUNTRIES.length * CATEGORY_FACETS.length * 2;
 const MAX_MATCHED_JOBS_PER_RUN = 315;
 const MAX_MATCHES_PER_FACET = 10;
@@ -162,6 +163,61 @@ function cleanOptionalText(value: unknown, maxLength = 12000): string | null {
   }
   return null;
 }
+
+const DESCRIPTION_HOSTS = new Set([
+  "jobs.smartrecruiters.com",
+  "careers.tekever.com",
+  "gsk.wd5.myworkdayjobs.com",
+]);
+
+export type EmployerPageFetcher = (input: URL, init?: RequestInit) => Promise<Response>;
+
+export async function fetchEmployerDescription(
+  sourceUrl: string,
+  fetchPage: EmployerPageFetcher = fetch,
+): Promise<string | null> {
+  let current: URL;
+  try {
+    current = new URL(sourceUrl);
+  } catch {
+    return null;
+  }
+
+  for (let redirect = 0; redirect <= 2; redirect++) {
+    if (current.protocol !== "https:" || !DESCRIPTION_HOSTS.has(current.hostname) || current.username || current.password || (current.port && current.port !== "443")) return null;
+    try {
+      const response = await fetchPage(current, {
+        redirect: "manual",
+        headers: {
+          Accept: "text/html",
+          "User-Agent": "Mozilla/5.0 (compatible; ZibaHubJobAggregator/1.0; +https://zibahub.vercel.app)",
+        },
+        signal: AbortSignal.timeout(2000),
+        cache: "no-store",
+      });
+      if (response.status >= 300 && response.status < 400) {
+        const location = response.headers.get("location");
+        if (!location) return null;
+        await response.body?.cancel().catch(() => undefined);
+        current = new URL(location, current);
+        continue;
+      }
+      const mediaType = response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
+      if (!response.ok || mediaType !== "text/html") return null;
+      const html = await readBoundedText(response, MAX_EMPLOYER_PAGE_BYTES, "Employer description page");
+      const tags = html.match(/<meta\b[^>]*>/gi) || [];
+      const descriptionTag = tags.find((tag) => /\bname\s*=\s*["']description["']/i.test(tag))
+        || tags.find((tag) => /\bproperty\s*=\s*["']og:description["']/i.test(tag));
+      const content = descriptionTag?.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1];
+      const description = content ? cleanText(content) : "";
+      return description.length >= 80 ? description.slice(0, 12000) : null;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
 
 function sourceDate(value: unknown, fallback: Date): Date {
   if (typeof value === "number" && Number.isFinite(value)) {
