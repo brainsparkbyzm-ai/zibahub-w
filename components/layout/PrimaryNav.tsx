@@ -9,7 +9,7 @@ const menus = [
     href: "/jobs",
     label: "Jobs",
     columns: [
-      { title: "Browse opportunities", links: [["All jobs", "/jobs"], ["Latest jobs", "/jobs?sort=latest"], ["Apprenticeships", "/apprenticeships"], ["Saved jobs", "/jobs/saved"]] },
+      { title: "Browse opportunities", links: [["All jobs", "/jobs"], ["New in the last 7 days", "/jobs?posted=7"], ["Apprenticeships", "/apprenticeships"], ["Saved jobs", "/jobs/saved"]] },
       { title: "Job markets", links: [["USA", "/jobs-in-usa"], ["United Kingdom", "/jobs-in-uk"], ["Canada", "/jobs-in-canada"], ["Germany", "/jobs-in-germany"], ["France", "/jobs-in-france"], ["Australia", "/jobs-in-australia"], ["New Zealand", "/jobs-in-new-zealand"]] },
     ],
   },
