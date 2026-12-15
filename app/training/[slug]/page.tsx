@@ -38,7 +38,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
   const course = await db.course.findFirst({ where: { slug, status: "PUBLISHED" }, include: { provider: true, trade: true } });
   if (!course) notFound();
   return (
-    <div className="shell page">
+    <div className="shell page zh-detail-page zh-course-detail">
       <p className="kicker">{course.trade?.name || "Training"}</p>
       <h1 className="page-title">{course.title}</h1>
       <p>{course.provider?.name} Â· {course.delivery} Â· {course.duration || "Duration not listed"} Â· {course.priceCents != null ? money(course.priceCents, course.currency) : "Price not listed"} {course.isSeed ? <SampleBadge /> : null}</p>
