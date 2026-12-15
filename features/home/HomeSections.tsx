@@ -52,7 +52,7 @@ export function HomeSections({ data }: { data?: HomeData }) {
   const guides = data?.guides ?? [];
   const trades = data?.trades ?? [];
   const cities = data?.cities ?? [];
-  const countryCounts = new Map((data?.markets ?? []).map((item) => [item.country.toLowerCase(), item.jobs]));
+  const countryCounts = new Map((data?.markets ?? []).map((item) => [normalizeCountry(item.country), item.jobs]));
 
   return (
     <div className="zh-home-v2">
@@ -159,7 +159,7 @@ export function HomeSections({ data }: { data?: HomeData }) {
         <SectionHeading eyebrow="SEVEN SUPPORTED MARKETS" title="Browse jobs by country" description="See the active job count where listings are currently available." href="/jobs" linkLabel="Browse job directory" />
         <div className="zh-v2-country-grid">
           {markets.map((market) => {
-            const count = countryCounts.get(market.name.toLowerCase()) ?? 0;
+            const count = countryCounts.get(normalizeCountry(market.name)) ?? 0;
             return (
               <Link className="zh-v2-country-card" href={market.href} key={market.name}>
                 <span className="zh-v2-flag" aria-hidden="true">{market.flag}</span>
@@ -384,6 +384,14 @@ function Stat({ icon, value, label }: { icon: React.ReactNode; value: string; la
 
 function Step({ number, title, description, icon }: { number: string; title: string; description: string; icon: React.ReactNode }) {
   return <article className="zh-v2-step"><span className="zh-v2-step-number">{number}</span><span className="zh-v2-step-icon">{icon}</span><h3>{title}</h3><p>{description}</p></article>;
+}
+
+function normalizeCountry(value: string) {
+  const country = value.trim().toLowerCase();
+  if (["us", "usa", "united states of america"].includes(country)) return "united states";
+  if (["uk", "great britain", "britain"].includes(country)) return "united kingdom";
+  if (["nz"].includes(country)) return "new zealand";
+  return country;
 }
 
 function guideImage(text: string) {
