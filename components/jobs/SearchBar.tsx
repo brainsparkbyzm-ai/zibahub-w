@@ -1,5 +1,3 @@
-import type { FormEvent } from "react";
-
 export function SearchBar({
   query = "",
   location = "",
