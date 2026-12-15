@@ -101,7 +101,7 @@ export async function globalSearch(q: string, country?: string) {
         isSeed: false,
         AND: [
           { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
-          { OR: [{ companyId: null }, { companyId: { in: publishedCompanyIds } }] },
+          { OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] },
           { OR: [{ title: contains }, { city: contains }] },
           ...(marketContains ? [{ country: marketContains }] : []),
         ],
@@ -131,7 +131,7 @@ export async function homeData() {
     isSeed: false,
     AND: [
       { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
-      { OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] },
+      { OR: [{ companyId: null }, { companyId: { in: publishedCompanyIds } }] },
     ],
   };
 
