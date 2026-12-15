@@ -18,16 +18,16 @@ function meaningfulDescriptionLength(value: string) {
     .replace(/[*_#>]/g, " ")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
-    .split(/\\s+/)
+    .split(/\s+/)
     .join(" ")
     .trim();
 
   // Cookie-consent banners and footer boilerplate are not job-description content.
   const meaningful = visible.replace(
-    /(?:all rights reserved|cookie preferences|privacy preferences|we use technology, such as cookies|we use cookies to|this site uses cookies|by clicking ["']accept["']) [\\s\\S]*$/i,
+    /(?:all rights reserved|cookie preferences|privacy preferences|we use technology, such as cookies|we use cookies to|this site uses cookies|by clicking ["']accept["']) [\s\S]*$/i,
     " ",
   );
-  return meaningful.replace(/\\s+/g, " ").trim().length;
+  return meaningful.replace(/\s+/g, " ").trim().length;
 }
 
 function isHttpUrl(value: string | null) {
