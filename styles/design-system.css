@@ -283,3 +283,34 @@ body.zh-app :where(button,.btn,.zh-button):active { transform:scale(.98); }
   .zh-header-actions .zh-tool[href="/jobs/saved"] { display:none!important; }
   .zh-menu { min-width:44px; padding-inline:9px!important; }
 }
+
+/* Mobile drawer accordion and minimum touch targets */
+.zh-announcement-dismiss { width:44px; height:44px; }
+.zh-market-trigger { min-height:44px; }
+.zh-theme-toggle { width:44px; height:44px; }
+.zh-button--sm { min-height:44px; }
+.zh-footer .zh-market-trigger { min-height:44px; }
+.zh-drawer-backdrop { position:fixed; inset:0; z-index:99; border:0; border-radius:0; background:rgba(15,23,42,.42); cursor:pointer; }
+.zh-drawer { animation:zh-drawer-in 180ms cubic-bezier(.4,0,.2,1) both; }
+@keyframes zh-drawer-in { from { transform:translateX(-12px); opacity:.7; } to { transform:translateX(0); opacity:1; } }
+.zh-drawer-groups { display:grid; gap:8px; }
+.zh-drawer-group { border:1px solid var(--zh-border); border-radius:12px; overflow:hidden; background:var(--zh-surface); }
+.zh-drawer-group > summary { min-height:48px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; color:var(--zh-ink); font-size:14px; font-weight:800; list-style:none; cursor:pointer; }
+.zh-drawer-group > summary::-webkit-details-marker { display:none; }
+.zh-drawer-group > summary::after { content:"+"; color:var(--zh-teal-700); font-size:20px; font-weight:500; }
+.zh-drawer-group[open] > summary::after { content:"−"; }
+.zh-drawer-group > a { min-height:44px; padding:8px 14px!important; border-radius:0!important; font-size:13px; }
+.zh-drawer-group > a:last-child { padding-bottom:12px!important; }
+@media (max-width:767px) {
+  .zh-foot-col > a { min-height:44px; display:flex; align-items:center; padding:7px 0; }
+  .zh-footer-meta a { min-height:40px; display:inline-flex; align-items:center; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .zh-drawer { animation:none; }
+}
+:root[data-theme="dark"] .zh-drawer-group { background:var(--zh-surface); border-color:var(--zh-border); }
+:root[data-theme="dark"] .zh-drawer-group > summary { color:var(--zh-ink); }
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) .zh-drawer-group { background:var(--zh-surface); border-color:var(--zh-border); }
+  :root:not([data-theme="light"]) .zh-drawer-group > summary { color:var(--zh-ink); }
+}
