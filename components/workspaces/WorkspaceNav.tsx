@@ -21,18 +21,17 @@ export function WorkspaceNav({
 }) {
   const pathname = usePathname();
   const links = groups.map((group) => group.links).flat();
-  const activeLabel = links.find((item) =>
-    item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/"),
-  )?.label;
+  const activeItem = links
+    .filter((item) => item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/"))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  const activeLabel = activeItem?.label;
 
   function renderGroups() {
     return groups.map((group) => (
       <section className="zh-workspace-nav-group" key={group.label} aria-label={group.label}>
         <h3>{group.label}</h3>
         {group.links.map((item) => {
-          const active = item.exact
-            ? pathname === item.href
-            : pathname === item.href || pathname.startsWith(item.href + "/");
+          const active = activeItem?.href === item.href;
           return (
             <Link
               className={active ? "zh-workspace-nav-link is-active" : "zh-workspace-nav-link"}
