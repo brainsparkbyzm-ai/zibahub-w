@@ -31,7 +31,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const related = await db.guide.findMany({ where: { status: "PUBLISHED", category: guide.category, NOT: { id: guide.id } }, take: 3 });
   const schema = guide.isSeed ? null : { "@context": "https://schema.org", "@type": "Article", headline: guide.title, datePublished: guide.publishedAt?.toISOString(), author: guide.author?.name || "ZibaHub" };
   return (
-    <div className="shell page">
+    <div className="shell page zh-detail-page zh-guide-detail">
       {schema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /> : null}
       <p className="kicker">{guide.category}</p>
       <h1 className="page-title">{guide.title}</h1>
