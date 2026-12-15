@@ -28,6 +28,26 @@
     {
       "path": "/api/cron/yubhub/batch-4",
       "schedule": "0 21 * * *"
+    },
+    {
+      "path": "/api/cron/yubhub/batch-5",
+      "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/cron/yubhub/batch-6",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/cron/yubhub/batch-7",
+      "schedule": "0 11 * * *"
+    },
+    {
+      "path": "/api/cron/yubhub/batch-8",
+      "schedule": "0 15 * * *"
+    },
+    {
+      "path": "/api/cron/yubhub/batch-9",
+      "schedule": "0 19 * * *"
     }
   ]
 }
