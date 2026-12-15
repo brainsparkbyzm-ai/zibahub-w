@@ -4,6 +4,7 @@ import { uniqueSlug } from "@/lib/format";
 import { readBoundedJson, readBoundedText } from "@/lib/bounded-response";
 import { parseImportedSalary } from "@/lib/salary";
 import { jobFingerprint } from "@/lib/job-fingerprint";
+import { sourceUrlIdentity } from "@/lib/source-url-identity";
 import { matchYubHubSectorTitle } from "@/lib/yubhub-sector";
 import { selectYubHubPage } from "@/lib/yubhub-page";
 
@@ -387,8 +388,16 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
       region: true,
       city: true,
       description: true,
+      sourceUrl: true,
     },
   });
+  const existingSourceUrls = new Map<string, { source: string; externalId: string }>();
+  for (const job of existingJobs) {
+    const sourceUrl = sourceUrlIdentity(job.sourceUrl);
+    if (sourceUrl && job.source && job.externalId && !existingSourceUrls.has(sourceUrl)) {
+      existingSourceUrls.set(sourceUrl, { source: job.source, externalId: job.externalId });
+    }
+  }
   const existingYubHubIds = new Set(
     existingJobs
       .filter((job) => job.source === "YUBHUB")
@@ -610,6 +619,17 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
       continue;
     }
     const externalId = createHash("sha256").update(identifier).digest("hex");
+    const sourceUrlKey = sourceUrlIdentity(link);
+    if (!sourceUrlKey) {
+      skipped++;
+      continue;
+    }
+    const existingSourceUrl = existingSourceUrls.get(sourceUrlKey);
+    if (existingSourceUrl && !(existingSourceUrl.source === "YUBHUB" && existingSourceUrl.externalId === externalId)) {
+      deduplicated++;
+      skipped++;
+      continue;
+    }
 
     const fallbackDate = sourceDate(item.enriched_at, now);
     const postedAt = sourceDate(detail.posted_at ?? detail.enriched_at ?? item.enriched_at, fallbackDate);
@@ -709,6 +729,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
       preferredByFingerprint.set(fingerprint, { source: "YUBHUB", externalId });
     }
 
+    existingSourceUrls.set(sourceUrlKey, { source: "YUBHUB", externalId });
     readyToImport.push({ externalId, title, data });
   }
 
