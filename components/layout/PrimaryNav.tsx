@@ -14,14 +14,6 @@ const menus = [
     ],
   },
   {
-    href: "/industries",
-    label: "Industries",
-    columns: [
-      { title: "Industry directories", links: [["All industries", "/industries"], ["Hotels & hospitality", "/jobs?sector=hotels"], ["Grocery & supermarket", "/jobs?sector=grocery"], ["Fitness & trainers", "/jobs?sector=trainers"]] },
-      { title: "Specialist sectors", links: [["Engineering", "/jobs?sector=engineering"], ["Manufacturing", "/jobs?sector=manufacturing"], ["Warehouse & logistics", "/jobs?sector=warehousing"], ["Facilities & maintenance", "/jobs?sector=maintenance"], ["Industrial operations", "/jobs?sector=operations"]] },
-    ],
-  },
-  {
     href: "/trades",
     label: "Trades",
     columns: [
@@ -46,6 +38,7 @@ export function PrimaryNav() {
   const closeMenus = () => {
     navRef.current?.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((item) => { item.open = false; });
   };
+
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key !== "Escape") return;
     const openMenu = navRef.current?.querySelector<HTMLDetailsElement>("details[open]");
