@@ -9,8 +9,16 @@ const menus = [
     href: "/jobs",
     label: "Jobs",
     columns: [
-      { title: "Browse opportunities", links: [["All jobs", "/jobs"], ["New in the last 7 days", "/jobs?posted=7"], ["Industries", "/industries"], ["Saved jobs", "/jobs/saved"]] },
+      { title: "Browse opportunities", links: [["All jobs", "/jobs"], ["New in the last 7 days", "/jobs?posted=7"], ["Apprenticeships", "/apprenticeships"], ["Saved jobs", "/jobs/saved"]] },
       { title: "Job markets", links: [["USA", "/jobs-in-usa"], ["United Kingdom", "/jobs-in-uk"], ["Canada", "/jobs-in-canada"], ["Germany", "/jobs-in-germany"], ["France", "/jobs-in-france"], ["Australia", "/jobs-in-australia"], ["New Zealand", "/jobs-in-new-zealand"]] },
+    ],
+  },
+  {
+    href: "/industries",
+    label: "Industries",
+    columns: [
+      { title: "Industry directories", links: [["All industries", "/industries"], ["Hotels & hospitality", "/jobs?sector=hotels"], ["Grocery & supermarket", "/jobs?sector=grocery"], ["Fitness & trainers", "/jobs?sector=trainers"]] },
+      { title: "Specialist sectors", links: [["Engineering", "/jobs?sector=engineering"], ["Manufacturing", "/jobs?sector=manufacturing"], ["Warehouse & logistics", "/jobs?sector=warehousing"], ["Facilities & maintenance", "/jobs?sector=maintenance"], ["Industrial operations", "/jobs?sector=operations"]] },
     ],
   },
   {
@@ -38,7 +46,6 @@ export function PrimaryNav() {
   const closeMenus = () => {
     navRef.current?.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((item) => { item.open = false; });
   };
-
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key !== "Escape") return;
     const openMenu = navRef.current?.querySelector<HTMLDetailsElement>("details[open]");

@@ -150,8 +150,6 @@ export async function homeData() {
     salaryBands,
     markets,
     cities,
-    tradeJobCounts,
-    featuredEmployers,
   ] = await Promise.all([
     db.job.findMany({
       where: { ...activePublicJobWhere, tradeId: { not: null } },
@@ -208,19 +206,6 @@ export async function homeData() {
       orderBy: { _count: { id: "desc" } },
       take: 6,
     }),
-    db.job.groupBy({
-      by: ["tradeId"],
-      where: { ...activePublicJobWhere, tradeId: { not: null } },
-      _count: { id: true },
-      orderBy: { _count: { id: "desc" } },
-      take: 6,
-    }),
-    db.company.findMany({
-      where: { status: "PUBLISHED", isSeed: false },
-      select: { id: true, name: true, slug: true, logoUrl: true },
-      orderBy: { updatedAt: "desc" },
-      take: 4,
-    }),
   ]);
 
   return {
@@ -235,10 +220,6 @@ export async function homeData() {
     cities: cities
       .filter((item): item is typeof item & { city: string } => Boolean(item.city))
       .map((item) => ({ city: item.city, country: item.country, jobs: item._count.id })),
-    tradeJobCounts: tradeJobCounts
-      .filter((item): item is typeof item & { tradeId: string } => Boolean(item.tradeId))
-      .map((item) => ({ tradeId: item.tradeId, jobs: item._count.id })),
-    featuredEmployers,
     highlights: {
       jobs: activeJobCount,
       employers: publishedEmployerCount,
