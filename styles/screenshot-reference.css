@@ -1492,3 +1492,36 @@ body.zh-app main :where(.shell.page,.zh-directory-page,.zh-detail-page,.jobs-pag
   .zh-v2-bottom-grid .zh-v2-guides .zh-v2-guide-grid { grid-template-columns:1fr !important; }
   .zh-footer { grid-template-columns:1fr !important; }
 }
+
+.zh-v2-featured-heading { align-items:flex-end !important; }
+.zh-v2-featured-tabs {
+  display:flex !important;
+  align-items:center !important;
+  gap:4px !important;
+  flex:0 0 auto !important;
+  padding:3px !important;
+  border-radius:999px !important;
+  background:#edf4f7 !important;
+}
+.zh-v2-featured-tabs a {
+  min-height:28px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  padding:5px 11px !important;
+  border-radius:999px !important;
+  color:#31556c !important;
+  font-size:8px !important;
+  font-weight:850 !important;
+  text-decoration:none !important;
+  white-space:nowrap !important;
+}
+.zh-v2-featured-tabs a.is-active,
+.zh-v2-featured-tabs a:hover {
+  background:#f5a018 !important;
+  color:#17354a !important;
+}
+@media (max-width:600px) {
+  .zh-v2-featured-heading { align-items:flex-start !important; flex-direction:column !important; }
+  .zh-v2-featured-tabs { max-width:100%; flex-wrap:wrap !important; }
+}
