@@ -369,3 +369,33 @@ button[aria-label*="light mode"] { display:none !important; }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
 }
+
+/* Reference page bottom split: Career Guides on the left, FAQ on the right. */
+.zh-v2-bottom-grid {
+  display:grid !important;
+  grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr) !important;
+  align-items:start !important;
+  gap:16px !important;
+}
+.zh-v2-bottom-grid > :where(section) { min-width:0 !important; }
+.zh-v2-bottom-grid .zh-v2-section-heading { margin-bottom:10px !important; }
+.zh-v2-bottom-grid .zh-v2-faq-list { display:grid !important; gap:7px !important; }
+.zh-v2-bottom-grid .zh-v2-faq-list details {
+  border:1px solid #dce8ee !important;
+  border-radius:9px !important;
+  padding:9px 11px !important;
+  background:#fff !important;
+}
+.zh-v2-bottom-grid .zh-v2-faq-list summary { font-size:11px !important; font-weight:750 !important; }
+.zh-v2-bottom-grid .zh-v2-faq-list p { margin:7px 0 0 !important; font-size:10px !important; }
+.zh-v2-bottom-grid .zh-v2-guides .zh-v2-guide-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+.zh-v2-bottom-grid .zh-v2-faq { align-self:stretch !important; }
+.zh-header-actions .zh-tool span { display:none !important; }
+.zh-header-actions .zh-tool { min-width:38px !important; justify-content:center !important; }
+.zh-header-actions .zh-signin { border:0 !important; padding:0 9px !important; }
+@media (max-width:900px) {
+  .zh-v2-bottom-grid { grid-template-columns:1fr !important; }
+}
+@media (max-width:640px) {
+  .zh-v2-bottom-grid .zh-v2-guides .zh-v2-guide-grid { grid-template-columns:1fr !important; }
+}
