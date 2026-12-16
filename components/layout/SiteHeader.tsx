@@ -2,7 +2,6 @@ import Link from "next/link";
 import { LogoMark, Wordmark } from "@/components/brand/Logo";
 import { getCurrentUser } from "@/lib/session";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
-import { MarketSwitcher } from "@/components/layout/MarketSwitcher";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { PrimaryNav } from "@/components/layout/PrimaryNav";
 
@@ -33,34 +32,4 @@ export async function SiteHeader() {
               <SearchIcon />
               <span>Search</span>
             </Link>
-            <Link className="zh-tool" href="/jobs/saved" aria-label="Saved jobs">
-              <HeartIcon />
-              <span>Saved</span>
-            </Link>
-            <MarketSwitcher compact />
-            {user ? <Link className="zh-account-link" href={accountHref}>{accountLabel}</Link> : <Link className="zh-signin" href="/sign-in">Sign In</Link>}
-            <Link className="zh-post" href={postJobHref}>Post a Job</Link>
-            <MobileNav signedIn={Boolean(user)} accountHref={accountHref} accountLabel={accountLabel} postJobHref={postJobHref} />
-          </div>
-        </div>
-      </header>
-    </>
-  );
-}
 
-function SearchIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20 20l-3.5-3.5" />
-    </svg>
-  );
-}
-
-function HeartIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z" />
-    </svg>
-  );
-}
