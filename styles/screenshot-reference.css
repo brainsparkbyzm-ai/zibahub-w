@@ -757,3 +757,103 @@ body.zh-app main > .shell.page .empty { border-style:dashed !important; backgrou
   .jobs-page .zh-job-card-aside { justify-items:start; grid-template-columns:1fr; }
   .jobs-pagination { flex-wrap:wrap; }
 }
+
+
+/* Photo-led learning cards, matched to the screenshot's horizontal card layout. */
+.zh-v2-learning-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:12px !important; }
+.zh-v2-learning-card {
+  display:grid !important;
+  grid-template-columns:96px minmax(0,1fr) !important;
+  grid-template-rows:auto auto auto auto auto !important;
+  align-items:start !important;
+  column-gap:12px !important;
+  row-gap:5px !important;
+  min-height:132px !important;
+  padding:10px !important;
+  text-align:left !important;
+}
+.zh-v2-learning-photo {
+  grid-column:1;
+  grid-row:1 / span 5;
+  width:96px;
+  height:112px;
+  overflow:hidden;
+  align-self:stretch;
+  border-radius:9px;
+  background:#eaf3f6;
+}
+.zh-v2-learning-photo img { width:100%; height:100%; display:block; object-fit:cover; }
+.zh-v2-learning-card .zh-v2-learning-icon { display:none !important; }
+.zh-v2-learning-card .zh-v2-learning-type { grid-column:2; align-self:end; }
+.zh-v2-learning-card strong { grid-column:2; font-size:12px !important; }
+.zh-v2-learning-card small { grid-column:2; font-size:10px !important; }
+.zh-v2-learning-card b { grid-column:2; color:#bd6800 !important; font-size:10px !important; }
+.zh-v2-learning-card em { grid-column:2; align-self:end; margin-top:2px !important; font-size:10px !important; }
+
+.zh-v2-how { padding:18px !important; border:1px solid #dce8ee !important; border-radius:14px !important; background:#edf7f8 !important; }
+.zh-v2-how .zh-v2-section-heading { margin-bottom:12px !important; }
+.zh-v2-step {
+  display:grid !important;
+  grid-template-columns:44px 34px minmax(0,1fr) !important;
+  grid-template-rows:auto auto !important;
+  align-items:center !important;
+  gap:4px 10px !important;
+  min-height:84px !important;
+  padding:13px !important;
+  border:1px solid #e0eaf0 !important;
+  border-radius:11px !important;
+  background:#fff !important;
+  box-shadow:none !important;
+}
+.zh-v2-step-number { grid-row:1 / span 2 !important; width:36px !important; height:36px !important; border-radius:50% !important; font-size:15px !important; }
+.zh-v2-step-icon { grid-column:2; grid-row:1 / span 2; color:#078b91 !important; }
+.zh-v2-step h3 { grid-column:3; grid-row:1; margin:0 !important; color:#12314a !important; font-size:12px !important; }
+.zh-v2-step p { grid-column:3; grid-row:2; margin:0 !important; color:#587084 !important; font-size:10px !important; }
+.zh-v2-career-banner { grid-template-columns:76px minmax(0,1fr) auto !important; padding:15px 20px !important; }
+.zh-v2-career-banner > div:nth-child(2) h2 { font-size:20px !important; }
+.zh-v2-newsletter {
+  grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) !important;
+  min-height:68px !important;
+  padding:12px 16px !important;
+  border:1px solid #dce8ee !important;
+  background:#eaf4f8 !important;
+}
+.zh-v2-newsletter .zh-v2-eyebrow { color:#08757b !important; font-size:9px !important; }
+.zh-v2-newsletter h2 { margin:3px 0 !important; font-size:17px !important; }
+.zh-v2-newsletter p { font-size:10px !important; }
+.zh-v2-newsletter .zh-news-row { gap:6px !important; }
+.zh-v2-newsletter .zh-news input { min-height:40px !important; }
+.zh-v2-newsletter .zh-news button { min-height:40px !important; background:#f5a018 !important; color:#17354a !important; }
+
+.zh-v2-employer-cta { padding:18px 22px !important; }
+.zh-v2-employer-cta > div:first-child span { color:#d9f0f2 !important; font-size:9px !important; font-weight:850 !important; letter-spacing:.12em; }
+.zh-v2-employer-cta h2 { margin:4px 0 !important; font-size:20px !important; }
+.zh-v2-employer-cta p { margin:0 !important; font-size:11px !important; }
+.zh-v2-employer-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px !important; }
+.zh-v2-employer-actions a:first-child { min-height:42px; padding:0 16px; }
+.zh-v2-employer-actions a:last-child { color:#fff !important; font-size:11px !important; }
+
+.zh-v2-guides .zh-v2-guide-card { overflow:hidden; padding:10px !important; }
+.zh-v2-guides .zh-v2-guide-image { height:78px !important; border-radius:8px !important; overflow:hidden; }
+.zh-v2-guides .zh-v2-guide-image img { width:100%; height:100%; object-fit:cover; }
+.zh-v2-guides .zh-v2-guide-card > span { margin-top:4px; color:#08757b !important; font-size:9px !important; }
+.zh-v2-guides .zh-v2-guide-card strong { font-size:11px !important; }
+.zh-v2-guides .zh-v2-guide-card p { font-size:9px !important; line-height:1.45 !important; }
+.zh-v2-guides .zh-v2-guide-card em { font-size:9px !important; }
+.zh-v2-affiliate { margin-top:2px; }
+.zh-v2-affiliate-disclosure { color:#718595 !important; font-size:10px !important; }
+
+@media (max-width:900px) {
+  .zh-v2-learning-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .zh-v2-newsletter { grid-template-columns:1fr !important; }
+}
+@media (max-width:640px) {
+  .zh-v2-learning-grid { grid-template-columns:1fr !important; }
+  .zh-v2-learning-card { grid-template-columns:88px minmax(0,1fr) !important; }
+  .zh-v2-learning-photo { width:88px; height:110px; }
+  .zh-v2-step { grid-template-columns:38px 28px minmax(0,1fr) !important; padding:11px !important; }
+  .zh-v2-career-banner { grid-template-columns:56px minmax(0,1fr) !important; }
+  .zh-v2-career-avatar { width:54px; height:54px; }
+  .zh-v2-newsletter .zh-news-row { grid-template-columns:minmax(0,1fr) !important; }
+  .zh-v2-newsletter .zh-news button { width:100%; }
+}
