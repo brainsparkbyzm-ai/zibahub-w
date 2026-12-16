@@ -119,50 +119,107 @@ export async function globalSearch(q: string, country?: string) {
 }
 
 export async function homeData() {
+  // Resolve public company IDs before Job grouping. Relational filters on Job.groupBy
+  // generate ambiguous shared-column references in PostgreSQL (Job.id / Company.id).
+  const publishedCompanyIds = (await db.company.findMany({
+    where: { status: "PUBLISHED", isSeed: false },
+    select: { id: true },
+  })).map((company) => company.id);
+
+  const activePublicJobWhere: Prisma.JobWhereInput = {
+    status: "ACTIVE",
+    isSeed: false,
+    AND: [
+      { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+      { OR: [{ companyId: null }, { companyId: { in: publishedCompanyIds } }] },
+    ],
+  };
+
   const [
-    jobs, trades, apprenticeships, courses, guides, employers, products, articles,
-    activeJobCount, publishedEmployerCount, publishedTradeCount, apprenticeshipCount, courseCount, salaryBands,
+    jobs,
+    trades,
+    apprenticeships,
+    courses,
+    guides,
+    products,
+    activeJobCount,
+    publishedEmployerCount,
+    publishedTradeCount,
+    apprenticeshipCount,
+    courseCount,
+    salaryBands,
+    markets,
+    cities,
   ] = await Promise.all([
     db.job.findMany({
-      where: {
-        status: "ACTIVE",
-        isSeed: false,
-        tradeId: { not: null },
-        AND: [
-          { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
-          { OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] },
-        ],
-      },
+      where: { ...activePublicJobWhere, tradeId: { not: null } },
       include: { company: true, trade: true },
       orderBy: [{ tier: "desc" }, { postedAt: "desc" }],
       take: 6,
     }),
-    db.trade.findMany({ where: { status: "PUBLISHED" }, take: 10, orderBy: { name: "asc" } }),
-    db.apprenticeship.findMany({ where: { status: "PUBLISHED", isSeed: false }, include: { trade: true }, take: 3 }),
-    db.course.findMany({ where: { status: "PUBLISHED", isSeed: false }, include: { provider: true }, take: 3 }),
-    db.guide.findMany({ where: { status: "PUBLISHED", isSeed: false }, take: 3, orderBy: { publishedAt: "desc" } }),
-    db.company.findMany({ where: { status: "PUBLISHED", isSeed: false }, take: 4 }),
-    db.affiliateProduct.findMany({ where: { status: "PUBLISHED", isSeed: false }, take: 4 }),
-    db.article.findMany({ where: { status: "PUBLISHED", isSeed: false, sponsored: true }, take: 2 }),
-    db.job.count({
-      where: {
-        status: "ACTIVE",
-        isSeed: false,
-        tradeId: { not: null },
-        AND: [
-          { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
-          { OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] },
-        ],
-      },
+    db.trade.findMany({ where: { status: "PUBLISHED", isSeed: false }, take: 10, orderBy: { name: "asc" } }),
+    db.apprenticeship.findMany({
+      where: { status: "PUBLISHED", isSeed: false },
+      include: { trade: true },
+      orderBy: { createdAt: "desc" },
+      take: 4,
     }),
+    db.course.findMany({
+      where: { status: "PUBLISHED", isSeed: false },
+      include: { provider: true, trade: true },
+      orderBy: { updatedAt: "desc" },
+      take: 4,
+    }),
+    db.guide.findMany({
+      where: { status: "PUBLISHED", isSeed: false },
+      take: 3,
+      orderBy: { publishedAt: "desc" },
+    }),
+    db.affiliateProduct.findMany({
+      where: { status: "PUBLISHED", isSeed: false },
+      include: { trade: true, _count: { select: { clicks: true } } },
+      orderBy: [{ featured: "desc" }, { updatedAt: "desc" }],
+      take: 6,
+    }),
+    db.job.count({ where: activePublicJobWhere }),
     db.company.count({ where: { status: "PUBLISHED", isSeed: false } }),
-    db.trade.count({ where: { status: "PUBLISHED" } }),
+    db.trade.count({ where: { status: "PUBLISHED", isSeed: false } }),
     db.apprenticeship.count({ where: { status: "PUBLISHED", isSeed: false } }),
     db.course.count({ where: { status: "PUBLISHED", isSeed: false } }),
-    db.salaryBand.findMany({ where: { isSeed: false }, include: { trade: true }, take: 4, orderBy: [{ country: "asc" }, { experience: "asc" }] }),
+    db.salaryBand.findMany({
+      where: { isSeed: false },
+      include: { trade: true },
+      take: 12,
+      orderBy: [{ country: "asc" }, { experience: "asc" }],
+    }),
+    db.job.groupBy({
+      by: ["country"],
+      where: activePublicJobWhere,
+      _count: { id: true },
+      orderBy: { _count: { id: "desc" } },
+      take: 7,
+    }),
+    db.job.groupBy({
+      by: ["city", "country"],
+      where: { ...activePublicJobWhere, city: { not: null } },
+      _count: { id: true },
+      orderBy: { _count: { id: "desc" } },
+      take: 6,
+    }),
   ]);
+
   return {
-    jobs, trades, apprenticeships, courses, guides, employers, products, articles, salaryBands,
+    jobs,
+    trades,
+    apprenticeships,
+    courses,
+    guides,
+    products,
+    salaryBands,
+    markets: markets.map((market) => ({ country: market.country, jobs: market._count.id })),
+    cities: cities
+      .filter((item): item is typeof item & { city: string } => Boolean(item.city))
+      .map((item) => ({ city: item.city, country: item.country, jobs: item._count.id })),
     highlights: {
       jobs: activeJobCount,
       employers: publishedEmployerCount,
