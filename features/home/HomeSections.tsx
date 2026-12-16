@@ -15,8 +15,6 @@ const markets = [
   { name: "Canada", label: "Canada", flag: "🇨🇦", href: "/jobs-in-canada" },
   { name: "Germany", label: "Germany", flag: "🇩🇪", href: "/jobs-in-germany" },
   { name: "France", label: "France", flag: "🇫🇷", href: "/jobs-in-france" },
-  { name: "Australia", label: "Australia", flag: "🇦🇺", href: "/jobs-in-australia" },
-  { name: "New Zealand", label: "New Zealand", flag: "🇳🇿", href: "/jobs-in-new-zealand" },
 ] as const;
 
 const faqs = [
@@ -52,6 +50,11 @@ export function HomeSections({ data }: { data?: HomeData }) {
   const guides = data?.guides ?? [];
   const trades = data?.trades ?? [];
   const cities = data?.cities ?? [];
+  const featuredEmployers = data?.featuredEmployers ?? [];
+  const tradeJobCounts = new Map((data?.tradeJobCounts ?? []).map((item) => [item.tradeId, item.jobs]));
+  const featuredTrades = [...trades]
+    .sort((a, b) => (tradeJobCounts.get(b.id) ?? 0) - (tradeJobCounts.get(a.id) ?? 0))
+    .slice(0, 6);
 
   return (
     <div className="zh-home-v2">
@@ -73,8 +76,12 @@ export function HomeSections({ data }: { data?: HomeData }) {
           </form>
           <div className="zh-v2-popular">
             <span>Popular searches</span>
-            {["Electrician", "Plumber", "HVAC", "Welder", "Carpenter"].map((term) => (
-              <Link href={"/jobs?q=" + encodeURIComponent(term)} key={term}>{term}</Link>
+            {[
+              { label: "Electrician London", trade: "Electrician", city: "London" },
+              { label: "Plumber Texas", trade: "Plumber", city: "Texas" },
+              { label: "Welder Toronto", trade: "Welder", city: "Toronto" },
+            ].map((term) => (
+              <Link href={"/jobs?q=" + encodeURIComponent(term.trade) + "&city=" + encodeURIComponent(term.city)} key={term.label}>{term.label}</Link>
             ))}
           </div>
           <div className="zh-v2-market-chips" aria-label="Browse supported job markets">
@@ -102,22 +109,39 @@ export function HomeSections({ data }: { data?: HomeData }) {
       </section>
 
       <section className="zh-v2-stats" aria-label="Live ZibaHub directory statistics">
-        {highlights && highlights.jobs > 0 ? <Stat icon={<BriefcaseIcon />} value={highlights.jobs.toLocaleString()} label="Active job listings" /> : null}
-        {highlights && highlights.employers > 0 ? <Stat icon={<PeopleIcon />} value={highlights.employers.toLocaleString()} label="Published employers" /> : null}
-        {highlights && highlights.trades > 0 ? <Stat icon={<ToolsIcon />} value={highlights.trades.toLocaleString()} label="Trade categories" /> : null}
-        {highlights && highlights.training > 0 ? <Stat icon={<CapIcon />} value={highlights.training.toLocaleString()} label="Training opportunities" /> : null}
+        {highlights ? <Stat icon={<BriefcaseIcon />} value={highlights.jobs.toLocaleString()} label="Live jobs" /> : null}
+        {highlights ? <Stat icon={<PeopleIcon />} value={highlights.employers.toLocaleString()} label="Published employers" /> : null}
+        {highlights ? <Stat icon={<ToolsIcon />} value={highlights.trades.toLocaleString()} label="Published trades" /> : null}
+        {highlights ? <Stat icon={<CapIcon />} value={highlights.training.toLocaleString()} label="Training options" /> : null}
         {!highlights ? <div className="zh-v2-stats-fallback"><strong>One place for skilled careers</strong><span>Browse jobs, training, salary context and trade resources.</span></div> : null}
       </section>
 
+      {featuredEmployers.length > 0 ? (
+        <section className="zh-v2-employer-logos" aria-label="Published employers on ZibaHub">
+          <span>TOP EMPLOYERS</span>
+          <div>
+            {featuredEmployers.map((employer) => (
+              <Link href={"/employers/" + employer.slug} key={employer.id} aria-label={employer.name}>
+                {safeImageUrl(employer.logoUrl) ? (
+                  <Image src={employer.logoUrl as string} alt={employer.name} width={118} height={34} unoptimized />
+                ) : (
+                  <strong>{employer.name}</strong>
+                )}
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       <section className="zh-v2-section">
         <SectionHeading eyebrow="EXPLORE OPPORTUNITIES" title="Browse by Trade" description="Start with a trade that matches your skills and experience." href="/trades" linkLabel="View all trades" />
-        {trades.length ? (
+        {featuredTrades.length ? (
           <div className="zh-v2-trade-grid">
-            {trades.slice(0, 6).map((trade, index) => (
+            {featuredTrades.map((trade, index) => (
               <Link className="zh-v2-trade-card" href={"/trades/" + trade.slug} key={trade.id}>
                 <span className={"zh-v2-trade-icon zh-v2-trade-icon-" + (index % 6)}><TradeIcon name={trade.name} /></span>
                 <strong>{trade.name}</strong>
-                <small>{trade.summary}</small>
+                <small>{(tradeJobCounts.get(trade.id) ?? 0).toLocaleString()} {(tradeJobCounts.get(trade.id) ?? 0) === 1 ? "job" : "jobs"}</small>
                 <span className="zh-v2-card-arrow" aria-hidden="true">↗</span>
               </Link>
             ))}
@@ -164,12 +188,17 @@ export function HomeSections({ data }: { data?: HomeData }) {
 
       <section className="zh-v2-career-banner">
         <div className="zh-v2-career-avatar"><Image src="/brand/job-electrician.webp" alt="" width={92} height={92} /></div>
-        <div><span>PLAN YOUR NEXT STEP</span><h2>Which trade suits you?</h2><p>Explore trade profiles, career routes and the skills used across different roles.</p></div>
-        <Link href="/trades">Explore trade careers <span aria-hidden="true">→</span></Link>
+        <div><span>FIND YOUR NEXT STEP</span><h2>Which trade suits you?</h2><p>Explore different skills and find a trade that matches your interests.</p></div>
+        <Link href="/trades">Explore trades <span aria-hidden="true">→</span></Link>
+        <div className="zh-v2-career-trades" aria-label="Popular trade paths">
+          <Link href="/jobs?q=Electrician"><span><BoltIcon /></span>Electrician</Link>
+          <Link href="/jobs?q=Plumber"><span><PipeIcon /></span>Plumber</Link>
+          <Link href="/jobs?q=HVAC"><span><SnowIcon /></span>HVAC</Link>
+        </div>
       </section>
 
       <section className="zh-v2-newsletter">
-        <div><span className="zh-v2-eyebrow">STAY IN THE LOOP</span><h2>Get job and career updates.</h2><p>Receive new opportunities and practical career resources by email.</p></div>
+        <div><span className="zh-v2-eyebrow">STAY UP TO DATE</span><h2>Get Job Alerts</h2><p>Be the first to know about new jobs.</p></div>
         <NewsletterForm />
       </section>
 
@@ -213,10 +242,10 @@ export function HomeSections({ data }: { data?: HomeData }) {
       ) : null}
 
       <section className="zh-v2-how">
-        <SectionHeading eyebrow="GET STARTED" title="How it works" description="Three simple steps to explore opportunities and take action." />
+        <SectionHeading eyebrow="GET STARTED" title="How it works" description="Three simple steps to explore opportunities and take action." href="/guides" linkLabel="View all guides" />
         <div className="zh-v2-steps">
           <Step number="01" title="Search" description="Search by role, trade or location and refine the job results." icon={<SearchIcon />} />
-          <Step number="02" title="Compare" description="Review employer details, location, requirements and pay when supplied." icon={<CompareIcon />} />
+          <Step number="02" title="Save" description="Keep your favourite jobs saved and come back to them later." icon={<HeartIcon />} />
           <Step number="03" title="Apply" description="Follow the application instructions on the listing and track your next steps." icon={<SendIcon />} />
         </div>
       </section>
@@ -294,16 +323,21 @@ function SectionHeading({ eyebrow, title, description, href, linkLabel }: { eyeb
 
 function FeaturedJob({ job }: { job: HomeJob }) {
   const location = [job.city, job.region, job.country].filter(Boolean).join(", ");
+  const employerName = job.externalCompanyName || job.company?.name || "Employer";
+  const employerLogo = job.company?.logoUrl && safeImageUrl(job.company.logoUrl) ? job.company.logoUrl : null;
+  const employerInitials = employerName.split(/\\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
   return (
     <article className="zh-v2-job-card">
       <div className="zh-v2-job-card-top">
-        <span className="zh-v2-job-mark"><TradeIcon name={job.trade?.name || job.title} /></span>
+        <span className="zh-v2-job-mark zh-v2-employer-mark">
+          {employerLogo ? <Image src={employerLogo} alt={employerName} width={50} height={50} unoptimized /> : employerInitials}
+        </span>
         <span className="zh-v2-job-date">Posted {formatDate(job.postedAt)}</span>
       </div>
       <div className="zh-v2-job-main">
         <span className="zh-v2-job-trade">{job.trade?.name || "Skilled trade"}</span>
         <h3><Link href={"/jobs/" + job.slug}>{job.title}</Link></h3>
-        <p>{job.externalCompanyName || job.company?.name || "Employer"}</p>
+        <p>{employerName}</p>
         {location ? <small><PinIcon />{location}</small> : null}
       </div>
       <div className="zh-v2-job-bottom">
@@ -454,5 +488,6 @@ function WeldIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="curren
 function HammerIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m14 4 6 6-4 1-7 7-3-3 7-7 1-4Z" /><path d="m4 18 3 3" /></svg>; }
 function BookIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 0-4 4V4Z" /><path d="M4 4a4 4 0 0 0-4 4v12" /></svg>; }
 function CompareIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h16" /><circle cx="18" cy="12" r="2" /></svg>; }
+function HeartIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M20.8 8.8c0 5.3-8.8 11.2-8.8 11.2S3.2 14.1 3.2 8.8A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z" /></svg>; }
 function SendIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7Z" /><path d="M22 2 11 13" /></svg>; }
 function ChartIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 20V4m0 16h18M7 16v-5m5 5V7m5 9v-8" /></svg>; }
