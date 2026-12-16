@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { parseImportedSalary } from "../lib/salary";
 import {
   isIndexableJob,
   isJobPostingSchemaEligible,
@@ -94,4 +95,30 @@ test("still rejects thin employer-owned vacancies", () => {
     companyId: "company_123",
     description: "Short vacancy summary",
   }), false);
+});
+
+
+test("does not publish numeric pay when the feed omits its pay period", () => {
+  const salary = parseImportedSalary("$24 - $32 CAD", "CAD");
+  assert.deepEqual(salary, {
+    salaryMin: null,
+    salaryMax: null,
+    salaryCurrency: "CAD",
+    salaryType: "UNSPECIFIED",
+  });
+});
+
+test("keeps verified hourly and annual pay values with their period", () => {
+  assert.deepEqual(parseImportedSalary("$24 - $32 hourly CAD", "CAD"), {
+    salaryMin: 2400,
+    salaryMax: 3200,
+    salaryCurrency: "CAD",
+    salaryType: "HOURLY",
+  });
+  assert.deepEqual(parseImportedSalary("£32,000 - £40,000 annually GBP", "GBP"), {
+    salaryMin: 3200000,
+    salaryMax: 4000000,
+    salaryCurrency: "GBP",
+    salaryType: "ANNUAL",
+  });
 });
