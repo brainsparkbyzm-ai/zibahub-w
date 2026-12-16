@@ -37,4 +37,4 @@ body.zh-app main .zh-home-v2 .zh-v2-hero-copy h1 { color: #ffffff !important; }
 body.zh-app main .zh-home-v2 .zh-v2-hero-copy h1 em { color: #fbbf24 !important; }
 
 /* Employer-directory intro copy must meet WCAG AA contrast on the light canvas. */
-body.zh-app main .zh-page-employers > p { color: #475569 !important; }
+body.zh-app main .zh-directory-page > p { color: #475569 !important; }
