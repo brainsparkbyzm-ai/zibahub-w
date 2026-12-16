@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { jobFingerprint } from "../lib/job-fingerprint";
+import { findAggregatedJobDuplicates } from "../lib/job-feed-reconciliation";
 
 const baseJob = {
   title: "Journeyman Electrician",
@@ -37,4 +38,48 @@ test("does not fingerprint snippets without a reliable employer, locality or eno
   assert.equal(jobFingerprint({ ...baseJob, externalCompanyName: null }), null);
   assert.equal(jobFingerprint({ ...baseJob, city: null, region: null }), null);
   assert.equal(jobFingerprint({ ...baseJob, description: "Electrician wanted." }), null);
+});
+
+
+type ReconciliationCandidate = Parameters<typeof findAggregatedJobDuplicates>[0][number];
+
+const reconciliationJob = (overrides: Partial<ReconciliationCandidate> = {}): ReconciliationCandidate => ({
+  id: "job-a",
+  ...baseJob,
+  createdAt: new Date("2026-12-01T00:00:00.000Z"),
+  applicationCount: 0,
+  savedCount: 0,
+  ...overrides,
+});
+
+test("reconciliation expires only exact fingerprint copies and keeps the established URL", () => {
+  const result = findAggregatedJobDuplicates([
+    reconciliationJob({ id: "older" }),
+    reconciliationJob({ id: "newer", createdAt: new Date("2026-12-05T00:00:00.000Z") }),
+    reconciliationJob({ id: "different-description", description: baseJob.description + " Night shift." }),
+  ]);
+  assert.deepEqual(result.duplicateGroups, [{ keeperId: "older", duplicateIds: ["newer"] }]);
+  assert.deepEqual(result.duplicateIds, ["newer"]);
+});
+
+test("reconciliation keeps the duplicate with the strongest candidate activity", () => {
+  const result = findAggregatedJobDuplicates([
+    reconciliationJob({ id: "older", createdAt: new Date("2026-11-01T00:00:00.000Z") }),
+    reconciliationJob({ id: "saved", savedCount: 3 }),
+    reconciliationJob({ id: "applied", applicationCount: 1 }),
+  ]);
+  assert.deepEqual(result.duplicateGroups, [{
+    keeperId: "saved",
+    duplicateIds: ["applied", "older"],
+  }]);
+});
+
+test("reconciliation does not collapse different employers or locations", () => {
+  const result = findAggregatedJobDuplicates([
+    reconciliationJob({ id: "a" }),
+    reconciliationJob({ id: "b", externalCompanyName: "Another employer" }),
+    reconciliationJob({ id: "c", city: "Toronto" }),
+  ]);
+  assert.deepEqual(result.duplicateGroups, []);
+  assert.deepEqual(result.duplicateIds, []);
 });
