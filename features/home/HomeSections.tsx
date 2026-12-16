@@ -110,7 +110,7 @@ export function HomeSections({ data }: { data?: HomeData }) {
       </section>
 
       <section className="zh-v2-section">
-        <SectionHeading eyebrow="EXPLORE OPPORTUNITIES" title="Browse jobs by trade" description="Start with a trade that matches your skills and experience." href="/trades" linkLabel="View all trades" />
+        <SectionHeading eyebrow="EXPLORE OPPORTUNITIES" title="Browse by Trade" description="Start with a trade that matches your skills and experience." href="/trades" linkLabel="View all trades" />
         {trades.length ? (
           <div className="zh-v2-trade-grid">
             {trades.slice(0, 6).map((trade, index) => (
@@ -128,7 +128,7 @@ export function HomeSections({ data }: { data?: HomeData }) {
       </section>
 
       <section className="zh-v2-section zh-v2-jobs-section">
-        <SectionHeading eyebrow="FRESH OPPORTUNITIES" title="Latest skilled trade jobs" description="Explore active listings with employer, location and pay details where supplied." href="/jobs" linkLabel="View all jobs" />
+        <SectionHeading eyebrow="FRESH OPPORTUNITIES" title="Featured Jobs" description="Explore active listings with employer, location and pay details where supplied." href="/jobs" linkLabel="View all jobs" />
         {data?.jobs.length ? (
           <div className="zh-v2-job-grid">
             {data.jobs.slice(0, 3).map((job) => <FeaturedJob job={job} key={job.id} />)}
@@ -139,7 +139,7 @@ export function HomeSections({ data }: { data?: HomeData }) {
       </section>
 
       <section className="zh-v2-section">
-        <SectionHeading eyebrow="FIND WORK BY LOCATION" title="Explore jobs by city" description="City cards are ordered using active public vacancies in the job database." href="/jobs" linkLabel="Explore all jobs" />
+        <SectionHeading eyebrow="FIND WORK BY LOCATION" title="Jobs by City" description="City cards are ordered using active public vacancies in the job database." href="/jobs" linkLabel="Explore all jobs" />
         {cities.length ? (
           <div className="zh-v2-city-grid">
             {cities.slice(0, 6).map((city, index) => (
@@ -158,7 +158,7 @@ export function HomeSections({ data }: { data?: HomeData }) {
 
       <section className="zh-v2-career-banner">
         <div className="zh-v2-career-avatar"><Image src="/brand/job-electrician.webp" alt="" width={92} height={92} /></div>
-        <div><span>PLAN YOUR NEXT STEP</span><h2>Which trade could suit your skills?</h2><p>Explore trade profiles, career routes and the skills used across different roles.</p></div>
+        <div><span>PLAN YOUR NEXT STEP</span><h2>Which trade suits you?</h2><p>Explore trade profiles, career routes and the skills used across different roles.</p></div>
         <Link href="/trades">Explore trade careers <span aria-hidden="true">→</span></Link>
       </section>
 
@@ -171,8 +171,16 @@ export function HomeSections({ data }: { data?: HomeData }) {
         <section className="zh-v2-section">
           <SectionHeading eyebrow="LEARN WHILE YOU GROW" title="Apprenticeships & training" description="Explore published programmes and courses from listed providers." href="/apprenticeships" linkLabel="View apprenticeships" />
           <div className="zh-v2-learning-grid">
-            {apprenticeships.slice(0, 3).map((item) => (
+            {apprenticeships.slice(0, 3).map((item, index) => (
               <Link href={"/apprenticeships/" + item.slug} className="zh-v2-learning-card" key={item.id}>
+                <span className="zh-v2-learning-photo">
+                  <Image
+                    src={["/brand/job-electrician.webp", "/brand/guide-electrician.jpg", "/brand/guide-tools.jpg"][index]}
+                    alt=""
+                    width={180}
+                    height={150}
+                  />
+                </span>
                 <span className="zh-v2-learning-icon"><CapIcon /></span>
                 <span className="zh-v2-learning-type">Apprenticeship · {item.paid ? "Paid" : "Pay not stated"}</span>
                 <strong>{item.title}</strong>
@@ -183,6 +191,9 @@ export function HomeSections({ data }: { data?: HomeData }) {
             ))}
             {courses.slice(0, Math.max(0, 3 - Math.min(apprenticeships.length, 3))).map((course) => (
               <Link href={"/training/" + course.slug} className="zh-v2-learning-card" key={course.id}>
+                <span className="zh-v2-learning-photo">
+                  <Image src="/brand/guide-tools.jpg" alt="" width={180} height={150} />
+                </span>
                 <span className="zh-v2-learning-icon zh-v2-learning-icon-course"><BookIcon /></span>
                 <span className="zh-v2-learning-type">Course · {course.delivery}</span>
                 <strong>{course.title}</strong>
@@ -196,7 +207,7 @@ export function HomeSections({ data }: { data?: HomeData }) {
       ) : null}
 
       <section className="zh-v2-how">
-        <SectionHeading eyebrow="GET STARTED" title="How ZibaHub works" description="Three simple steps to explore opportunities and take action." />
+        <SectionHeading eyebrow="GET STARTED" title="How it works" description="Three simple steps to explore opportunities and take action." />
         <div className="zh-v2-steps">
           <Step number="01" title="Search" description="Search by role, trade or location and refine the job results." icon={<SearchIcon />} />
           <Step number="02" title="Compare" description="Review employer details, location, requirements and pay when supplied." icon={<CompareIcon />} />
@@ -213,7 +224,7 @@ export function HomeSections({ data }: { data?: HomeData }) {
 
       <div className="zh-v2-bottom-grid">
       <section className="zh-v2-section zh-v2-guides">
-        <SectionHeading eyebrow="CAREER KNOW-HOW" title="Guides for your next move" description="Practical reading from the published ZibaHub guide library." href="/guides" linkLabel="View all guides" />
+        <SectionHeading eyebrow="CAREER KNOW-HOW" title="Career Guides" description="Practical reading from the published ZibaHub guide library." href="/guides" linkLabel="View all guides" />
         {guides.length ? (
           <div className="zh-v2-guide-grid">
             {guides.slice(0, 3).map((guide) => (
