@@ -5,7 +5,6 @@ import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { MarketSwitcher } from "@/components/layout/MarketSwitcher";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { PrimaryNav } from "@/components/layout/PrimaryNav";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 export async function SiteHeader() {
   let user: Awaited<ReturnType<typeof getCurrentUser>> = null;
@@ -39,7 +38,6 @@ export async function SiteHeader() {
               <span>Saved</span>
             </Link>
             <MarketSwitcher compact />
-            <ThemeToggle />
             {user ? <Link className="zh-account-link" href={accountHref}>{accountLabel}</Link> : <Link className="zh-signin" href="/sign-in">Sign In</Link>}
             <Link className="zh-post" href={postJobHref}>Post a Job</Link>
             <MobileNav signedIn={Boolean(user)} accountHref={accountHref} accountLabel={accountLabel} postJobHref={postJobHref} />
