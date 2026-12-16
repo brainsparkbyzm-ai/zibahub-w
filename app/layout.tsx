@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import { BottomTabBar } from "@/components/layout/BottomTabBar";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -18,6 +20,8 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const organization = {
     "@context": "https://schema.org",
@@ -27,13 +31,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     description: brand.description,
   };
   return (
-    <html lang="en">
-      <body className="zh-app">
+    <html lang="en" suppressHydrationWarning>
+      <body className={inter.variable + " zh-app"}>
         <a className="zh-skip-link" href="#main-content">Skip to main content</a>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} />
         <SiteHeader />
         <main id="main-content" tabIndex={-1}>{children}</main>
         <SiteFooter />
+        <BottomTabBar />
       </body>
     </html>
   );

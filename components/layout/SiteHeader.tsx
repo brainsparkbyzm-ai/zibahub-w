@@ -1,17 +1,11 @@
 import Link from "next/link";
 import { LogoMark, Wordmark } from "@/components/brand/Logo";
 import { getCurrentUser } from "@/lib/session";
+import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
+import { MarketSwitcher } from "@/components/layout/MarketSwitcher";
 import { MobileNav } from "@/components/layout/MobileNav";
-
-const links = [
-  { href: "/jobs", label: "Jobs" },
-  { href: "/industries", label: "Industries" },
-  { href: "/trades", label: "Trades" },
-  { href: "/apprenticeships", label: "Apprenticeships" },
-  { href: "/salaries", label: "Salaries" },
-  { href: "/training", label: "Training" },
-  { href: "/guides", label: "Guides" },
-];
+import { PrimaryNav } from "@/components/layout/PrimaryNav";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 export async function SiteHeader() {
   let user: Awaited<ReturnType<typeof getCurrentUser>> = null;
@@ -26,33 +20,33 @@ export async function SiteHeader() {
   const postJobHref = user?.role === "EMPLOYER" || user?.role === "ADMIN" ? "/employer/jobs/new" : "/for-employers";
 
   return (
-    <header className="zh-header">
-      <div className="zh-nav">
-        <Link href="/" className="zh-brand" aria-label="ZibaHub home">
-          <LogoMark />
-          <Wordmark />
-        </Link>
-        <nav className="zh-nav-links zh-primary-nav" aria-label="Primary">
-          {links.map((item) => (
-            <Link key={item.href} href={item.href}>{item.label}</Link>
-          ))}
-        </nav>
-        <div className="zh-nav-actions zh-header-actions">
-          <Link className="zh-tool" href="/search" aria-label="Search">
-            <SearchIcon />
-            <span>Search</span>
+    <>
+      <AnnouncementBar />
+      <header className="zh-header">
+        <div className="zh-nav">
+          <Link href="/" className="zh-brand" aria-label="ZibaHub home">
+            <LogoMark />
+            <Wordmark />
           </Link>
-          <Link className="zh-tool" href="/jobs/saved" aria-label="Saved jobs">
-            <HeartIcon />
-            <span>Saved</span>
-          </Link>
-          {user ? <Link className="zh-account-link" href={accountHref}>{accountLabel}</Link> : null}
-          {!user ? <Link className="zh-signin" href="/sign-in">Sign In</Link> : null}
-          <Link className="zh-post" href={postJobHref}>Post a Job</Link>
-          <MobileNav signedIn={Boolean(user)} accountHref={accountHref} accountLabel={accountLabel} postJobHref={postJobHref} />
+          <PrimaryNav />
+          <div className="zh-nav-actions zh-header-actions">
+            <Link className="zh-tool" href="/search" aria-label="Search jobs and resources">
+              <SearchIcon />
+              <span>Search</span>
+            </Link>
+            <Link className="zh-tool" href="/jobs/saved" aria-label="Saved jobs">
+              <HeartIcon />
+              <span>Saved</span>
+            </Link>
+            <MarketSwitcher compact />
+            <ThemeToggle />
+            {user ? <Link className="zh-account-link" href={accountHref}>{accountLabel}</Link> : <Link className="zh-signin" href="/sign-in">Sign In</Link>}
+            <Link className="zh-post" href={postJobHref}>Post a Job</Link>
+            <MobileNav signedIn={Boolean(user)} accountHref={accountHref} accountLabel={accountLabel} postJobHref={postJobHref} />
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }
 

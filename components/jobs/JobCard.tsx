@@ -1,0 +1,85 @@
+import Link from "next/link";
+import { salaryRange, titleCaseEnum, formatDate } from "@/lib/format";
+import { SampleBadge } from "@/components/ui/States";
+
+export type JobCardData = {
+  slug: string;
+  title: string;
+  city: string | null;
+  region: string | null;
+  country: string;
+  salaryMin: number | null;
+  salaryMax: number | null;
+  salaryCurrency: string;
+  salaryType: string;
+  employmentType: string;
+  locationType: string;
+  tier: string;
+  source?: string | null;
+  isSeed: boolean;
+  postedAt: Date;
+  company?: { name: string; isSeed?: boolean } | null;
+  externalCompanyName?: string | null;
+  trade?: { name: string } | null;
+};
+
+export function JobCard({ job }: { job: JobCardData }) {
+  const isPremium = job.tier === "PREMIUM";
+  const isFeatured = job.tier === "FEATURED";
+  const locationText = [job.city, job.region, job.country].filter(Boolean).join(", ");
+
+  return (
+    <article className={"card card-interactive job-row " + (isPremium ? "job-row-premium" : isFeatured ? "job-row-featured" : "")}>
+      <div style={{ display: "grid", gap: 8 }}>
+        <div className="meta" style={{ gap: 8 }}>
+          {isPremium ? (
+            <span className="badge premium">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+              Premium
+            </span>
+          ) : isFeatured ? <span className="badge arc">Featured</span> : null}
+          {job.isSeed || job.company?.isSeed ? <SampleBadge /> : null}
+          {job.source === "YUBHUB" ? <a href="https://yubhub.co" target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: "var(--muted)", textDecoration: "underline" }}>Data by YubHub</a> : null}
+          <span className="zh-job-trade-tag">{job.trade?.name || "Skilled Trade"}</span>
+          <span style={{ fontSize: 12, color: "var(--muted)" }}>
+            {job.source === "YUBHUB" ? "Source updated" : "Posted"} {formatDate(job.postedAt)}
+          </span>
+        </div>
+
+        <div>
+          <h3 style={{ fontSize: 22, margin: "2px 0 6px", fontWeight: 600, letterSpacing: "-0.03em" }}>
+            <Link href={"/jobs/" + job.slug} style={{ color: "var(--ink)" }} className="job-title-link">{job.title}</Link>
+          </h3>
+          <div className="zh-job-card-meta">
+            <span className="zh-job-company">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg>
+              {job.externalCompanyName || job.company?.name || "Employer"}
+            </span>
+            {locationText ? (
+              <span className="zh-job-location">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
+                {locationText}
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="zh-job-card-tags">
+          <span className="chip">{titleCaseEnum(job.employmentType)}</span>
+          <span className="chip">{titleCaseEnum(job.locationType)}</span>
+        </div>
+      </div>
+
+      <div className="zh-job-card-aside">
+        <div className="zh-job-compensation">
+          <span>Compensation</span>
+          <strong className="salary-tag">{salaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryType)}</strong>
+        </div>
+        <Link className="btn btn-amber" href={"/jobs/" + job.slug}>
+          View Role
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
+        </Link>
+      </div>
+    </article>
+  );
+}
