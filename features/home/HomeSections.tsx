@@ -109,16 +109,16 @@ export function HomeSections({ data }: { data?: HomeData }) {
       </section>
 
       <section className="zh-v2-stats" aria-label="Live ZibaHub directory statistics">
-        {highlights ? <Stat icon={<BriefcaseIcon />} value={highlights.jobs.toLocaleString()} label="Live jobs" /> : null}
-        {highlights ? <Stat icon={<PeopleIcon />} value={highlights.employers.toLocaleString()} label="Published employers" /> : null}
-        {highlights ? <Stat icon={<ToolsIcon />} value={highlights.trades.toLocaleString()} label="Published trades" /> : null}
-        {highlights ? <Stat icon={<CapIcon />} value={highlights.training.toLocaleString()} label="Training options" /> : null}
-        {!highlights ? <div className="zh-v2-stats-fallback"><strong>One place for skilled careers</strong><span>Browse jobs, training, salary context and trade resources.</span></div> : null}
+        {highlights && highlights.jobs > 0 ? <Stat icon={<BriefcaseIcon />} value={highlights.jobs.toLocaleString()} label="Live jobs" /> : null}
+        {highlights && highlights.employers > 0 ? <Stat icon={<PeopleIcon />} value={highlights.employers.toLocaleString()} label="Published employers" /> : null}
+        {highlights && highlights.trades > 0 ? <Stat icon={<ToolsIcon />} value={highlights.trades.toLocaleString()} label="Published trades" /> : null}
+        {highlights && highlights.training > 0 ? <Stat icon={<CapIcon />} value={highlights.training.toLocaleString()} label="Training options" /> : null}
+        {!highlights || (highlights.jobs === 0 && highlights.employers === 0 && highlights.trades === 0 && highlights.training === 0) ? <div className="zh-v2-stats-fallback"><strong>One place for skilled careers</strong><span>Browse jobs, training, salary context and trade resources.</span></div> : null}
       </section>
 
       {featuredEmployers.length > 0 ? (
         <section className="zh-v2-employer-logos" aria-label="Published employers on ZibaHub">
-          <span>TOP EMPLOYERS</span>
+          <span>EMPLOYERS ON ZIBAHUB</span>
           <div>
             {featuredEmployers.map((employer) => (
               <Link href={"/employers/" + employer.slug} key={employer.id} aria-label={employer.name}>
@@ -213,19 +213,14 @@ export function HomeSections({ data }: { data?: HomeData }) {
         <NewsletterForm />
       </section>
 
-      {(apprenticeships.length > 0 || courses.length > 0) ? (
-        <section className="zh-v2-section">
-          <SectionHeading eyebrow="EARN WHILE YOU LEARN" title="Earn while you learn" description="Explore published programmes and courses from listed providers." href="/apprenticeships" linkLabel="View apprenticeships" />
+      <section className="zh-v2-section zh-v2-learning-section">
+        <SectionHeading eyebrow="EARN WHILE YOU LEARN" title="Earn while you learn" description="Explore published programmes and courses from listed providers." href="/apprenticeships" linkLabel="View apprenticeships" />
+        {(apprenticeships.length > 0 || courses.length > 0) ? (
           <div className="zh-v2-learning-grid">
             {apprenticeships.slice(0, 3).map((item, index) => (
               <Link href={"/apprenticeships/" + item.slug} className="zh-v2-learning-card" key={item.id}>
                 <span className="zh-v2-learning-photo">
-                  <Image
-                    src={["/brand/job-electrician.webp", "/brand/guide-electrician.jpg", "/brand/guide-tools.jpg"][index]}
-                    alt=""
-                    width={180}
-                    height={150}
-                  />
+                  <Image src={["/brand/job-electrician.webp", "/brand/guide-electrician.jpg", "/brand/guide-tools.jpg"][index]} alt="" width={180} height={150} />
                 </span>
                 <span className="zh-v2-learning-icon"><CapIcon /></span>
                 <span className="zh-v2-learning-type">Apprenticeship · {item.paid ? "Paid" : "Pay not stated"}</span>
@@ -237,9 +232,7 @@ export function HomeSections({ data }: { data?: HomeData }) {
             ))}
             {courses.slice(0, Math.max(0, 3 - Math.min(apprenticeships.length, 3))).map((course) => (
               <Link href={"/training/" + course.slug} className="zh-v2-learning-card" key={course.id}>
-                <span className="zh-v2-learning-photo">
-                  <Image src="/brand/guide-tools.jpg" alt="" width={180} height={150} />
-                </span>
+                <span className="zh-v2-learning-photo"><Image src="/brand/guide-tools.jpg" alt="" width={180} height={150} /></span>
                 <span className="zh-v2-learning-icon zh-v2-learning-icon-course"><BookIcon /></span>
                 <span className="zh-v2-learning-type">Course · {course.delivery}</span>
                 <strong>{course.title}</strong>
@@ -249,8 +242,14 @@ export function HomeSections({ data }: { data?: HomeData }) {
               </Link>
             ))}
           </div>
-        </section>
-      ) : null}
+        ) : (
+          <div className="zh-v2-learning-empty">
+            <span className="zh-v2-learning-empty-icon"><CapIcon /></span>
+            <div><strong>Apprenticeship and training listings are coming soon.</strong><p>Only published programmes and courses appear here. No sample providers, wages or course fees are shown.</p></div>
+            <Link href="/apprenticeships">Explore the directory →</Link>
+          </div>
+        )}
+      </section>
 
       <section className="zh-v2-how">
         <SectionHeading eyebrow="GET STARTED" title="How it works" description="Three simple steps to explore opportunities and take action." href="/guides" linkLabel="View all guides" />
@@ -261,6 +260,15 @@ export function HomeSections({ data }: { data?: HomeData }) {
         </div>
       </section>
 
+
+      <section className="zh-v2-stories" aria-labelledby="zh-v2-stories-title">
+        <div>
+          <span className="zh-v2-eyebrow">COMMUNITY STORIES</span>
+          <h2 id="zh-v2-stories-title">Testimonials</h2>
+          <p>Real experiences from tradespeople will appear here when members choose to share them.</p>
+        </div>
+        <div className="zh-v2-stories-empty"><strong>Member stories are not published yet.</strong><span>We only feature feedback shared with permission. No placeholder names, photos or ratings are used.</span></div>
+      </section>
 
       <section className="zh-v2-employer-cta">
         <div><span>FOR EMPLOYERS</span><h2>Hire skilled talent with confidence.</h2><p>Create a company profile, publish your openings and manage incoming applications from your hiring workspace.</p></div>
