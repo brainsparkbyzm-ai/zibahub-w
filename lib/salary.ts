@@ -49,6 +49,12 @@ export function parseImportedSalary(value: string | null | undefined, fallbackCu
     return { salaryMin: null, salaryMax: null, salaryCurrency: currency, salaryType: "UNSPECIFIED" };
   }
 
+  // An amount without an explicit hourly, daily or annual/period basis must
+  // not be presented to candidates as an interpretable salary range.
+  if (salaryType === "UNSPECIFIED") {
+    return { salaryMin: null, salaryMax: null, salaryCurrency: currency, salaryType };
+  }
+
   return {
     salaryMin: Math.round(Math.min(...normalized) * 100),
     salaryMax: Math.round(Math.max(...normalized) * 100),
