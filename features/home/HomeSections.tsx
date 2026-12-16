@@ -152,7 +152,18 @@ export function HomeSections({ data }: { data?: HomeData }) {
       </section>
 
       <section className="zh-v2-section zh-v2-jobs-section">
-        <SectionHeading eyebrow="FRESH OPPORTUNITIES" title="Featured Jobs" description="Explore active listings with employer, location and pay details where supplied." href="/jobs" linkLabel="View all jobs" />
+        <div className="zh-v2-section-heading zh-v2-featured-heading">
+          <div>
+            <span>FRESH OPPORTUNITIES</span>
+            <h2>Featured Jobs</h2>
+            <p>Explore active listings with employer, location and pay details where supplied.</p>
+          </div>
+          <nav className="zh-v2-featured-tabs" aria-label="Browse job categories">
+            <Link className="is-active" href="/jobs">Latest</Link>
+            <Link href="/salaries">Highest Paid</Link>
+            <Link href="/apprenticeships">Apprenticeships</Link>
+          </nav>
+        </div>
         {data?.jobs.length ? (
           <div className="zh-v2-job-grid">
             {data.jobs.slice(0, 3).map((job) => <FeaturedJob job={job} key={job.id} />)}
