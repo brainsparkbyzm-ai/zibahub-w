@@ -1,38 +1,21 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
 
 export function AnnouncementBarClient({ liveJobs }: { liveJobs: number | null }) {
-  const [dismissed, setDismissed] = useState(false);
-
-  useEffect(() => {
-    try {
-      setDismissed(window.localStorage.getItem("zibahub-announcement-dismissed") === "1");
-    } catch {
-      setDismissed(false);
-    }
-  }, []);
-
-  function dismiss() {
-    setDismissed(true);
-    try {
-      window.localStorage.setItem("zibahub-announcement-dismissed", "1");
-    } catch {
-      // The announcement can still be dismissed for this render when storage is unavailable.
-    }
-  }
-
-  if (dismissed) return null;
-  const liveJobText = typeof liveJobs === "number" && liveJobs > 0 ? String(liveJobs.toLocaleString()) + "+ live jobs · " : "";
+  const count = typeof liveJobs === "number" && liveJobs > 0
+    ? liveJobs.toLocaleString() + "+ live jobs"
+    : "Skilled trade jobs";
 
   return (
     <div className="zh-announcement" role="region" aria-label="ZibaHub updates">
       <div className="zh-announcement-inner">
-        <span aria-hidden="true">↗</span>
-        <span>{liveJobText}Updated daily</span>
-        <Link href="/jobs">Find your next role</Link>
-        <button className="zh-announcement-dismiss" type="button" onClick={dismiss} aria-label="Dismiss announcement">×</button>
+        <span className="zh-announcement-left">
+          <span aria-hidden="true">📣</span>
+          <strong>{count}, updated daily</strong>
+        </span>
+        <Link className="zh-announcement-career" href="/trades">
+          <span aria-hidden="true">🔒</span>
+          Build Your Career in Skilled Trades <span aria-hidden="true">→</span>
+        </Link>
       </div>
     </div>
   );
