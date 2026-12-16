@@ -4,15 +4,15 @@
 :root[data-theme="light"],
 :root[data-theme="dark"] {
   color-scheme: light !important;
-  --pearl-white: #f8f7f2;
+  --pearl-white: #fdfcf9;
   --zh-ink: #111111;
   --zh-muted: #111111;
-  --zh-bg: #f8f7f2;
-  --zh-surface: #f8f7f2;
+  --zh-bg: #fdfcf9;
+  --zh-surface: #fdfcf9;
   --zh-border: #deddd6;
-  --canvas: #f8f7f2;
-  --canvas-subtle: #f8f7f2;
-  --paper: #f8f7f2;
+  --canvas: #fdfcf9;
+  --canvas-subtle: #fdfcf9;
+  --paper: #fdfcf9;
   --ink: #111111;
   --ink-secondary: #111111;
   --muted: #111111;
@@ -25,7 +25,7 @@ body,
 body.zh-app {
   color-scheme: light !important;
   color: #111111 !important;
-  background-color: #f8f7f2 !important;
+  background-color: #fdfcf9 !important;
 }
 
 body.zh-app,
@@ -40,7 +40,7 @@ body.zh-app .zh-header,
 body.zh-app .zh-nav,
 body.zh-app .zh-drawer,
 body.zh-app .zh-bottom-tabs {
-  background-color: #f8f7f2 !important;
+  background-color: #fdfcf9 !important;
   color: #111111 !important;
 }
 
@@ -57,19 +57,6 @@ body.zh-app textarea::placeholder {
    Image elements remain untouched. */
 body.zh-app main :where(
   section,
-  article,
-  aside,
-  .card,
-  .panel,
-  .surface,
-  .glass,
-  .glass-subtle,
-  .filters,
-  .table-wrap,
-  .side,
-  .notice,
-  .empty,
-  .error-box,
   [class*="-section"],
   [class*="-hero"],
   [class*="-banner"],
@@ -79,15 +66,16 @@ body.zh-app main :where(
   [class*="-how"],
   [class*="-story"],
   [class*="-stories"],
-  [class*="-panel"],
-  [class*="-card"],
-  [class*="-empty"],
-  [class*="-notice"],
   [class*="-cta"],
-  [class*="-surface"],
-  [class*="-wrap"]
+  .zh-v2-affiliate
 ) {
   background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Remove the colored veil over the existing homepage photo, not the photo itself. */
+body.zh-app main .zh-v2-hero-visual::before {
+  background: transparent !important;
   background-image: none !important;
 }
 
@@ -100,7 +88,7 @@ body.zh-app main .jobs-page .jobs-hero {
   background-repeat: no-repeat !important;
 }
 
-/* Neutral pearl inputs remain clear and readable. Existing button colors and behavior stay intact. */
+/* Neutral pearl inputs remain clear and readable. Existing cards, button fills and behavior stay intact. */
 body.zh-app main :where(input, select, textarea) {
   color: #111111 !important;
   background-color: #fffefa !important;
@@ -119,7 +107,7 @@ body.zh-app main :where(table, thead, tbody, tr, th, td) {
 
 body.zh-app :where(.zh-announcement, .zh-nav, .zh-footer, .zh-drawer, .zh-bottom-tabs) {
   color: #111111 !important;
-  background-color: #f8f7f2 !important;
+  background-color: #fdfcf9 !important;
   background-image: none !important;
 }
 
@@ -128,7 +116,7 @@ body.zh-app :where(.zh-announcement, .zh-nav, .zh-footer, .zh-drawer, .zh-bottom
   html,
   body.zh-app,
   body.zh-app main {
-    background-color: #f8f7f2 !important;
+    background-color: #fdfcf9 !important;
   }
 }
 
@@ -136,7 +124,7 @@ body.zh-app :where(.zh-announcement, .zh-nav, .zh-footer, .zh-drawer, .zh-bottom
   html,
   body.zh-app,
   body.zh-app main {
-    background-color: #f8f7f2 !important;
+    background-color: #fdfcf9 !important;
   }
 }
 
@@ -144,6 +132,6 @@ body.zh-app :where(.zh-announcement, .zh-nav, .zh-footer, .zh-drawer, .zh-bottom
   html,
   body.zh-app,
   body.zh-app main {
-    background-color: #f8f7f2 !important;
+    background-color: #fdfcf9 !important;
   }
 }
