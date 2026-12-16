@@ -81,7 +81,7 @@ export function MarketSwitcher({ compact = false }: { compact?: boolean }) {
         type="button"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={"Choose job market. Current market: " + selected.name}
+        aria-label={selected.short + ": choose job market. Current market: " + selected.name}
         onClick={() => setOpen((value) => !value)}
       >
         <span className="zh-market-flag" aria-hidden="true">{selected.flag}</span>

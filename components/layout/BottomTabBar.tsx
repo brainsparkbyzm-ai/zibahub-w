@@ -13,6 +13,7 @@ const items = [
 
 export function BottomTabBar() {
   const pathname = usePathname();
+  if (pathname.startsWith("/dashboard") || pathname.startsWith("/employer") || pathname.startsWith("/admin")) return null;
   function active(href: string) {
     if (href === "/") return pathname === "/";
     if (href === "/jobs") return pathname === "/jobs" || (pathname.startsWith("/jobs/") && !pathname.startsWith("/jobs/saved"));

@@ -1,0 +1,40 @@
+/* Phase 5 browser QA fixes: tablet header, contrast and homepage hero title. */
+@media (min-width: 721px) and (max-width: 900px) {
+  body.zh-app .zh-nav { gap: 12px !important; }
+  body.zh-app .zh-header-actions { min-width: 0 !important; gap: 8px !important; }
+  body.zh-app .zh-header-actions > .zh-tool,
+  body.zh-app .zh-header-actions > .zh-market-switcher,
+  body.zh-app .zh-header-actions > .zh-theme-toggle,
+  body.zh-app .zh-header-actions > .zh-post {
+    display: none !important;
+  }
+  body.zh-app .zh-header-actions > .zh-signin,
+  body.zh-app .zh-header-actions > .zh-account-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 40px !important;
+    padding-inline: 10px !important;
+    white-space: nowrap !important;
+  }
+  body.zh-app .zh-header-actions > .zh-menu {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+}
+
+/* Brand wordmark colours remain readable on both light and teal surfaces. */
+body.zh-app .zh-wordmark .zh-word-ziba { color: #0b4f4a !important; }
+body.zh-app .zh-wordmark .zh-word-hub { color: #b45309 !important; }
+body.zh-app .zh-footer .zh-wordmark .zh-word-ziba,
+body.zh-app .zh-footer .zh-wordmark .zh-word-hub { color: #ffffff !important; }
+body.zh-app .zh-footer .zh-wordmark small,
+body.zh-app .zh-footer-market > span { color: rgba(255,255,255,.9) !important; }
+
+/* Preserve the white-on-teal hero treatment against the broad site heading rule. */
+body.zh-app main .zh-home-v2 .zh-v2-hero-copy h1 { color: #ffffff !important; }
+body.zh-app main .zh-home-v2 .zh-v2-hero-copy h1 em { color: #fbbf24 !important; }
+
+/* Employer-directory intro copy must meet WCAG AA contrast on the light canvas. */
+body.zh-app main .zh-directory-page > p { color: #475569 !important; }

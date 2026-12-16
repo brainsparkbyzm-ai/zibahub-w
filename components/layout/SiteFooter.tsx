@@ -48,9 +48,9 @@ export function SiteFooter() {
   return (
     <footer className="zh-footer">
       <div className="zh-footer-brand">
-        <Link href="/" className="zh-brand" aria-label="ZibaHub home">
+        <Link href="/" className="zh-brand">
           <LogoMark size={38} />
-          <Wordmark />
+          <Wordmark tagline={false} />
         </Link>
         <span className="zh-footer-tagline">Skilled trades. Brighter futures.</span>
       </div>

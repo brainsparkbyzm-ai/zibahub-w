@@ -24,7 +24,7 @@ export async function SiteHeader() {
       <AnnouncementBar />
       <header className="zh-header">
         <div className="zh-nav">
-          <Link href="/" className="zh-brand" aria-label="ZibaHub home">
+          <Link href="/" className="zh-brand">
             <LogoMark />
             <Wordmark />
           </Link>
