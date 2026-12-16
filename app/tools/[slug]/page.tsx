@@ -34,7 +34,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const product = await db.affiliateProduct.findFirst({ where: { slug, status: "PUBLISHED" }, include: { _count: { select: { clicks: true } } } });
   if (!product) notFound();
   return (
-    <div className="shell page">
+    <div className="shell page zh-detail-page zh-product-detail">
       <p className="kicker">{product.category}</p>
       <h1 className="page-title">{product.name}</h1>
       <p>{product.brand} · {product.priceDisplay || "Price not listed"} · {product.rating ? `${product.rating} rating` : "No rating stored"} {product.isSeed ? <SampleBadge /> : null}</p>

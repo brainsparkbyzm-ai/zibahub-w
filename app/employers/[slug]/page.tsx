@@ -35,7 +35,7 @@ export default async function EmployerPage({ params }: { params: Promise<{ slug:
   const company = await db.company.findFirst({ where: { slug, status: "PUBLISHED" }, include: { jobs: { where: { status: "ACTIVE" }, include: { company: true, trade: true } } } });
   if (!company) notFound();
   return (
-    <div className="shell page">
+    <div className="shell page zh-detail-page zh-employer-detail">
       <h1 className="page-title">{company.name}</h1>
       <p>{[company.city, company.region, company.country].filter(Boolean).join(", ")} {company.isSeed ? <SampleBadge /> : null}</p>
       {company.isSeed ? <div className="notice">Sample employer. Not a verified company.</div> : null}

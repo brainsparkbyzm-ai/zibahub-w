@@ -36,11 +36,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function TradePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const result = await load(() => tradeBySlug(slug));
-  if (!result.ok) return <div className="shell page"><DatabaseNotice /></div>;
+  if (!result.ok) return <div className="shell page zh-detail-page zh-trade-detail"><DatabaseNotice /></div>;
   if (!result.data) notFound();
   const trade = result.data;
   return (
-    <div className="shell page">
+    <div className="shell page zh-detail-page zh-trade-detail">
       <p className="kicker">Trade</p>
       <h1 className="page-title">{trade.name}</h1>
       <div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(trade.description) }} />

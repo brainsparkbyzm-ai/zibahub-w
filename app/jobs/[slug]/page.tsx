@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function JobDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const result = await load(() => getPublicJob(slug));
-  if (!result.ok) return <div className="shell page"><DatabaseNotice /></div>;
+  if (!result.ok) return <div className="shell page zh-detail-page zh-job-detail"><DatabaseNotice /></div>;
   if (!result.data) notFound();
   const job = result.data;
   const employerName = job.externalCompanyName || job.company?.name || "Employer";
@@ -138,7 +138,7 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
     directApply: job.applicationMethod === "ONSITE",
   };
   return (
-    <div className="shell page">
+    <div className="shell page zh-detail-page zh-job-detail">
       {schema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /> : null}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <p className="kicker">{job.trade?.name || "Trade role"}</p>

@@ -37,7 +37,7 @@ export default async function ApprenticeshipPage({ params }: { params: Promise<{
   const item = await db.apprenticeship.findFirst({ where: { slug, status: "PUBLISHED" }, include: { trade: true } });
   if (!item) notFound();
   return (
-    <div className="shell page">
+    <div className="shell page zh-detail-page zh-apprenticeship-detail">
       <p className="kicker">{item.trade?.name || "Apprenticeship"}</p>
       <h1 className="page-title">{item.title}</h1>
       <p>{item.providerName} · {[item.city, item.country].filter(Boolean).join(", ")} · {item.duration || "Duration not listed"} · {item.paid ? "Paid" : "Unpaid"} {item.isSeed ? <SampleBadge /> : null}</p>
