@@ -42,17 +42,17 @@ body.zh-app .zh-bottom-tabs {
 }
 
 /* Every written word uses black, including labels, links, metadata and placeholders. */
-body.zh-app *,
-body.zh-app *::before,
-body.zh-app *::after,
-body.zh-app input::placeholder,
-body.zh-app textarea::placeholder {
+html body.zh-app:not(#pearl-white-black-text) *,
+html body.zh-app:not(#pearl-white-black-text) *::before,
+html body.zh-app:not(#pearl-white-black-text) *::after,
+html body.zh-app:not(#pearl-white-black-text) input::placeholder,
+html body.zh-app:not(#pearl-white-black-text) textarea::placeholder {
   color: #111111 !important;
 }
 
 /* Remove colored fills only from section-level blocks and banners.
    Existing cards, panels, controls and images keep their own appearance. */
-body.zh-app main :where(
+html body.zh-app:not(#pearl-white-black-text) main :is(
   section,
   [class*="-section"],
   [class*="-hero"],
@@ -71,13 +71,13 @@ body.zh-app main :where(
 }
 
 /* Remove the colored veil over the existing homepage photo, not the photo itself. */
-body.zh-app main .zh-v2-hero-visual::before {
+html body.zh-app:not(#pearl-white-black-text) main .zh-v2-hero-visual::before {
   background: transparent !important;
   background-image: none !important;
 }
 
 /* Keep the Jobs page's existing tradesperson photograph; remove only its teal overlay. */
-body.zh-app main .jobs-page .jobs-hero {
+html body.zh-app:not(#pearl-white-black-text) main .jobs-page .jobs-hero {
   background-color: transparent !important;
   background-image: url("/brand/hero-worker.jpg") !important;
   background-position: center right !important;
