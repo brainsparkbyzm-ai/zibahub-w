@@ -52,14 +52,13 @@ export function HomeSections({ data }: { data?: HomeData }) {
   const guides = data?.guides ?? [];
   const trades = data?.trades ?? [];
   const cities = data?.cities ?? [];
-  const countryCounts = new Map((data?.markets ?? []).map((item) => [normalizeCountry(item.country), item.jobs]));
 
   return (
     <div className="zh-home-v2">
       <section className="zh-v2-hero">
         <div className="zh-v2-hero-copy">
           <span className="zh-v2-eyebrow"><i aria-hidden="true" /> Skilled trades · Careers · Opportunities</span>
-          <h1>Find skilled trade jobs <em>near you.</em></h1>
+          <h1>Find Skilled Trade Jobs <em>Near You</em></h1>
           <p>Discover real job opportunities, apprenticeships and career resources across seven supported markets.</p>
           <form className="zh-v2-search" action="/jobs" method="get">
             <label>
@@ -111,7 +110,7 @@ export function HomeSections({ data }: { data?: HomeData }) {
       </section>
 
       <section className="zh-v2-section">
-        <SectionHeading eyebrow="EXPLORE OPPORTUNITIES" title="Browse by Trade" description="Start with a trade that matches your skills and experience." href="/trades" linkLabel="View all trades" />
+        <SectionHeading eyebrow="EXPLORE OPPORTUNITIES" title="Browse jobs by trade" description="Start with a trade that matches your skills and experience." href="/trades" linkLabel="View all trades" />
         {trades.length ? (
           <div className="zh-v2-trade-grid">
             {trades.slice(0, 6).map((trade, index) => (
@@ -129,10 +128,10 @@ export function HomeSections({ data }: { data?: HomeData }) {
       </section>
 
       <section className="zh-v2-section zh-v2-jobs-section">
-        <SectionHeading eyebrow="FRESH OPPORTUNITIES" title="Featured Jobs" description="Explore active listings with employer, location and pay details where supplied." href="/jobs" linkLabel="View all jobs" />
+        <SectionHeading eyebrow="FRESH OPPORTUNITIES" title="Latest skilled trade jobs" description="Explore active listings with employer, location and pay details where supplied." href="/jobs" linkLabel="View all jobs" />
         {data?.jobs.length ? (
           <div className="zh-v2-job-grid">
-            {data.jobs.slice(0, 4).map((job) => <FeaturedJob job={job} key={job.id} />)}
+            {data.jobs.slice(0, 3).map((job) => <FeaturedJob job={job} key={job.id} />)}
           </div>
         ) : (
           <div className="zh-v2-empty"><span>There are no active job listings to feature at the moment.</span><Link href="/jobs">Open job directory</Link></div>
@@ -140,10 +139,10 @@ export function HomeSections({ data }: { data?: HomeData }) {
       </section>
 
       <section className="zh-v2-section">
-        <SectionHeading eyebrow="FIND WORK BY LOCATION" title="Jobs by City" description="City cards are ordered using active public vacancies in the job database." href="/jobs" linkLabel="Explore all jobs" />
+        <SectionHeading eyebrow="FIND WORK BY LOCATION" title="Explore jobs by city" description="City cards are ordered using active public vacancies in the job database." href="/jobs" linkLabel="Explore all jobs" />
         {cities.length ? (
           <div className="zh-v2-city-grid">
-            {cities.map((city, index) => (
+            {cities.slice(0, 6).map((city, index) => (
               <Link className={"zh-v2-city-card zh-v2-city-" + (index % 6)} href={"/jobs?city=" + encodeURIComponent(city.city) + "&country=" + encodeURIComponent(city.country)} key={city.city + city.country}>
                 <span className="zh-v2-city-skyline" aria-hidden="true"><CityIcon /></span>
                 <span className="zh-v2-city-detail"><strong>{city.city}</strong><small>{city.country}</small><b>{city.jobs.toLocaleString()} active {city.jobs === 1 ? "job" : "jobs"}</b></span>
@@ -164,13 +163,13 @@ export function HomeSections({ data }: { data?: HomeData }) {
       </section>
 
       <section className="zh-v2-newsletter">
-        <div><span className="zh-v2-eyebrow">STAY IN THE LOOP</span><h2>Get Job Alerts</h2><p>Be the first to know about new jobs.</p></div>
+        <div><span className="zh-v2-eyebrow">STAY IN THE LOOP</span><h2>Get job and career updates.</h2><p>Receive new opportunities and practical career resources by email.</p></div>
         <NewsletterForm />
       </section>
 
       {(apprenticeships.length > 0 || courses.length > 0) ? (
         <section className="zh-v2-section">
-          <SectionHeading eyebrow="EARN WHILE YOU LEARN" title="Earn while you learn" description="Explore published programmes and courses from listed providers." href="/apprenticeships" linkLabel="View apprenticeships" />
+          <SectionHeading eyebrow="LEARN WHILE YOU GROW" title="Apprenticeships & training" description="Explore published programmes and courses from listed providers." href="/apprenticeships" linkLabel="View apprenticeships" />
           <div className="zh-v2-learning-grid">
             {apprenticeships.slice(0, 3).map((item) => (
               <Link href={"/apprenticeships/" + item.slug} className="zh-v2-learning-card" key={item.id}>
@@ -200,23 +199,14 @@ export function HomeSections({ data }: { data?: HomeData }) {
         <SectionHeading eyebrow="GET STARTED" title="How ZibaHub works" description="Three simple steps to explore opportunities and take action." />
         <div className="zh-v2-steps">
           <Step number="01" title="Search" description="Search by role, trade or location and refine the job results." icon={<SearchIcon />} />
-          <Step number="02" title="Save" description="Keep your favourite jobs saved and come back to them later." icon={<CompareIcon />} />
+          <Step number="02" title="Compare" description="Review employer details, location, requirements and pay when supplied." icon={<CompareIcon />} />
           <Step number="03" title="Apply" description="Follow the application instructions on the listing and track your next steps." icon={<SendIcon />} />
         </div>
       </section>
 
 
-    </div>
-  );
-}
-
-function SectionHeading({ eyebrow, title, description, href, linkLabel }: { eyebrow: string; title: string; description: string; href?: string; linkLabel?: string }) {
-  return (
-    <div className="zh-v2-section-heading">
-      <div><span>{eyebrow}</span><h2>{title}</h2><p>{description}</p></div>
-      {href && linkLabel ? <Link href={href}>{linkLabel} <span aria-hidden="true">→</span></Link> : null}
-            <section className="zh-v2-employer-cta">
-        <div><span>FOR EMPLOYERS</span><h2>Hire skilled talent faster.</h2><p>Create a company profile, publish your openings and manage incoming applications from your hiring workspace.</p></div>
+      <section className="zh-v2-employer-cta">
+        <div><span>FOR EMPLOYERS</span><h2>Hire skilled talent with confidence.</h2><p>Create a company profile, publish your openings and manage incoming applications from your hiring workspace.</p></div>
         <div className="zh-v2-employer-actions"><Link href="/employer/jobs/new">Post a job <span aria-hidden="true">→</span></Link><Link href="/for-employers">Explore employer plans</Link></div>
       </section>
 
@@ -251,8 +241,7 @@ function SectionHeading({ eyebrow, title, description, href, linkLabel }: { eyeb
             </details>
           ))}
         </div>
-      </section>
-      </div>
+      </section>      </div>
       <section className="zh-v2-affiliate" aria-labelledby="zh-v2-affiliate-title">
         <div className="zh-v2-affiliate-heading">
           <div><span className="zh-v2-eyebrow">EQUIPMENT & CAREER RESOURCES</span><h2 id="zh-v2-affiliate-title">Tools & affiliate resources</h2><p>Explore trade tools, workwear and equipment resources published in the ZibaHub directory.</p></div>
@@ -277,6 +266,15 @@ function SectionHeading({ eyebrow, title, description, href, linkLabel }: { eyeb
   );
 }
 
+function SectionHeading({ eyebrow, title, description, href, linkLabel }: { eyebrow: string; title: string; description: string; href?: string; linkLabel?: string }) {
+  return (
+    <div className="zh-v2-section-heading">
+      <div><span>{eyebrow}</span><h2>{title}</h2><p>{description}</p></div>
+      {href && linkLabel ? <Link href={href}>{linkLabel} <span aria-hidden="true">→</span></Link> : null}
+    </div>
+  );
+}
+
 function FeaturedJob({ job }: { job: HomeJob }) {
   const location = [job.city, job.region, job.country].filter(Boolean).join(", ");
   return (
@@ -293,7 +291,7 @@ function FeaturedJob({ job }: { job: HomeJob }) {
       </div>
       <div className="zh-v2-job-bottom">
         <strong>{salaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryType)}</strong>
-        <div><span>{titleCaseEnum(job.employmentType)}</span><Link href={"/jobs/" + job.slug}>View job →</Link></div>
+        <div><span>{titleCaseEnum(job.employmentType)}</span><Link href={"/jobs/" + job.slug}>View & apply →</Link></div>
       </div>
     </article>
   );
@@ -373,14 +371,6 @@ function Stat({ icon, value, label }: { icon: React.ReactNode; value: string; la
 
 function Step({ number, title, description, icon }: { number: string; title: string; description: string; icon: React.ReactNode }) {
   return <article className="zh-v2-step"><span className="zh-v2-step-number">{number}</span><span className="zh-v2-step-icon">{icon}</span><h3>{title}</h3><p>{description}</p></article>;
-}
-
-function normalizeCountry(value: string) {
-  const country = value.trim().toLowerCase();
-  if (["us", "usa", "united states of america"].includes(country)) return "united states";
-  if (["uk", "great britain", "britain"].includes(country)) return "united kingdom";
-  if (["nz"].includes(country)) return "new zealand";
-  return country;
 }
 
 function guideImage(text: string) {
