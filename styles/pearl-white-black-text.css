@@ -8,16 +8,13 @@
   --zh-ink: #111111;
   --zh-muted: #111111;
   --zh-bg: #fdfcf9;
-  --zh-surface: #fdfcf9;
-  --zh-border: #deddd6;
+  --zh-surface: #ffffff;
   --canvas: #fdfcf9;
   --canvas-subtle: #fdfcf9;
-  --paper: #fdfcf9;
+  --paper: #ffffff;
   --ink: #111111;
   --ink-secondary: #111111;
   --muted: #111111;
-  --line: #deddd6;
-  --line-strong: #d4d2ca;
 }
 
 html,
@@ -53,8 +50,8 @@ body.zh-app textarea::placeholder {
   color: #111111 !important;
 }
 
-/* Remove colored section, banner, card and panel fills throughout every route.
-   Image elements remain untouched. */
+/* Remove colored fills only from section-level blocks and banners.
+   Existing cards, panels, controls and images keep their own appearance. */
 body.zh-app main :where(
   section,
   [class*="-section"],
@@ -98,11 +95,6 @@ body.zh-app main :where(input, select, textarea) {
 body.zh-app main :where(input, select, textarea)::placeholder {
   color: #111111 !important;
   opacity: 0.72 !important;
-}
-
-body.zh-app main :where(table, thead, tbody, tr, th, td) {
-  color: #111111 !important;
-  background-color: transparent !important;
 }
 
 body.zh-app :where(.zh-announcement, .zh-nav, .zh-footer, .zh-drawer, .zh-bottom-tabs) {
