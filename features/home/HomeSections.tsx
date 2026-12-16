@@ -325,7 +325,7 @@ function FeaturedJob({ job }: { job: HomeJob }) {
   const location = [job.city, job.region, job.country].filter(Boolean).join(", ");
   const employerName = job.externalCompanyName || job.company?.name || "Employer";
   const employerLogo = job.company?.logoUrl && safeImageUrl(job.company.logoUrl) ? job.company.logoUrl : null;
-  const employerInitials = employerName.split(/\\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  const employerInitials = employerName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
   return (
     <article className="zh-v2-job-card">
       <div className="zh-v2-job-card-top">
