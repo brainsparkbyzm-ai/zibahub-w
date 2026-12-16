@@ -144,7 +144,13 @@ export function HomeSections({ data }: { data?: HomeData }) {
           <div className="zh-v2-city-grid">
             {cities.slice(0, 6).map((city, index) => (
               <Link className={"zh-v2-city-card zh-v2-city-" + (index % 6)} href={"/jobs?city=" + encodeURIComponent(city.city) + "&country=" + encodeURIComponent(city.country)} key={city.city + city.country}>
-                <span className="zh-v2-city-skyline" aria-hidden="true"><CityIcon /></span>
+                {cityPhoto(city.city) ? (
+                  <span className="zh-v2-city-photo" aria-hidden="true">
+                    <Image src={cityPhoto(city.city) as string} alt="" width={700} height={440} unoptimized />
+                  </span>
+                ) : (
+                  <span className="zh-v2-city-skyline" aria-hidden="true"><CityIcon /></span>
+                )}
                 <span className="zh-v2-city-detail"><strong>{city.city}</strong><small>{city.country}</small><b>{city.jobs.toLocaleString()} active {city.jobs === 1 ? "job" : "jobs"}</b></span>
               </Link>
             ))}
@@ -382,6 +388,20 @@ function Stat({ icon, value, label }: { icon: React.ReactNode; value: string; la
 
 function Step({ number, title, description, icon }: { number: string; title: string; description: string; icon: React.ReactNode }) {
   return <article className="zh-v2-step"><span className="zh-v2-step-number">{number}</span><span className="zh-v2-step-icon">{icon}</span><h3>{title}</h3><p>{description}</p></article>;
+}
+
+const cityPhotos: Record<string, string> = {
+  // Free-to-use Unsplash photos, selected for the matching city landmark/skyline.
+  london: "https://images.unsplash.com/photo-1772577123608-206ca2173c51?auto=format&fit=crop&w=900&q=78",
+  manchester: "https://images.unsplash.com/photo-1724135869739-6055627ba5df?auto=format&fit=crop&w=900&q=78",
+  toronto: "https://images.unsplash.com/photo-1741363703953-a772ef9a5607?auto=format&fit=crop&w=900&q=78",
+  houston: "https://images.unsplash.com/photo-1749215695604-4d98a9338dec?auto=format&fit=crop&w=900&q=78",
+  berlin: "https://images.unsplash.com/photo-1775045309134-7525be4e2f2d?auto=format&fit=crop&w=900&q=78",
+  paris: "https://images.unsplash.com/photo-1681407978451-7244b4497283?auto=format&fit=crop&w=900&q=78",
+};
+
+function cityPhoto(city: string): string | null {
+  return cityPhotos[city.trim().toLowerCase()] || null;
 }
 
 function guideImage(text: string) {
