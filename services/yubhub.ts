@@ -684,6 +684,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
     }
     const expiresAt = detail.expires_at ? expiresAtValue : new Date(now.getTime() + 30 * 86400000);
 
+    const resolvedTradeSlug = matchTrade(title) || candidate.tradeSlug;
     const data = {
       title,
       description: `${description}\n\nData by YubHub (https://yubhub.co).`,
@@ -692,7 +693,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
       source: "YUBHUB" as const,
       externalId,
       sourceUrl: link,
-      tradeId: candidate.tradeSlug ? tradeMap.get(candidate.tradeSlug) || null : null,
+      tradeId: resolvedTradeSlug ? tradeMap.get(resolvedTradeSlug) || null : null,
       country: market.country,
       region,
       city,
