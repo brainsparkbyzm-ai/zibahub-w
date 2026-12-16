@@ -498,7 +498,6 @@ function SnowIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="curren
 function WeldIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m4 19 6-9 4 5 6-10M3 21h18" /><path d="M12 4v4m-3-2h6" /></svg>; }
 function HammerIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m14 4 6 6-4 1-7 7-3-3 7-7 1-4Z" /><path d="m4 18 3 3" /></svg>; }
 function BookIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 0-4 4V4Z" /><path d="M4 4a4 4 0 0 0-4 4v12" /></svg>; }
-function CompareIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h16" /><circle cx="18" cy="12" r="2" /></svg>; }
 function HeartIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M20.8 8.8c0 5.3-8.8 11.2-8.8 11.2S3.2 14.1 3.2 8.8A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z" /></svg>; }
 function SendIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7Z" /><path d="M22 2 11 13" /></svg>; }
 function ChartIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 20V4m0 16h18M7 16v-5m5 5V7m5 9v-8" /></svg>; }
