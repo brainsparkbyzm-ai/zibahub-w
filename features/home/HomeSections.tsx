@@ -96,7 +96,7 @@ export function HomeSections({ data }: { data?: HomeData }) {
           <div className="zh-v2-live-card">
             <span className="zh-v2-live-icon"><BriefcaseIcon /></span>
             <span><strong>{liveJobCount > 0 ? liveJobCount.toLocaleString() + "+" : "Browse"}</strong><small>{liveJobCount > 0 ? "active jobs" : "live opportunities"}</small></span>
-            <i aria-label="Live listing count" />
+            <i aria-hidden="true" />
           </div>
           <div className="zh-v2-visual-caption"><span>Built for skilled careers</span><strong>Find your next opportunity.</strong></div>
         </div>
