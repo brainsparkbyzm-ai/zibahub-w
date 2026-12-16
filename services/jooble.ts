@@ -20,6 +20,7 @@ const TRADES = [
 ];
 
 const MAX_SOURCE_RESPONSE_BYTES = 2 * 1024 * 1024;
+const MIN_IMPORTED_JOB_DESCRIPTION_CHARS = 80;
 const MAX_JOBS_PER_PAGE = 50;
 const MAX_CANDIDATES_PER_MARKET = 250;
 const MAX_CANDIDATES_PER_RUN = 750;
@@ -275,7 +276,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
         }
 
         const description = cleanText(typeof item.snippet === "string" ? item.snippet.slice(0, 12000) : "");
-        if (!description) {
+        if (description.length < MIN_IMPORTED_JOB_DESCRIPTION_CHARS) {
           skipped++;
           continue;
         }
