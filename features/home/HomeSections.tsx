@@ -169,7 +169,7 @@ export function HomeSections({ data }: { data?: HomeData }) {
 
       {(apprenticeships.length > 0 || courses.length > 0) ? (
         <section className="zh-v2-section">
-          <SectionHeading eyebrow="LEARN WHILE YOU GROW" title="Apprenticeships & training" description="Explore published programmes and courses from listed providers." href="/apprenticeships" linkLabel="View apprenticeships" />
+          <SectionHeading eyebrow="EARN WHILE YOU LEARN" title="Earn while you learn" description="Explore published programmes and courses from listed providers." href="/apprenticeships" linkLabel="View apprenticeships" />
           <div className="zh-v2-learning-grid">
             {apprenticeships.slice(0, 3).map((item, index) => (
               <Link href={"/apprenticeships/" + item.slug} className="zh-v2-learning-card" key={item.id}>
@@ -243,7 +243,7 @@ export function HomeSections({ data }: { data?: HomeData }) {
       </section>
 
       <section className="zh-v2-faq">
-        <SectionHeading eyebrow="HELP & ANSWERS" title="Frequently asked questions" description="A few useful details about using ZibaHub." href="/help" linkLabel="Visit help centre" />
+        <SectionHeading eyebrow="HELP & ANSWERS" title="FAQ" description="A few useful details about using ZibaHub." href="/help" linkLabel="Visit help centre" />
         <div className="zh-v2-faq-list">
           {faqs.map((faq) => (
             <details key={faq.question}>
@@ -314,7 +314,7 @@ function SalaryExplorer({ bands }: { bands: SalaryBand[] }) {
     <section className="zh-v2-salary">
       <div className="zh-v2-salary-copy">
         <span className="zh-v2-eyebrow">PAY & MARKET DATA</span>
-        <h2>Salary explorer</h2>
+        <h2>Salary Explorer</h2>
         <p>Compare published salary bands by trade, country and experience. Every figure below comes from a saved dataset and includes its source note.</p>
         {bands.length ? (
           <form action="/salaries" method="get" className="zh-v2-salary-form">
