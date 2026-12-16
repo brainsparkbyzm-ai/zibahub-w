@@ -1,0 +1,149 @@
+/* Site-wide pearl-white surface and black typography.
+   Presentation only: preserve page structure, spacing, images, controls and behavior. */
+:root,
+:root[data-theme="light"],
+:root[data-theme="dark"] {
+  color-scheme: light !important;
+  --pearl-white: #f8f7f2;
+  --zh-ink: #111111;
+  --zh-muted: #111111;
+  --zh-bg: #f8f7f2;
+  --zh-surface: #f8f7f2;
+  --zh-border: #deddd6;
+  --canvas: #f8f7f2;
+  --canvas-subtle: #f8f7f2;
+  --paper: #f8f7f2;
+  --ink: #111111;
+  --ink-secondary: #111111;
+  --muted: #111111;
+  --line: #deddd6;
+  --line-strong: #d4d2ca;
+}
+
+html,
+body,
+body.zh-app {
+  color-scheme: light !important;
+  color: #111111 !important;
+  background-color: #f8f7f2 !important;
+}
+
+body.zh-app,
+body.zh-app main,
+body.zh-app .shell,
+body.zh-app .page,
+body.zh-app .zh-home-v2,
+body.zh-app .zh-footer,
+body.zh-app .zh-footer-bottom,
+body.zh-app .zh-announcement,
+body.zh-app .zh-header,
+body.zh-app .zh-nav,
+body.zh-app .zh-drawer,
+body.zh-app .zh-bottom-tabs {
+  background-color: #f8f7f2 !important;
+  color: #111111 !important;
+}
+
+/* Every written word uses black, including labels, links, metadata and placeholders. */
+body.zh-app *,
+body.zh-app *::before,
+body.zh-app *::after,
+body.zh-app input::placeholder,
+body.zh-app textarea::placeholder {
+  color: #111111 !important;
+}
+
+/* Remove colored section, banner, card and panel fills throughout every route.
+   Image elements remain untouched. */
+body.zh-app main :where(
+  section,
+  article,
+  aside,
+  .card,
+  .panel,
+  .surface,
+  .glass,
+  .glass-subtle,
+  .filters,
+  .table-wrap,
+  .side,
+  .notice,
+  .empty,
+  .error-box,
+  [class*="-section"],
+  [class*="-hero"],
+  [class*="-banner"],
+  [class*="-stats"],
+  [class*="-salary"],
+  [class*="-newsletter"],
+  [class*="-how"],
+  [class*="-story"],
+  [class*="-stories"],
+  [class*="-panel"],
+  [class*="-card"],
+  [class*="-empty"],
+  [class*="-notice"],
+  [class*="-cta"],
+  [class*="-surface"],
+  [class*="-wrap"]
+) {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Keep the Jobs page's existing tradesperson photograph; remove only its teal overlay. */
+body.zh-app main .jobs-page .jobs-hero {
+  background-color: transparent !important;
+  background-image: url("/brand/hero-worker.jpg") !important;
+  background-position: center right !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+
+/* Neutral pearl inputs remain clear and readable. Existing button colors and behavior stay intact. */
+body.zh-app main :where(input, select, textarea) {
+  color: #111111 !important;
+  background-color: #fffefa !important;
+  border-color: #deddd6 !important;
+}
+
+body.zh-app main :where(input, select, textarea)::placeholder {
+  color: #111111 !important;
+  opacity: 0.72 !important;
+}
+
+body.zh-app main :where(table, thead, tbody, tr, th, td) {
+  color: #111111 !important;
+  background-color: transparent !important;
+}
+
+body.zh-app :where(.zh-announcement, .zh-nav, .zh-footer, .zh-drawer, .zh-bottom-tabs) {
+  color: #111111 !important;
+  background-color: #f8f7f2 !important;
+  background-image: none !important;
+}
+
+/* Same pearl-white / black treatment at desktop, tablet and mobile widths. */
+@media (min-width: 1024px) {
+  html,
+  body.zh-app,
+  body.zh-app main {
+    background-color: #f8f7f2 !important;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  html,
+  body.zh-app,
+  body.zh-app main {
+    background-color: #f8f7f2 !important;
+  }
+}
+
+@media (max-width: 639px) {
+  html,
+  body.zh-app,
+  body.zh-app main {
+    background-color: #f8f7f2 !important;
+  }
+}
