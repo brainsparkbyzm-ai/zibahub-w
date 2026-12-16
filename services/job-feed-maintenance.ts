@@ -8,8 +8,8 @@ const UPDATE_BATCH_SIZE = 250;
  * Keep the feed truthful without deleting source records:
  * - move expired provider listings out of ACTIVE;
  * - remove salary figures whose pay period is unknown;
- * - expire exact duplicate provider copies while keeping the URL with the
- *   strongest candidate activity (then the oldest URL as a stable tie-break).
+ * - expire exact duplicate provider copies only when no candidate has saved
+ *   or applied to that copy. Candidate-referenced duplicate URLs are retained.
  *
  * Employer-created jobs are intentionally outside this reconciliation.
  */
@@ -75,7 +75,12 @@ export async function reconcileAggregatedJobFeed(now = new Date()) {
   for (let start = 0; start < duplicatePlan.duplicateIds.length; start += UPDATE_BATCH_SIZE) {
     const ids = duplicatePlan.duplicateIds.slice(start, start + UPDATE_BATCH_SIZE);
     const result = await db.job.updateMany({
-      where: { id: { in: ids }, status: "ACTIVE" },
+      where: {
+        id: { in: ids },
+        source: { in: [...AGGREGATED_SOURCES] },
+        isSeed: false,
+        status: "ACTIVE",
+      },
       data: { status: "EXPIRED" },
     });
     duplicateRecordsExpired += result.count;
@@ -87,5 +92,6 @@ export async function reconcileAggregatedJobFeed(now = new Date()) {
     activeProviderJobsReviewed: activeJobs.length,
     exactDuplicateGroupsFound: duplicatePlan.duplicateGroups.length,
     exactDuplicateRecordsExpired: duplicateRecordsExpired,
+    candidateReferencedDuplicatesProtected: duplicatePlan.protectedDuplicateIds.length,
   };
 }
