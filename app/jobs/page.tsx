@@ -2,7 +2,9 @@ import Link from "next/link";
 import { listJobs } from "@/services/jobs";
 import { publishedTrades } from "@/services/content";
 import { load } from "@/lib/safe";
-import { JobList } from "@/components/jobs/JobList";
+import { JobsResultsTable } from "@/components/jobs/JobsResultsTable";
+import { getCurrentUser } from "@/lib/session";
+import { db } from "@/lib/db";
 import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
 
@@ -16,6 +18,21 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const shown = result.ok ? result.data[0].jobs.length : 0;
   const sectorLabels: Record<string, string> = { hotels: "Hotel & Hospitality", grocery: "Grocery & Supermarket", trainers: "Fitness & Trainer", warehousing: "Warehouse & Logistics", manufacturing: "Manufacturing", engineering: "Engineering", maintenance: "Facilities & Maintenance", operations: "Industrial Operations" };
   const sectorLabel = sectorLabels[query.sector || ""];
+  const savedSlugs: string[] = [];
+  if (result.ok && result.data[0].jobs.length) {
+    const user = await getCurrentUser().catch(() => null);
+    if (user) {
+      const savedRows = await db.savedJob.findMany({
+        where: { userId: user.id, jobId: { in: result.data[0].jobs.map((job) => job.id) } },
+        select: { job: { select: { slug: true } } },
+      }).catch(() => []);
+      savedRows.forEach((row) => savedSlugs.push(row.job.slug));
+    }
+  }
+  const page = result.ok ? result.data[0].page : 1;
+  const pageCount = result.ok ? result.data[0].pages : 1;
+  const pageStart = Math.min(Math.max(1, page - 2), Math.max(1, pageCount - 4));
+  const pageLinks = Array.from({ length: Math.min(5, pageCount) }, (_, index) => pageStart + index);
 
   return (
     <div className="shell page jobs-page">
@@ -28,7 +45,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         </div>
         <div className="jobs-hero-note">
           <span className="jobs-note-icon" aria-hidden="true">↗</span>
-          <span><strong>Make your next move</strong><small>Explore roles that match your skills</small></span>
+          <span><strong>{total > 0 ? total.toLocaleString() : "Explore jobs"}</strong><small>{total > 0 ? "open opportunities" : "Browse current opportunities"}</small></span>
         </div>
       </header>
 
@@ -151,15 +168,24 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
             </div>
             <span className="jobs-page-size">12 jobs per page</span>
           </div>
-          <JobList jobs={result.data[0].jobs} />
+          <JobsResultsTable jobs={result.data[0].jobs} savedSlugs={savedSlugs} />
           <nav className="jobs-pagination" aria-label="Job results pages">
-            {result.data[0].page > 1 ? (
-              <Link className="btn btn-ghost" href={`/jobs?${new URLSearchParams({ ...query, page: String(result.data[0].page - 1) })}`}>← Previous</Link>
-            ) : <span />}
-            <span className="jobs-page-indicator">Page <strong>{result.data[0].page}</strong> of {result.data[0].pages}</span>
-            {result.data[0].page < result.data[0].pages ? (
-              <Link className="btn btn-ghost" href={`/jobs?${new URLSearchParams({ ...query, page: String(result.data[0].page + 1) })}`}>Next →</Link>
-            ) : <span />}
+            {page > 1 ? <Link className="jobs-page-nav" href={`/jobs?${new URLSearchParams({ ...query, page: String(page - 1) })}`}>← Previous</Link> : <span />}
+            <div className="jobs-page-numbers">
+              {pageStart > 1 ? <Link className="jobs-page-number" href={`/jobs?${new URLSearchParams({ ...query, page: "1" })}`}>1</Link> : null}
+              {pageStart > 2 ? <span aria-hidden="true">…</span> : null}
+              {pageLinks.map((pageNumber) => (
+                <Link
+                  key={pageNumber}
+                  className={`jobs-page-number ${pageNumber === page ? "is-active" : ""}`}
+                  aria-current={pageNumber === page ? "page" : undefined}
+                  href={`/jobs?${new URLSearchParams({ ...query, page: String(pageNumber) })}`}
+                >{pageNumber}</Link>
+              ))}
+              {pageStart + pageLinks.length <= pageCount - 1 ? <span aria-hidden="true">…</span> : null}
+              {pageStart + pageLinks.length <= pageCount ? <Link className="jobs-page-number" href={`/jobs?${new URLSearchParams({ ...query, page: String(pageCount) })}`}>{pageCount}</Link> : null}
+            </div>
+            {page < pageCount ? <Link className="jobs-page-nav" href={`/jobs?${new URLSearchParams({ ...query, page: String(page + 1) })}`}>Next →</Link> : <span />}
           </nav>
         </section>
       )}

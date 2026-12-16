@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MarketSwitcher } from "@/components/layout/MarketSwitcher";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 const groups = [
   {
@@ -117,7 +116,6 @@ export function MobileNav({
       <nav ref={drawerRef} id="zh-mobile-nav" className="zh-drawer" aria-label="Mobile navigation" hidden={!open}>
         <div className="zh-drawer-market">
           <MarketSwitcher />
-          <div className="zh-drawer-theme"><span>Appearance</span><ThemeToggle /></div>
         </div>
         <div className="zh-drawer-groups">
           {groups.map((group, index) => (
