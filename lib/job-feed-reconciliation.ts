@@ -16,12 +16,14 @@ export type AggregatedJobForDeduplication = {
 export type AggregatedJobDuplicateGroup = {
   keeperId: string;
   duplicateIds: string[];
+  protectedDuplicateIds: string[];
 };
 
 /**
  * Only collapse provider records whose complete normalized vacancy identity
- * matches. Different descriptions, employers or locations remain separate.
- * Prefer the record with the most candidate activity, then its oldest URL.
+ * matches. Never expire a duplicate that already has candidate applications
+ * or saves: its URL may be referenced by a candidate's account history.
+ * Prefer the record with the most activity, then its oldest URL.
  */
 export function findAggregatedJobDuplicates(jobs: AggregatedJobForDeduplication[]) {
   const byFingerprint = new Map<string, AggregatedJobForDeduplication[]>();
@@ -44,14 +46,23 @@ export function findAggregatedJobDuplicates(jobs: AggregatedJobForDeduplication[
         a.createdAt.getTime() - b.createdAt.getTime() ||
         a.id.localeCompare(b.id);
     });
+    const keeper = ordered[0];
+    const duplicates = ordered.slice(1);
+
     duplicateGroups.push({
-      keeperId: ordered[0].id,
-      duplicateIds: ordered.slice(1).map((job) => job.id),
+      keeperId: keeper.id,
+      duplicateIds: duplicates
+        .filter((job) => job.applicationCount === 0 && job.savedCount === 0)
+        .map((job) => job.id),
+      protectedDuplicateIds: duplicates
+        .filter((job) => job.applicationCount > 0 || job.savedCount > 0)
+        .map((job) => job.id),
     });
   }
 
   return {
     duplicateGroups,
     duplicateIds: duplicateGroups.flatMap((group) => group.duplicateIds),
+    protectedDuplicateIds: duplicateGroups.flatMap((group) => group.protectedDuplicateIds),
   };
 }
