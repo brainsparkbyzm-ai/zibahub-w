@@ -1,3 +1,4 @@
+import { randomToken } from "@/lib/password";
 import { AppError } from "@/lib/errors";
 
 function blobCredentials() {
