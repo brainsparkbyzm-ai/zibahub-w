@@ -13,7 +13,7 @@ export async function POST(request: Request) {
       ? "Verification code sent. Enter the six-digit code to activate your account."
       : result.email.reason === "send_failed"
         ? "Your account is saved, but email delivery failed. Use resend after email service is restored."
-        : "Your account is saved, but email verification is not configured yet. Sign-in is available; verification will be required before employer publishing.";
+        : "Email delivery is unavailable because SMTP is not configured. Your account is saved; sign in to request a fresh verification code after email delivery is restored.";
     return ok(request, { message, reused: result.reused }, "/verify-email");
   } catch (error) { return fail(error); }
 }
