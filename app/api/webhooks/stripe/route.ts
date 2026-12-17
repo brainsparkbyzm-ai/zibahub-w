@@ -74,7 +74,7 @@ export async function POST(request: Request) {
     } else {
       const updatedJob = await tx.job.updateMany({
         where: { id: jobId!, status: "ACTIVE", company: { ownerId: payment.userId, status: "PUBLISHED" } },
-        data: { tier: tier! },
+        data: { tier: tier === "FEATURED" ? "FEATURED" : "PREMIUM" },
       });
       if (updatedJob.count !== 1) throw new Error("Paid promotion could not be linked to an active job owned by the paying employer.");
     }
