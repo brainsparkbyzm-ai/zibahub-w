@@ -17,7 +17,7 @@ export function emailConfig(): EmailConfig {
   const user = process.env.SMTP_USER?.trim();
   // Google displays App Passwords in groups; SMTP authentication needs the
   // same 16 characters without spaces.
-  const pass = process.env.SMTP_PASS?.replace(/\\s+/g, "");
+  const pass = process.env.SMTP_PASS?.replace(/\s+/g, "");
   const port = Number(process.env.SMTP_PORT || 587);
 
   if (
