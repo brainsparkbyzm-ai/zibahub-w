@@ -136,7 +136,7 @@ const PUBLIC_ROUTE_CONTROLS: Record<string, RegExp[]> = {
   "jobs/[slug]/report/route.ts": [/rateLimit\(/, /reportSchema\.safeParse/],
   "jobs/route.ts": [/rateLimit\(/, /FILTER_KEYS/],
   "newsletter/route.ts": [/rateLimit\(/, /z\.object/],
-  "partner/jobs/import/route.ts": [/requirePartnerApiClient\(request, "jobs:write"\)/, /importBatchSchema\.safeParse/, /status: "PENDING"/, /redistributionAllowed: false/],
+  "partner/jobs/import/route.ts": [/requirePartnerApiClient\(request, "jobs:write"\)/, /readTextBody\(request\)/, /importBatchSchema\.safeParse/, /status: "PENDING"/, /redistributionAllowed: false/],
   "partner/jobs/route.ts": [/requirePartnerApiClient\(request, "jobs:read"\)/, /redistributionAllowed:\s*true/],
   "search/route.ts": [/rateLimit\(/, /globalSearch\(/],
   "support/route.ts": [/rateLimit\(/, /supportMessageSchema\.safeParse/],
