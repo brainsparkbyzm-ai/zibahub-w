@@ -53,9 +53,20 @@ const RULES: Record<YubHubFacet, { sector: YubHubSector; title: RegExp; exclude?
  * Trade-specific roles are matched separately and keep their Trade relation.
  */
 export function matchYubHubSectorTitle(title: string, facet: string): YubHubSector | null {
-  const rule = RULES[facet as YubHubFacet];
-  if (!rule) return null;
   const normalized = title.normalize("NFKD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-  if (rule.exclude?.test(normalized)) return null;
-  return rule.title.test(normalized) ? rule.sector : null;
+
+  // Country facets contain every job function, not one category. Reuse the
+  // same explicit title rules so the wider feed does not import unrelated roles.
+  const rule = RULES[facet as YubHubFacet];
+  if (rule) {
+    if (rule.exclude?.test(normalized)) return null;
+    return rule.title.test(normalized) ? rule.sector : null;
+  }
+  if (facet !== "country") return null;
+
+  for (const countryRule of Object.values(RULES)) {
+    if (countryRule.exclude?.test(normalized)) continue;
+    if (countryRule.title.test(normalized)) return countryRule.sector;
+  }
+  return null;
 }
