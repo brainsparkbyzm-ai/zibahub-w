@@ -11,6 +11,8 @@ type PartnerClient = {
   status: "ACTIVE" | "REVOKED";
   expiresAt: string;
   lastUsedAt: string | null;
+  termsAcceptedAt: string | null;
+  rightsReference: string | null;
   createdAt: string;
 };
 
@@ -23,6 +25,9 @@ export function JobFeedApiClients({ initialClients }: { initialClients: PartnerC
   const [clients, setClients] = useState(initialClients);
   const [name, setName] = useState("");
   const [countries, setCountries] = useState<string[]>([]);
+  const [scopes, setScopes] = useState<string[]>(["jobs:read"]);
+  const [rightsConfirmed, setRightsConfirmed] = useState(false);
+  const [rightsReference, setRightsReference] = useState("");
   const [createdKey, setCreatedKey] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +44,7 @@ export function JobFeedApiClients({ initialClients }: { initialClients: PartnerC
       const response = await fetch("/api/admin/job-feed-clients", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name, countryAllowlist: countries }),
+        body: JSON.stringify({ name, countryAllowlist: countries, scopes, rightsConfirmed, rightsReference }),
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok || !payload?.ok) {
@@ -49,6 +54,9 @@ export function JobFeedApiClients({ initialClients }: { initialClients: PartnerC
       setClients((current) => [client, ...current]);
       setCreatedKey(apiKey);
       setName("");
+      setScopes(["jobs:read"]);
+      setRightsConfirmed(false);
+      setRightsReference("");
       setMessage("Partner API key created. Copy it now; it will not be shown again.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not create the partner API key.");
@@ -107,7 +115,29 @@ export function JobFeedApiClients({ initialClients }: { initialClients: PartnerC
               </label>
             ))}
           </fieldset>
-          <button className="btn btn-amber" type="submit" disabled={busy || !name.trim()}>
+          <fieldset style={{ display: "grid", gap: 8 }}>
+            <legend>API permissions</legend>
+            <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <input type="checkbox" checked={scopes.includes("jobs:read")} onChange={(event) => setScopes((current) => event.target.checked ? [...current, "jobs:read"] : current.filter((scope) => scope !== "jobs:read"))} />
+              Read ZibaHub jobs and export approved listings to your job board
+            </label>
+            <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <input type="checkbox" checked={scopes.includes("jobs:write")} onChange={(event) => setScopes((current) => event.target.checked ? [...current, "jobs:write"] : current.filter((scope) => scope !== "jobs:write"))} />
+              Submit your partner's jobs into ZibaHub for moderation
+            </label>
+            {scopes.includes("jobs:write") ? (
+              <div style={{ display: "grid", gap: 8 }}>
+                <label style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                  <input type="checkbox" checked={rightsConfirmed} onChange={(event) => setRightsConfirmed(event.target.checked)} />
+                  <span>I confirm ZibaHub has written permission or a valid licence to display job content from this partner.</span>
+                </label>
+                <label>Agreement / licence reference (optional)
+                  <input value={rightsReference} onChange={(event) => setRightsReference(event.target.value)} maxLength={160} placeholder="Agreement ID or internal evidence reference" />
+                </label>
+              </div>
+            ) : null}
+          </fieldset>
+          <button className="btn btn-amber" type="submit" disabled={busy || !name.trim() || scopes.length === 0 || (scopes.includes("jobs:write") && !rightsConfirmed)}>
             {busy ? "Working…" : "Create API key"}
           </button>
         </form>
@@ -133,7 +163,7 @@ export function JobFeedApiClients({ initialClients }: { initialClients: PartnerC
                   <tr key={client.id}>
                     <td><strong>{client.name}</strong><br /><code>{client.keyPrefix}…</code></td>
                     <td>{client.countryAllowlist.length ? client.countryAllowlist.join(", ") : "All supported countries"}<br /><small>{client.scopes.join(", ")}</small></td>
-                    <td>{client.status}</td>
+                    <td>{client.status}{client.scopes.includes("jobs:write") ? <><br /><small>Rights confirmed: {client.termsAcceptedAt ? new Date(client.termsAcceptedAt).toLocaleDateString() : "No"}</small></> : null}</td>
                     <td>{new Date(client.expiresAt).toLocaleDateString()}</td>
                     <td>{client.lastUsedAt ? new Date(client.lastUsedAt).toLocaleString() : "Not used yet"}</td>
                     <td>{client.status === "ACTIVE" ? <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => revokeClient(client.id)}>Revoke</button> : null}</td>
@@ -148,7 +178,8 @@ export function JobFeedApiClients({ initialClients }: { initialClients: PartnerC
         <h2>Partner endpoint</h2>
         <p><code>GET https://www.zibahub.site/api/partner/jobs</code></p>
         <p>Send the key in an Authorization: Bearer header. Use optional country, page and limit query parameters. Maximum page size is 100 jobs.</p>
-        <p>Only active, unexpired jobs with partner sharing enabled are returned. Imported provider listings remain excluded unless their redistribution rights have been verified and the permission flag has been explicitly enabled.</p>
+        <p>Inbound endpoint: <code>POST https://www.zibahub.site/api/partner/jobs/import</code>. It requires <code>jobs:write</code>, accepts batches of up to 50 vacancies and stores submissions as Pending until an administrator reviews them.</p>
+        <p>Inbound permission is issued only after an administrator records partner content rights. Incoming listings are not automatically shared onward. Outbound jobs are returned only when active, unexpired and explicitly opted into syndication.</p>
       </section>
     </div>
   );
