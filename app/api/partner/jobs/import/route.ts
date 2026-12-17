@@ -97,10 +97,15 @@ export async function POST(request: Request) {
 
     const existingJobs = await db.job.findMany({
       where: {
-        source: { in: ["JOOBLE", "YUBHUB", "USAJOBS", "PARTNER"] },
         isSeed: false,
-        status: { in: ["ACTIVE", "PENDING"] },
-        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+        OR: [
+          {
+            source: { in: ["JOOBLE", "YUBHUB", "USAJOBS"] },
+            status: "ACTIVE",
+            AND: [{ OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] }],
+          },
+          { source: "PARTNER" },
+        ],
       },
       select: {
         source: true, externalId: true, title: true, externalCompanyName: true,
