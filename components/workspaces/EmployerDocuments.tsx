@@ -20,11 +20,12 @@ export function EmployerDocuments({ documents, jobId }: { documents: DocumentIte
   async function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
+    const formElement = event.currentTarget;
     setPending(true);
     setMessage("");
     setError("");
     try {
-      const form = new FormData(event.currentTarget);
+      const form = new FormData(formElement);
       if (jobId) form.set("jobId", jobId);
       const response = await fetch("/api/employer/documents", { method: "POST", body: form });
       const payload = await response.json().catch(() => null);
@@ -33,7 +34,7 @@ export function EmployerDocuments({ documents, jobId }: { documents: DocumentIte
         return;
       }
       setItems((current) => [payload.document as DocumentItem, ...current]);
-      event.currentTarget.reset();
+      formElement.reset();
       setMessage("Document uploaded securely. Only your company and ZibaHub administrators can access it.");
     } catch {
       setError("Could not reach ZibaHub. Check your connection and try again.");
