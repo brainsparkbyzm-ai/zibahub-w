@@ -64,6 +64,11 @@ enum SalaryType {
   UNSPECIFIED
 }
 
+enum JobFeedApiClientStatus {
+  ACTIVE
+  REVOKED
+}
+
 enum ApplicationStatus {
   SUBMITTED
   REVIEWING
@@ -257,6 +262,7 @@ model Job {
   source              String?
   externalId          String?
   sourceUrl           String?
+  redistributionAllowed Boolean @default(false)
   tradeId           String?
   trade             Trade?         @relation(fields: [tradeId], references: [id])
   country           String
@@ -682,5 +688,21 @@ model RateBucket {
   key         String   @id
   count       Int
   windowStart DateTime
+}
+
+model JobFeedApiClient {
+  id               String                 @id @default(cuid())
+  name             String
+  keyHash          String                 @unique
+  keyPrefix        String
+  scopes           String[]               @default(["jobs:read"])
+  countryAllowlist String[]               @default([])
+  status           JobFeedApiClientStatus @default(ACTIVE)
+  expiresAt        DateTime
+  lastUsedAt       DateTime?
+  revokedAt        DateTime?
+  createdAt        DateTime               @default(now())
+
+  @@index([status, expiresAt])
 }
 
