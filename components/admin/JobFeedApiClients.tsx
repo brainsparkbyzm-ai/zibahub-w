@@ -175,11 +175,13 @@ export function JobFeedApiClients({ initialClients }: { initialClients: PartnerC
         )}
       </section>
       <section className="card">
-        <h2>Partner endpoint</h2>
-        <p><code>GET https://www.zibahub.site/api/partner/jobs</code></p>
-        <p>Send the key in an Authorization: Bearer header. Use optional country, page and limit query parameters. Maximum page size is 100 jobs.</p>
-        <p>Inbound endpoint: <code>POST https://www.zibahub.site/api/partner/jobs/import</code>. It requires <code>jobs:write</code>, accepts batches of up to 50 vacancies and stores submissions as Pending until an administrator reviews them.</p>
-        <p>Inbound permission is issued only after an administrator records partner content rights. Incoming listings are not automatically shared onward. Outbound jobs are returned only when active, unexpired and explicitly opted into syndication.</p>
+        <h2>Partner endpoints</h2>
+        <p><strong>Combined feed:</strong> <code>GET https://www.zibahub.site/api/partner/jobs</code></p>
+        <p><strong>ZibaHub employer jobs only:</strong> <code>GET https://www.zibahub.site/api/partner/employer-jobs</code></p>
+        <p><strong>External provider jobs only:</strong> <code>GET https://www.zibahub.site/api/partner/external-jobs</code></p>
+        <p>All export endpoints require <code>jobs:read</code> in an Authorization: Bearer header. Use optional country, page and limit query parameters; page size is capped at 100. The combined and external feeds can also filter by provider source.</p>
+        <p><strong>Inbound partner jobs:</strong> <code>POST https://www.zibahub.site/api/partner/jobs/import</code>. It requires <code>jobs:write</code>, verified partner content rights, and accepts batches of up to 50 vacancies for administrator moderation.</p>
+        <p>Incoming listings are not automatically shared onward. Outbound jobs are returned only when active, unexpired and explicitly opted into syndication. External provider records remain blocked unless their reuse rights have been separately confirmed.</p>
       </section>
     </div>
   );
