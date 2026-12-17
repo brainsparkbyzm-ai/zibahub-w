@@ -131,13 +131,13 @@ export function JobFeedApiClients({ initialClients }: { initialClients: PartnerC
                   <input type="checkbox" checked={rightsConfirmed} onChange={(event) => setRightsConfirmed(event.target.checked)} />
                   <span>I confirm ZibaHub has written permission or a valid licence to display job content from this partner.</span>
                 </label>
-                <label>Agreement / licence reference (optional)
-                  <input value={rightsReference} onChange={(event) => setRightsReference(event.target.value)} maxLength={160} placeholder="Agreement ID or internal evidence reference" />
+                <label>Agreement / licence reference
+                  <input value={rightsReference} onChange={(event) => setRightsReference(event.target.value)} minLength={3} maxLength={160} required placeholder="Agreement ID, licence or evidence reference" />
                 </label>
               </div>
             ) : null}
           </fieldset>
-          <button className="btn btn-amber" type="submit" disabled={busy || !name.trim() || scopes.length === 0 || (scopes.includes("jobs:write") && !rightsConfirmed)}>
+          <button className="btn btn-amber" type="submit" disabled={busy || !name.trim() || scopes.length === 0 || (scopes.includes("jobs:write") && (!rightsConfirmed || rightsReference.trim().length < 3))}>
             {busy ? "Working…" : "Create API key"}
           </button>
         </form>
@@ -163,7 +163,7 @@ export function JobFeedApiClients({ initialClients }: { initialClients: PartnerC
                   <tr key={client.id}>
                     <td><strong>{client.name}</strong><br /><code>{client.keyPrefix}…</code></td>
                     <td>{client.countryAllowlist.length ? client.countryAllowlist.join(", ") : "All supported countries"}<br /><small>{client.scopes.join(", ")}</small></td>
-                    <td>{client.status}{client.scopes.includes("jobs:write") ? <><br /><small>Rights confirmed: {client.termsAcceptedAt ? new Date(client.termsAcceptedAt).toLocaleDateString() : "No"}</small></> : null}</td>
+                    <td>{client.status}{client.scopes.includes("jobs:write") ? <><br /><small>Rights confirmed: {client.termsAcceptedAt ? new Date(client.termsAcceptedAt).toLocaleDateString() : "No"}{client.rightsReference ? ` · ${client.rightsReference}` : ""}</small></> : null}</td>
                     <td>{new Date(client.expiresAt).toLocaleDateString()}</td>
                     <td>{client.lastUsedAt ? new Date(client.lastUsedAt).toLocaleString() : "Not used yet"}</td>
                     <td>{client.status === "ACTIVE" ? <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => revokeClient(client.id)}>Revoke</button> : null}</td>
