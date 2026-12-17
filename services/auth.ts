@@ -220,7 +220,7 @@ export async function resendVerification(userId: string) {
   await rateLimit(`verify-resend:${hashToken(userId)}`, 4, 60 * 60 * 1000);
   const user = await db.user.findUnique({ where: { id: userId } });
   if (!user) throw new AppError(404, "not_found", "Account not found.");
-  if (user.emailVerifiedAt) return { alreadyVerified: true, sent: false, configured: emailConfig().configured, devLink: null };
+  if (user.emailVerifiedAt) return { alreadyVerified: true, sent: false, configured: emailConfig().configured, reason: null, devLink: null };
   const result = await issueVerification(user.id, user.email);
   return { alreadyVerified: false, ...result };
 }
