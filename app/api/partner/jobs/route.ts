@@ -116,7 +116,7 @@ export async function GET(request: Request) {
         jobUrl,
         application: {
           method: job.applicationMethod,
-          url: job.applicationMethod === "ONSITE" ? jobUrl : job.applicationTarget,
+          url: job.applicationMethod === "ONSITE" ? jobUrl : job.applicationMethod === "EMAIL" && job.applicationTarget ? `mailto:${job.applicationTarget}` : job.applicationTarget,
         },
         postedAt: job.postedAt.toISOString(),
         expiresAt: job.expiresAt?.toISOString() || null,
