@@ -76,6 +76,17 @@ function safeUsajobsUrl(value: unknown): string | null {
   }
 }
 
+function safeApplicationUrl(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 2048) return null;
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== "https:" || !url.hostname || url.username || url.password) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
 function parseDate(value: unknown): Date | null {
   if (typeof value !== "string" || !value.trim()) return null;
   const date = new Date(value);
@@ -147,7 +158,7 @@ export function mapUsajobsJob(raw: unknown, now = new Date()): UsajobsMappedJob 
   const tradeSlug = title ? matchUsajobsTradeSlug(title) : null;
   const sourceUrl = safeUsajobsUrl(descriptor.PositionURI);
   const applyRows = Array.isArray(descriptor.ApplyURI) ? descriptor.ApplyURI : [];
-  const applicationTarget = safeUsajobsUrl(applyRows[0]) || sourceUrl;
+  const applicationTarget = safeApplicationUrl(applyRows[0]) || sourceUrl;
   const company = clean(descriptor.OrganizationName || descriptor.DepartmentName, 180);
   const location = mapLocation(descriptor);
   const id = clean(descriptor.PositionID || item.MatchedObjectId, 512);
