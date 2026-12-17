@@ -17,7 +17,7 @@ const createSchema = z.object({
   countryAllowlist: z.array(z.enum(COUNTRIES)).max(COUNTRIES.length).default([]),
   scopes: z.array(z.enum(["jobs:read", "jobs:write"])).min(1).max(2).default(["jobs:read"]),
   rightsConfirmed: z.boolean().optional(),
-  rightsReference: z.string().trim().max(160).optional(),
+  rightsReference: z.string().trim().min(3).max(160).optional(),
   expiresAt: z.string().max(40).optional().refine(
     (value) => !value || Number.isFinite(Date.parse(value)),
     "Enter a valid expiry date.",
@@ -28,6 +28,13 @@ const createSchema = z.object({
       code: z.ZodIssueCode.custom,
       path: ["rightsConfirmed"],
       message: "Confirm the partner has written permission to provide these job listings to ZibaHub.",
+    });
+  }
+  if (client.scopes.includes("jobs:write") && !client.rightsReference?.trim()) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["rightsReference"],
+      message: "Record the agreement, licence or evidence reference before enabling inbound job submission.",
     });
   }
 });
