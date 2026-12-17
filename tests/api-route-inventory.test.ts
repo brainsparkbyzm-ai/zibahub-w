@@ -83,6 +83,7 @@ test("employer company and job edits enforce per-account write limits", () => {
   assert.match(jobEditRoute, /rateLimit\(\x60employer:job-edit:\x24\{user\.id\}\x60, 20, 60 \* 60 \* 1000\)/);
 });
 
+// Employer document handlers require an authenticated employer/admin and enforce company ownership.
 const REQUIRED_ROUTE_GUARDS: Record<string, RegExp> = {
   "admin/route.ts": /requireRole\(\["ADMIN"\]\)/,
   "admin/system-check/route.ts": /requireRole\(\["ADMIN"\]\)/,
