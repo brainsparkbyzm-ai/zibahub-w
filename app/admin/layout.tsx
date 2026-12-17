@@ -46,6 +46,7 @@ const groups = [
       { href: "/admin/settings", label: "Settings" },
       { href: "/admin/audit", label: "Audit log" },
       { href: "/admin/system-check", label: "System checks" },
+      { href: "/admin/job-feeds", label: "Job feeds & partner API" },
     ],
   },
 ];
