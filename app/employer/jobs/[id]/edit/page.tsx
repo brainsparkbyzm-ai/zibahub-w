@@ -8,7 +8,7 @@ import { EmployerDocuments } from "@/components/workspaces/EmployerDocuments";
 export default async function EditJobPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await getCurrentUser();
-  const job = await db.job.findFirst({ where: { id, company: { ownerId: user?.id || "" } } });
+  const job = await db.job.findFirst({ where: { id, company: { ownerId: user?.id || "" } }, include: { company: { select: { status: true } } } });
   if (!job) notFound();
   const trades = await publishedTrades();
   const documents = await db.employerDocument.findMany({ where: { jobId: job.id }, orderBy: { createdAt: "desc" }, select: { id: true, title: true, category: true, originalName: true, sizeBytes: true, createdAt: true } });
@@ -26,6 +26,7 @@ export default async function EditJobPage({ params }: { params: Promise<{ id: st
       <p>Current status: <strong>{job.status}</strong> · Visibility: <strong>{job.tier}</strong>. To upgrade a published job, visit <a href="/employer/billing">Billing</a>.</p>
       <form action={`/api/employer/jobs/${job.id}/status`} method="post" style={{ display: "flex", gap: 8, marginTop: 12 }}>
         <button className="btn-line" name="status" value="PAUSED" type="submit">Pause</button>
+        {job.status === "PAUSED" && job.company?.status === "PUBLISHED" ? <button className="btn-line" name="status" value="ACTIVE" type="submit">Resume job</button> : null}
         <button className="btn-line" name="status" value="CLOSED" type="submit">Close</button>
         <button className="btn-line" name="status" value="PENDING" type="submit">Resubmit</button>
       </form>
