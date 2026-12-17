@@ -59,6 +59,13 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
               <option value="operations">Industrial Operations</option>
             </select>
           </label>
+          <label className="jobs-field"><span>Job source</span>
+            <select name="origin" defaultValue={query.origin || ""}>
+              <option value="">All job sources</option>
+              <option value="employer">Direct employer listings</option>
+              <option value="external">External job feeds</option>
+            </select>
+          </label>
           <label className="jobs-field"><span>Country</span>
             <select name="country" defaultValue={query.country || ""}>
               <option value="">Any country</option>
