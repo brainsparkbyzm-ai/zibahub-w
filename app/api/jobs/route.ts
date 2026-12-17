@@ -5,7 +5,7 @@ import { rateLimit } from "@/lib/rate-limit";
 
 const FILTER_KEYS = new Set([
   "page", "q", "country", "region", "city", "location", "company",
-  "trade", "sector", "employment", "experience", "salary", "posted",
+  "trade", "sector", "origin", "source", "employment", "experience", "salary", "posted",
   "featured", "apprenticeship",
 ]);
 
