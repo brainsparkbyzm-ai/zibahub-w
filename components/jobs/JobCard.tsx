@@ -45,6 +45,10 @@ export function JobCard({ job }: { job: JobCardData }) {
             <a href="https://yubhub.co" target="_blank" rel="noopener noreferrer" className="zh-job-trade-tag">Source: YubHub</a>
           ) : job.source === "JOOBLE" ? (
             <span className="zh-job-trade-tag">Source: Jooble</span>
+          ) : job.source === "USAJOBS" ? (
+            <span className="zh-job-trade-tag">Source: USAJOBS</span>
+          ) : job.source === "PARTNER" ? (
+            <span className="zh-job-trade-tag">Source: Partner feed</span>
           ) : job.source ? (
             <span className="zh-job-trade-tag">Source: {job.source}</span>
           ) : null}
