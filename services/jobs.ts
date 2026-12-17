@@ -196,16 +196,18 @@ export async function updateEmployerJob(ownerId: string, jobId: string, input: z
       applicationTarget: input.applicationTarget || null,
       expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
       isApprenticeship: Boolean(input.isApprenticeship) || input.employmentType === "APPRENTICESHIP",
-      status: job.status === "REJECTED" ? (job.company?.status === "PUBLISHED" ? "ACTIVE" : "PENDING") : job.status,
+      status: job.status === "REJECTED" ? "PENDING" : job.status,
     },
   });
 }
 
-export async function setEmployerJobStatus(ownerId: string, jobId: string, status: "PAUSED" | "CLOSED" | "PENDING") {
+export async function setEmployerJobStatus(ownerId: string, jobId: string, status: "PAUSED" | "CLOSED" | "PENDING" | "ACTIVE") {
   const job = await db.job.findFirst({ where: { id: jobId, company: { ownerId } }, include: { company: { select: { status: true } } } });
   if (!job) throw new AppError(404, "not_found", "Job not found.");
-  const nextStatus = status === "PENDING" && job.company?.status === "PUBLISHED" ? "ACTIVE" : status;
-  return db.job.update({ where: { id: job.id }, data: { status: nextStatus } });
+  if (status === "ACTIVE" && (job.status !== "PAUSED" || job.company?.status !== "PUBLISHED")) {
+    throw new AppError(403, "job_not_resumable", "Only a paused job on an active company listing can be resumed by its employer.");
+  }
+  return db.job.update({ where: { id: job.id }, data: { status } });
 }
 
 export async function publishJob(actorId: string, jobId: string) {
