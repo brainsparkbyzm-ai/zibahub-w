@@ -207,6 +207,7 @@ model Company {
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   jobs        Job[]
+  documents   EmployerDocument[]
   apprenticeships Apprenticeship[]
   courses     Course[]
 
@@ -533,6 +534,24 @@ model Advertisement {
   isSeed    Boolean       @default(false)
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
+}
+
+model EmployerDocument {
+  id           String   @id @default(cuid())
+  companyId    String
+  company      Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  jobId        String?
+  job          Job?     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  title        String
+  category     String
+  originalName String
+  pathname     String   @unique
+  contentType  String
+  sizeBytes    Int
+  createdAt    DateTime @default(now())
+
+  @@index([companyId, createdAt])
+  @@index([jobId, createdAt])
 }
 
 model Payment {
