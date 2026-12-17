@@ -9,13 +9,13 @@ import { matchYubHubSectorTitle } from "@/lib/yubhub-sector";
 import { selectYubHubPage } from "@/lib/yubhub-page";
 
 const COUNTRIES = [
-  { country: "Canada", code: "CA", currency: "CAD" },
-  { country: "United States", code: "US", currency: "USD" },
-  { country: "United Kingdom", code: "GB", currency: "GBP" },
-  { country: "Germany", code: "DE", currency: "EUR" },
-  { country: "Australia", code: "AU", currency: "AUD" },
-  { country: "France", code: "FR", currency: "EUR" },
-  { country: "New Zealand", code: "NZ", currency: "NZD" },
+  { country: "Canada", code: "CA", slug: "canada", currency: "CAD" },
+  { country: "United States", code: "US", slug: "united-states", currency: "USD" },
+  { country: "United Kingdom", code: "GB", slug: "united-kingdom", currency: "GBP" },
+  { country: "Germany", code: "DE", slug: "germany", currency: "EUR" },
+  { country: "Australia", code: "AU", slug: "australia", currency: "AUD" },
+  { country: "France", code: "FR", slug: "france", currency: "EUR" },
+  { country: "New Zealand", code: "NZ", slug: "new-zealand", currency: "NZD" },
 ] as const;
 
 const CATEGORY_FACETS = [
@@ -31,10 +31,10 @@ const CATEGORY_FACETS = [
 
 const MAX_SOURCE_RESPONSE_BYTES = 4 * 1024 * 1024;
 const MAX_EMPLOYER_PAGE_BYTES = 256 * 1024;
-const MAX_SOURCE_PAGES_PER_RUN = COUNTRIES.length * CATEGORY_FACETS.length * 2;
-const MAX_MATCHED_JOBS_PER_RUN = 315;
-const MAX_MATCHES_PER_FACET = 10;
-const MAX_MATCHES_PER_MARKET = 45;
+const MAX_SOURCE_PAGES_PER_RUN = COUNTRIES.length * (CATEGORY_FACETS.length + 1) * 2;
+const MAX_MATCHED_JOBS_PER_RUN = 420;
+const MAX_MATCHES_PER_FACET = 15;
+const MAX_MATCHES_PER_MARKET = 60;
 const MAX_DETAIL_CONCURRENCY = 16;
 const MAX_IMPORT_CONCURRENCY = 8;
 const RUN_BUDGET_MS = 52_000;
@@ -90,7 +90,7 @@ type YubHubJobDetail = YubHubJob & {
 };
 
 type Market = (typeof COUNTRIES)[number];
-type Facet = (typeof CATEGORY_FACETS)[number];
+type Facet = (typeof CATEGORY_FACETS)[number] | "country";
 
 type SourceTask = {
   market: Market;
@@ -414,17 +414,23 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
     }
   }
 
-  const tasks: SourceTask[] = COUNTRIES.flatMap((market) =>
-    CATEGORY_FACETS.map((facet) => ({ market, facet }))
-  );
+  const tasks: SourceTask[] = COUNTRIES.flatMap((market) => [
+    // Start with the full-country facet; category facets add relevant
+    // trades and sectors beyond the 100 newest country-level records.
+    { market, facet: "country" as const },
+    ...CATEGORY_FACETS.map((facet) => ({ market, facet })),
+  ]);
   const sourceResults = await mapConcurrent(tasks, 8, async (task) => {
     if (Date.now() >= deadline - 500) {
       budgetReached = true;
       return { task, jobs: [] as YubHubJob[] };
     }
     try {
-      const url = new URL(`https://api.yubhub.co/stats/by-facet/category/${encodeURIComponent(task.facet)}`);
-      url.searchParams.set("country", task.market.code);
+      const facetPath = task.facet === "country"
+        ? `country/${task.market.slug}`
+        : `category/${encodeURIComponent(task.facet)}`;
+      const url = new URL(`https://api.yubhub.co/stats/by-facet/${facetPath}`);
+      if (task.facet !== "country") url.searchParams.set("country", task.market.code);
       url.searchParams.set("page", "1");
       url.searchParams.set("perPage", "100");
       const response = await fetch(url, {
@@ -451,7 +457,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
       // Rotate through provider pages daily so fresh records are discovered.
       const utcDay = Math.floor(now.getTime() / 86400000);
       const marketIndex = COUNTRIES.findIndex((market) => market.code === task.market.code);
-      const facetIndex = CATEGORY_FACETS.indexOf(task.facet);
+      const facetIndex = task.facet === "country" ? CATEGORY_FACETS.length : CATEGORY_FACETS.indexOf(task.facet);
       const page = selectYubHubPage(totalPages, utcDay, marketIndex, facetIndex, pageOffset);
       if (page === 1 || totalPages <= 1) {
         fetched += pageOneJobs.length;
