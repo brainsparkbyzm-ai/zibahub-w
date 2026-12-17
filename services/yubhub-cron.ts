@@ -27,6 +27,7 @@ export async function runYubHubCron(
       searches: result.searches,
       detailFetches: result.detailFetches,
       detailFailures: result.detailFailures,
+      listDetailHits: result.listDetailHits,
       countryStats: result.countryStats,
     });
 
