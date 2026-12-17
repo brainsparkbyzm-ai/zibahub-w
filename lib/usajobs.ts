@@ -69,7 +69,7 @@ function safeUsajobsUrl(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 2048) return null;
   try {
     const url = new URL(value.trim());
-    if (url.protocol !== "https:" || !url.hostname.endsWith("usajobs.gov") || url.username || url.password) return null;
+    if (url.protocol !== "https:" || !["usajobs.gov", "www.usajobs.gov"].includes(url.hostname.toLowerCase()) || url.username || url.password) return null;
     return url.toString();
   } catch {
     return null;
@@ -112,7 +112,7 @@ function mapLocation(descriptor: RecordValue) {
   const locations = Array.isArray(descriptor.PositionLocation) ? descriptor.PositionLocation : [];
   const first = record(locations[0]);
   const country = clean(first.CountryCode, 80).toLowerCase();
-  if (country && country !== "united states" && country !== "us" && country !== "usa") {
+  if (!country || (country !== "united states" && country !== "us" && country !== "usa")) {
     return null;
   }
   const region = clean(first.CountrySubDivisionCode, 100) || null;
