@@ -8,7 +8,7 @@ test("matches only known skilled-trade job titles", () => {
   assert.equal(matchUsajobsTradeSlug("Pipefitter"), "plumber");
   assert.equal(matchUsajobsTradeSlug("Heavy Equipment Operator"), "heavy-equipment");
   assert.equal(matchUsajobsTradeSlug("Administrative Officer"), null);
-  assert.equal(matchUsajobsTradeSlug("Maintenance and Electrician Supervisor"), null);
+  assert.equal(matchUsajobsTradeSlug("Electrician Maintenance Mechanic"), null);
 });
 
 test("maps a full, current, public USAJOBS opening with exact source and application links", () => {
