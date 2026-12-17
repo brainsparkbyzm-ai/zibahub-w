@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/session";
 import { db } from "@/lib/db";
 import { publishedTrades } from "@/services/content";
 import { JobForm } from "@/features/jobs/JobForm";
+import { EmployerDocuments } from "@/components/workspaces/EmployerDocuments";
 
 export default async function EditJobPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -10,6 +11,7 @@ export default async function EditJobPage({ params }: { params: Promise<{ id: st
   const job = await db.job.findFirst({ where: { id, company: { ownerId: user?.id || "" } } });
   if (!job) notFound();
   const trades = await publishedTrades();
+  const documents = await db.employerDocument.findMany({ where: { jobId: job.id }, orderBy: { createdAt: "desc" }, select: { id: true, title: true, category: true, originalName: true, sizeBytes: true, createdAt: true } });
   return (
     <div>
       <h1 className="page-title">Edit job</h1>
@@ -20,6 +22,8 @@ export default async function EditJobPage({ params }: { params: Promise<{ id: st
         requirements: job.requirements || "", benefits: job.benefits || "", locationType: job.locationType, applicationMethod: job.applicationMethod,
         applicationTarget: job.applicationTarget || "", tier: job.tier,
       }} />
+      <EmployerDocuments documents={documents} jobId={job.id} />
+      <p>Current status: <strong>{job.status}</strong> · Visibility: <strong>{job.tier}</strong>. To upgrade a published job, visit <a href="/employer/billing">Billing</a>.</p>
       <form action={`/api/employer/jobs/${job.id}/status`} method="post" style={{ display: "flex", gap: 8, marginTop: 12 }}>
         <button className="btn-line" name="status" value="PAUSED" type="submit">Pause</button>
         <button className="btn-line" name="status" value="CLOSED" type="submit">Close</button>

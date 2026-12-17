@@ -17,7 +17,7 @@ export default async function PricingPage() {
         <div className="jobs-hero-copy">
           <p className="kicker jobs-kicker">ZibaHub · Employer plans</p>
           <h1 className="page-title">Straightforward pricing for skilled-trade hiring</h1>
-          <p className="jobs-intro">Start with a free job submission. When your company profile is approved and your vacancy is published, you can choose a one-time visibility upgrade for that job.</p>
+          <p className="jobs-intro">Create a company listing with a one-time fee. Standard job posts are free for a listed company; Featured and Premium are optional one-time upgrades.</p>
         </div>
       </header>
 
@@ -40,7 +40,7 @@ export default async function PricingPage() {
           <ul>
             <li>Applied to a selected job</li>
             <li>One-time checkout, not a recurring subscription</li>
-            <li>Upgrade after company approval and job publication</li>
+            <li>Upgrade any active job after company listing payment</li>
           </ul>
           <Link className="btn btn-ghost" href="/sign-up">Create employer account</Link>
         </article>
@@ -51,7 +51,7 @@ export default async function PricingPage() {
           <ul>
             <li>Applied to a selected job</li>
             <li>One-time checkout, not a recurring subscription</li>
-            <li>Upgrade after company approval and job publication</li>
+            <li>Upgrade any active job after company listing payment</li>
           </ul>
           <Link className="btn btn-amber" href="/sign-up">Get started</Link>
         </article>
@@ -62,8 +62,8 @@ export default async function PricingPage() {
         <ol>
           <li>Create an employer account and submit your company profile.</li>
           <li>Submit a genuine vacancy with accurate role, location and application details.</li>
-          <li>Wait for the company profile and job to be approved and published.</li>
-          <li>Choose Featured or Premium from your employer billing area and complete secure checkout.</li>
+          <li>Company page and all valid pending jobs publish automatically when payment is confirmed.</li>
+          <li>Choose Featured or Premium from your employer billing area and complete secure checkout. Stripe confirmation applies the promotion automatically.</li>
         </ol>
         <p>Prices are loaded from ZibaHub's current site settings and may change. The amount and currency shown at checkout are the amounts submitted for payment. A payment is only marked successful after confirmation from the payment provider.</p>
         <p><Link href="/for-employers">Employer information</Link> · <Link href="/employer/billing">Existing employer? Manage billing</Link></p>

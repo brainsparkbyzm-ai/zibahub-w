@@ -1,24 +1,18 @@
 import { ApiForm } from "@/components/forms/ApiForm";
 import { pageMeta } from "@/lib/seo";
-
 export const metadata = { ...pageMeta({ title: "Create account", description: "Create a ZibaHub candidate or employer account.", path: "/sign-up" }), robots: { index: false, follow: true } };
-
-export default async function SignUpPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const params = await searchParams;
-  const requested = Array.isArray(params.role) ? params.role[0] : params.role;
-  const defaultRole = requested === "EMPLOYER" ? "EMPLOYER" : "USER";
+export default function SignUpPage() {
   return (
     <div className="shell page" style={{ maxWidth: 680 }}>
-      <h1 className="page-title">{defaultRole === "EMPLOYER" ? "Create employer account" : "Create candidate account"}</h1>
-      <p>One account per email. If you already started registration, sign in with the same password to resume verification instead of creating another account.</p>
+      <h1 className="page-title">Create account</h1>
       <ApiForm action="/api/auth/register" submitLabel="Create account">
-        <label>Full name<input name="name" required minLength={2} autoComplete="name" /></label>
-        <label>Email<input name="email" type="email" required autoComplete="email" /></label>
-        <label>Password<input name="password" type="password" required minLength={10} autoComplete="new-password" /></label>
-        <label>Account type<select name="role" defaultValue={defaultRole}><option value="USER">Candidate — find and apply for jobs</option><option value="EMPLOYER">Employer — list company and jobs</option></select></label>
-        {defaultRole === "EMPLOYER" ? <label>Company name<input name="companyName" required minLength={2} autoComplete="organization" /></label> : null}
+        <label>Name<input name="name" required minLength={2} /></label>
+        <label>Email<input name="email" type="email" required /></label>
+        <label>Password<input name="password" type="password" required minLength={10} /></label>
+        <label>Account<select name="role" defaultValue="USER"><option value="USER">Candidate</option><option value="EMPLOYER">Employer</option></select></label>
+        <label>Company name, if hiring<input name="companyName" /></label>
       </ApiForm>
-      <p>Password needs at least 10 characters, including a letter and a number. Already registered? <a href="/sign-in">Sign in</a>.</p>
+      <p>Password needs 10 characters, a letter, and a number. Admin accounts are not created from this form.</p>
     </div>
   );
 }
