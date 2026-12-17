@@ -541,6 +541,7 @@ const admin = await prisma.user.create({
     passwordHash: await bcrypt.hash(smokePassword, 10),
     role: "ADMIN",
     status: "ACTIVE",
+    emailVerifiedAt: new Date(),
   },
 });
 smokeAccounts.push(admin.id);
