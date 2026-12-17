@@ -15,6 +15,7 @@
 
 :root {
   color-scheme: light;
+  --font-display: Georgia, "Times New Roman", serif;
 
   /* Exact Core Palette */
   --zh-bg: #F7F5EF;
