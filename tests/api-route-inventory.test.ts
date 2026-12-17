@@ -32,6 +32,8 @@ const EXPECTED_API_ROUTES = [
   "employer/applications/[id]/route.ts",
   "employer/candidates/route.ts",
   "employer/company/route.ts",
+  "employer/documents/[id]/route.ts",
+  "employer/documents/route.ts",
   "employer/jobs/[id]/route.ts",
   "employer/jobs/[id]/status/route.ts",
   "employer/jobs/route.ts",
@@ -81,6 +83,7 @@ test("employer company and job edits enforce per-account write limits", () => {
   assert.match(jobEditRoute, /rateLimit\(\x60employer:job-edit:\x24\{user\.id\}\x60, 20, 60 \* 60 \* 1000\)/);
 });
 
+// Employer document handlers require an authenticated employer/admin and enforce company ownership.
 const REQUIRED_ROUTE_GUARDS: Record<string, RegExp> = {
   "admin/route.ts": /requireRole\(\["ADMIN"\]\)/,
   "admin/system-check/route.ts": /requireRole\(\["ADMIN"\]\)/,
@@ -102,6 +105,8 @@ const REQUIRED_ROUTE_GUARDS: Record<string, RegExp> = {
   "employer/applications/[id]/route.ts": /requireRole\(\["EMPLOYER"\]\)/,
   "employer/candidates/route.ts": /requireRole\(\["EMPLOYER"\]\)/,
   "employer/company/route.ts": /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/,
+  "employer/documents/[id]/route.ts": /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/,
+  "employer/documents/route.ts": /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/,
   "employer/jobs/[id]/route.ts": /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/,
   "employer/jobs/[id]/status/route.ts": /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/,
   "employer/jobs/route.ts": /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/,
@@ -130,7 +135,7 @@ const PUBLIC_ROUTE_CONTROLS: Record<string, RegExp[]> = {
   "webhooks/stripe/route.ts": [/stripe\.webhooks\.constructEvent/],
 };
 
-test("all 43 routes have an explicit authorization or public-abuse-control classification", () => {
+test("all API routes have an explicit authorization or public-abuse-control classification", () => {
   const classifiedRoutes = [...Object.keys(REQUIRED_ROUTE_GUARDS), ...Object.keys(PUBLIC_ROUTE_CONTROLS)].sort();
   assert.deepEqual(classifiedRoutes, [...EXPECTED_API_ROUTES].sort(), "Every route must have exactly one security classification.");
 });

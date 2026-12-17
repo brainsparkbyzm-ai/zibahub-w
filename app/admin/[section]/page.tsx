@@ -106,7 +106,7 @@ export default async function AdminSection({ params }: { params: Promise<{ secti
   }
   if (section === "settings") {
     const pricing = await getJobPricing();
-    return <Section title="Site settings"><ApiForm action="/api/admin" submitLabel="Save pricing"><input type="hidden" name="action" value="pricing" /><label>Currency<input name="currency" defaultValue={pricing.currency} /></label><label>Featured cents<input name="FEATURED" type="number" defaultValue={pricing.FEATURED} /></label><label>Premium cents<input name="PREMIUM" type="number" defaultValue={pricing.PREMIUM} /></label></ApiForm><p>Free listings stay at 0. Do not put secret keys in these fields.</p></Section>;
+    return <Section title="Site settings"><ApiForm action="/api/admin" submitLabel="Save pricing"><input type="hidden" name="action" value="pricing" /><label>Currency<input name="currency" defaultValue={pricing.currency} /></label><label>Company listing cents<input name="COMPANY" type="number" min="1" defaultValue={pricing.COMPANY} /></label><label>Featured cents<input name="FEATURED" type="number" defaultValue={pricing.FEATURED} /></label><label>Premium cents<input name="PREMIUM" type="number" defaultValue={pricing.PREMIUM} /></label></ApiForm><p>Company listing is paid once. Standard job posts are free after company activation. Featured and Premium are optional one-time job promotions. Do not put secret keys in these fields.</p></Section>;
   }
   if (section === "audit") {
     const rows = await db.auditLog.findMany({ include: { actor: true }, orderBy: { createdAt: "desc" }, take: 100 });

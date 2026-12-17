@@ -4,11 +4,18 @@ import { db } from "@/lib/db";
 export type JobPricing = {
   currency: string;
   FREE: number;
+  COMPANY: number;
   FEATURED: number;
   PREMIUM: number;
 };
 
-export const defaultPricing: JobPricing = { currency: "USD", FREE: 0, FEATURED: 14900, PREMIUM: 29900 };
+export const defaultPricing: JobPricing = {
+  currency: "USD",
+  FREE: 0,
+  COMPANY: 4900,
+  FEATURED: 14900,
+  PREMIUM: 29900,
+};
 
 export async function getJobPricing(): Promise<JobPricing> {
   const row = await db.siteSetting.findUnique({ where: { key: "job_pricing" } });
@@ -17,6 +24,7 @@ export async function getJobPricing(): Promise<JobPricing> {
   return {
     currency: typeof value.currency === "string" ? value.currency : defaultPricing.currency,
     FREE: Number(value.FREE ?? 0),
+    COMPANY: Number(value.COMPANY ?? defaultPricing.COMPANY),
     FEATURED: Number(value.FEATURED ?? defaultPricing.FEATURED),
     PREMIUM: Number(value.PREMIUM ?? defaultPricing.PREMIUM),
   };

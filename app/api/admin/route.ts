@@ -76,12 +76,13 @@ export async function POST(request: Request) {
     }
     if (action === "pricing") {
       const currency = String(body.currency || "USD").trim().toUpperCase();
+      const company = Number(body.COMPANY);
       const featured = Number(body.FEATURED);
       const premium = Number(body.PREMIUM);
-      if (!/^[A-Z]{3}$/.test(currency) || !Number.isSafeInteger(featured) || featured <= 0 || !Number.isSafeInteger(premium) || premium <= featured) {
-        throw new AppError(400, "invalid_pricing", "Use a valid three-letter currency and positive integer prices; Premium must be higher than Featured.");
+      if (!/^[A-Z]{3}$/.test(currency) || !Number.isSafeInteger(company) || company <= 0 || !Number.isSafeInteger(featured) || featured <= 0 || !Number.isSafeInteger(premium) || premium <= featured) {
+        throw new AppError(400, "invalid_pricing", "Use a valid currency and positive integer company, Featured and Premium prices; Premium must be higher than Featured.");
       }
-      await saveSetting(actor.id, "job_pricing", { currency, FREE: 0, FEATURED: featured, PREMIUM: premium });
+      await saveSetting(actor.id, "job_pricing", { currency, FREE: 0, COMPANY: company, FEATURED: featured, PREMIUM: premium });
       return ok(request, { message: "Pricing saved." }, "/admin/settings");
     }
     if (action === "setting") {

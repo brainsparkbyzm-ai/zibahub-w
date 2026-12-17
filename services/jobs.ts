@@ -130,6 +130,8 @@ export function dollarsToCents(value?: number) {
 }
 
 export async function createEmployerJob(ownerId: string, input: z.infer<typeof jobSchema>) {
+  const owner = await db.user.findUnique({ where: { id: ownerId }, select: { emailVerifiedAt: true } });
+  if (!owner?.emailVerifiedAt) throw new AppError(403, "email_unverified", "Verify your email before posting jobs.");
   const company = await db.company.findUnique({ where: { ownerId } });
   if (!company) throw new AppError(400, "company_required", "Create a company profile before posting a job.");
   if (company.status === "REJECTED" || company.status === "ARCHIVED") {
@@ -160,7 +162,7 @@ export async function createEmployerJob(ownerId: string, input: z.infer<typeof j
       expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
       tier: "FREE",
       isApprenticeship: Boolean(input.isApprenticeship) || input.employmentType === "APPRENTICESHIP",
-      status: "PENDING",
+      status: company.status === "PUBLISHED" ? "ACTIVE" : "PENDING",
     },
   });
   await audit(ownerId, "job.create", "Job", job.id, { tier: job.tier });
@@ -168,7 +170,7 @@ export async function createEmployerJob(ownerId: string, input: z.infer<typeof j
 }
 
 export async function updateEmployerJob(ownerId: string, jobId: string, input: z.infer<typeof jobSchema>) {
-  const job = await db.job.findFirst({ where: { id: jobId, company: { ownerId } } });
+  const job = await db.job.findFirst({ where: { id: jobId, company: { ownerId } }, include: { company: { select: { status: true } } } });
   if (!job) throw new AppError(404, "not_found", "Job not found.");
   if (job.status === "CLOSED") throw new AppError(400, "closed", "Closed jobs cannot be edited. Post a new listing.");
   return db.job.update({
@@ -199,9 +201,12 @@ export async function updateEmployerJob(ownerId: string, jobId: string, input: z
   });
 }
 
-export async function setEmployerJobStatus(ownerId: string, jobId: string, status: "PAUSED" | "CLOSED" | "PENDING") {
-  const job = await db.job.findFirst({ where: { id: jobId, company: { ownerId } } });
+export async function setEmployerJobStatus(ownerId: string, jobId: string, status: "PAUSED" | "CLOSED" | "PENDING" | "ACTIVE") {
+  const job = await db.job.findFirst({ where: { id: jobId, company: { ownerId } }, include: { company: { select: { status: true } } } });
   if (!job) throw new AppError(404, "not_found", "Job not found.");
+  if (status === "ACTIVE" && (job.status !== "PAUSED" || job.company?.status !== "PUBLISHED")) {
+    throw new AppError(403, "job_not_resumable", "Only a paused job on an active company listing can be resumed by its employer.");
+  }
   return db.job.update({ where: { id: job.id }, data: { status } });
 }
 

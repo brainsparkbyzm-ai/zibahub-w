@@ -17,7 +17,7 @@ async function createAccount(role, marker, suffix) {
       passwordHash: "ci-only-not-a-real-password",
       name: `CI ${role} ${suffix}`,
       role,
-      emailVerifiedAt: role === "USER" ? new Date() : null,
+      emailVerifiedAt: role === "USER" || role === "EMPLOYER" ? new Date() : null,
     },
   });
   userIds.push(user.id);

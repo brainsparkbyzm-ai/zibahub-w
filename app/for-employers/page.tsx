@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Hire Skilled Tradespeople | Employer Recruitment",
-  description: "Create a ZibaHub employer profile and submit electrician, HVAC, plumbing, welding and construction vacancies for review.",
+export const metadata = pageMeta({
+  title: "Hire Skilled Tradespeople | Employer Recruitment",
+  description: "List your company, publish skilled-trade job vacancies and upload business certificates on ZibaHub.",
   path: "/for-employers",
 });
 
@@ -10,55 +11,26 @@ export default function ForEmployersPage() {
   return (
     <main className="shell page">
       <h1 className="page-title">Hire skilled tradespeople with ZibaHub</h1>
-      <p>
-        ZibaHub is building a focused careers platform for employers hiring across
-        electrical, HVAC, plumbing, welding, construction, maintenance and related trades.
-        Set up your company profile and submit genuine vacancies for review.
-      </p>
-
-      <section className="card" aria-labelledby="employer-start">
-        <h2 id="employer-start">Get your company started</h2>
+      <p>Create one employer account to publish your company page, post standard vacancies and manage candidates across electrical, HVAC, plumbing, welding, construction and related trades.</p>
+      <section className="card">
+        <h2>Start hiring in a few steps</h2>
         <ol>
-          <li>Create an employer account and provide your company details.</li>
-          <li>Complete your company profile with your website, location and hiring information.</li>
-          <li>Submit a vacancy with a clear role, trade, location, pay details where available and a working application route.</li>
-          <li>Company profiles and vacancies may require moderation before they appear publicly.</li>
+          <li>Create a separate employer account and verify its email address.</li>
+          <li>Complete your company profile and upload optional certificates, licences, insurance or registration papers.</li>
+          <li>Pay the one-time company listing fee through secure checkout.</li>
+          <li>Your company page and valid pending jobs publish automatically after payment confirmation. No manual approval queue.</li>
+          <li>Post standard jobs for free. Choose Featured or Premium for individual vacancies when extra visibility is useful.</li>
         </ol>
-        <p>
-          <Link className="btn btn-amber" href="/sign-up">Create employer account</Link>
-          {" "}
-          <Link href="/employer/profile">Already registered? Complete company profile</Link>
-        </p>
+        <p><Link className="btn btn-amber" href="/post-job">Get started</Link> <Link href="/pricing">View employer pricing</Link></p>
       </section>
-
-      <section aria-labelledby="employer-why">
-        <h2 id="employer-why">Built around skilled-trade hiring</h2>
-        <ul>
-          <li>Trade-focused categories for roles such as electrician, HVAC technician, plumber and welder.</li>
-          <li>Company profile fields for website, location, company size and description.</li>
-          <li>Job submission through an employer account, with a review step before public publication.</li>
-          <li>Public employer and vacancy pages to help candidates understand the opportunity.</li>
-        </ul>
-      </section>
-
-      <section aria-labelledby="employer-quality">
-        <h2 id="employer-quality">What to include in a strong vacancy</h2>
+      <section>
+        <h2>What to include in a strong vacancy</h2>
         <ul>
           <li>Exact trade, job title, work location and employment type.</li>
           <li>Required experience, licences, tickets or certifications for that jurisdiction.</li>
           <li>Pay range and pay period where possible, plus hours, overtime and travel expectations.</li>
           <li>Clear responsibilities, safety expectations and a working application destination.</li>
         </ul>
-      </section>
-
-      <section aria-labelledby="employer-membership">
-        <h2 id="employer-membership">Recruitment packages</h2>
-        <p>
-          Start with a free job submission. Featured and Premium visibility upgrades are
-          available as one-time payments for eligible published jobs. See the current
-          configured prices and how approval works on our public pricing page.
-        </p>
-        <p><Link href="/pricing">View employer pricing</Link> · <Link href="/sign-up">Start employer registration</Link></p>
       </section>
     </main>
   );

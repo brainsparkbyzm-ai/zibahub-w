@@ -10,10 +10,10 @@ export async function POST(request: Request) {
     if (!parsed.success) return Response.json({ ok: false, error: { message: parsed.error.issues[0]?.message || "Check the form." } }, { status: 400 });
     const result = await registerUser(parsed.data, { ip: clientIp(request), userAgent: request.headers.get("user-agent") });
     const message = result.email.sent
-      ? "Account created. Check your email to verify it."
-      : process.env.NODE_ENV === "development"
-        ? "Account created. Email is not configured. Development verification link: " + result.email.devLink
-        : "Account created. Email delivery is unavailable. Please contact support to verify your account.";
-    return ok(request, { message }, result.email.sent ? "/dashboard" : undefined);
+      ? "Verification code sent. Enter the six-digit code to activate your account."
+      : result.email.reason === "send_failed"
+        ? "Your account is saved, but email delivery failed. Use resend after email service is restored."
+        : "Email delivery is unavailable because SMTP is not configured. Your account is saved; sign in to request a fresh verification code after email delivery is restored.";
+    return ok(request, { message, reused: result.reused }, "/verify-email");
   } catch (error) { return fail(error); }
 }
