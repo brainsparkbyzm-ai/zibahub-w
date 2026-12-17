@@ -12,16 +12,19 @@ export const metadata = {
 };
 
 const swatches = [
-  ["Teal 900", "#0B4F4A"], ["Teal 700", "#0F766E"], ["Teal 600", "#0D9488"],
-  ["Teal 50", "#F0FDFA"], ["Amber 500", "#F59E0B"], ["Amber 700", "#B45309"],
-  ["Ink", "#1F2937"], ["Muted", "#64748B"], ["Canvas", "#F1F5F9"], ["Border", "#E2E8F0"],
+  ["Off-White", "#F7F5EF"],
+  ["Sage Green", "#9CAF88"],
+  ["Tomato Red", "#E8412C"],
+  ["Dark Text", "#20231F"],
+  ["Muted Text", "#646A60"],
+  ["White", "#FFFFFF"],
 ];
 
 export default function DesignSystemPage() {
   return (
     <div className="zh-design-page">
       <header className="zh-design-hero">
-        <Badge tone="amber">Phase 1 · UI reference</Badge>
+        <Badge>Editorial design system</Badge>
         <h1>ZibaHub design system</h1>
         <p>One accessible interface language for job seekers, apprentices and employers.</p>
         <p>Skilled trades. Brighter futures.</p>
@@ -32,8 +35,8 @@ export default function DesignSystemPage() {
         <div className="zh-token-grid">
           {swatches.map(([name, color]) => (
             <div className="zh-token-swatch" key={name}>
-              <span style={{ color: color === "#F1F5F9" || color === "#F0FDFA" || color === "#E2E8F0" ? "#1F2937" : color }}>{name}</span>
-              <div style={{ height: 34, borderRadius: 8, background: color, border: "1px solid rgba(15,23,42,.08)" }} />
+              <span>{name}</span>
+              <div style={{ height: 34, borderRadius: 8, background: color, border: "1px solid rgba(23,26,22,.12)" }} />
               <code>{color}</code>
             </div>
           ))}
@@ -108,7 +111,7 @@ export default function DesignSystemPage() {
             <label>Job title<input aria-label="Job title example" placeholder="e.g. Electrician" readOnly /></label>
             <label>Location<select aria-label="Location example" defaultValue="" disabled><option value="">Choose a market</option></select></label>
           </div>
-          <p>Inputs are 48px high, have visible labels, and use a teal focus ring when keyboard users navigate the live interface.</p>
+          <p>Inputs are 46px high, have visible labels, and use a high-contrast focus ring when keyboard users navigate the live interface.</p>
         </Card>
       </section>
     </div>
