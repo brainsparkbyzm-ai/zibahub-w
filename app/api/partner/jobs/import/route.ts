@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
-import { fail, readBody } from "@/lib/http";
+import { fail, readTextBody } from "@/lib/http";
 import { requirePartnerApiClient } from "@/lib/partner-api";
 import { jobFingerprint } from "@/lib/job-fingerprint";
 import { sourceUrlIdentity } from "@/lib/source-url-identity";
@@ -92,7 +92,19 @@ function toCents(value: number | undefined) {
 export async function POST(request: Request) {
   try {
     const client = await requirePartnerApiClient(request, "jobs:write");
-    const parsed = importBatchSchema.safeParse(await readBody(request));
+    if (!(request.headers.get("content-type") || "").toLowerCase().includes("application/json")) {
+      throw new AppError(415, "unsupported_content_type", "Partner imports must use application/json.");
+    }
+    let requestBody: unknown;
+    try {
+      requestBody = JSON.parse(await readTextBody(request));
+    } catch {
+      throw new AppError(400, "invalid_body", "The submitted partner JSON is invalid.");
+    }
+    if (!requestBody || typeof requestBody !== "object" || Array.isArray(requestBody)) {
+      throw new AppError(400, "invalid_body", "A JSON object is required.");
+    }
+    const parsed = importBatchSchema.safeParse(requestBody);
     if (!parsed.success) {
       throw new AppError(400, "invalid_partner_job_batch", parsed.error.issues[0]?.message || "Check the submitted job batch.");
     }
