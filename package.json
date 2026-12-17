@@ -14,7 +14,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
-    "test": "tsx --test tests/security-hardening.test.ts tests/api-route-inventory.test.ts tests/ssrf.test.ts tests/security-integration.test.ts tests/support-validation.test.ts tests/http-body.test.ts tests/job-indexability.test.ts tests/job-scope.test.ts tests/job-fingerprint.test.ts tests/yubhub-sector.test.ts tests/yubhub-page.test.ts tests/source-url-identity.test.ts tests/email-config.test.ts tests/job-feed-api.test.ts tests/usajobs-feed.test.ts",
+    "test": "tsx --test tests/security-hardening.test.ts tests/api-route-inventory.test.ts tests/ssrf.test.ts tests/security-integration.test.ts tests/support-validation.test.ts tests/http-body.test.ts tests/job-indexability.test.ts tests/job-scope.test.ts tests/job-fingerprint.test.ts tests/yubhub-sector.test.ts tests/yubhub-page.test.ts tests/source-url-identity.test.ts tests/email-config.test.ts tests/job-feed-api.test.ts tests/usajobs-feed.test.ts tests/partner-job-import.test.ts",
     "test:load": "node scripts/security-load-test.mjs"
   },
   "prisma": {
