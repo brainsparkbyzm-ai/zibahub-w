@@ -479,10 +479,6 @@ body.zh-app :where(input:not([type="checkbox"]):not([type="radio"]):not([type="h
   transition: border-color var(--zh-motion), box-shadow var(--zh-motion), background-color var(--zh-motion);
 }
 
-:root[data-theme="dark"] body.zh-app :where(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) {
-  background-color: var(--zh-surface);
-}
-
 body.zh-app :where(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea):hover {
   border-color: var(--zh-ink);
 }
