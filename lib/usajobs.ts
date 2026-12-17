@@ -138,7 +138,7 @@ function mapLocation(descriptor: RecordValue) {
   if (city && region && city.toLowerCase() === region.toLowerCase()) city = null;
   if (!city && !region) return null;
   const locationText = `${rawCity} ${clean(descriptor.PositionLocationDisplay, 180)}`;
-  const locationType = /\bremote\b/i.test(locationText) ? "REMOTE" : /\bhybrid\b/i.test(locationText) ? "HYBRID" : "ON_SITE";
+  const locationType: UsajobsMappedJob["locationType"] = /\bremote\b/i.test(locationText) ? "REMOTE" : /\bhybrid\b/i.test(locationText) ? "HYBRID" : "ON_SITE";
   return { country: "United States" as const, city, region, locationType };
 }
 
