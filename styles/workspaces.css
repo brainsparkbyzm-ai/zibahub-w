@@ -1,0 +1,565 @@
+/* ==========================================================================
+   ZIBAHUB WORKSPACES — CANDIDATE, EMPLOYER & ADMIN CONSOLES
+   ========================================================================== */
+
+.zh-workspace-layout {
+  width: min(1400px, calc(100% - 40px));
+  min-width: 0;
+  margin: 0 auto;
+  padding: clamp(24px, 3vw, 38px) 0 72px;
+  display: grid;
+  grid-template-columns: minmax(225px, 260px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(18px, 2.4vw, 28px);
+  color: var(--zh-ink);
+}
+
+/* Sidebar Navigation */
+.zh-workspace-nav {
+  min-width: 0;
+  position: sticky;
+  top: 92px;
+  max-height: calc(100dvh - 112px);
+  overflow: hidden;
+  border: 1px solid var(--zh-border);
+  border-radius: var(--zh-radius-hero);
+  background: var(--zh-surface);
+  box-shadow: var(--zh-shadow-sm);
+}
+
+.zh-workspace-nav-head {
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid var(--zh-border);
+  background: var(--zh-sage);
+  color: #20231F;
+}
+
+.zh-workspace-nav-head > span {
+  display: block;
+  margin-bottom: 6px;
+  color: #20231F;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.zh-workspace-nav-head > strong {
+  display: block;
+  font-family: var(--font-display), Georgia, serif;
+  color: #20231F;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.zh-workspace-nav-head > p {
+  margin: 6px 0 0;
+  color: rgba(32, 35, 31, 0.8);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.zh-workspace-nav-desktop {
+  max-height: calc(100dvh - 255px);
+  padding: 14px 10px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.zh-workspace-nav-group + .zh-workspace-nav-group {
+  margin-top: 16px;
+}
+
+.zh-workspace-nav-group h3 {
+  margin: 0 10px 6px;
+  color: var(--zh-muted);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.zh-workspace-nav-link {
+  min-width: 0;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 2px 0;
+  padding: 8px 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--zh-muted);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.zh-workspace-nav-link:hover {
+  color: var(--zh-ink);
+  background: var(--zh-sage-soft);
+}
+
+.zh-workspace-nav-link.is-active {
+  border-color: var(--zh-tomato-border);
+  color: var(--zh-tomato);
+  background: var(--zh-tomato-tint);
+  font-weight: 700;
+}
+
+.zh-workspace-nav-current {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: var(--zh-radius-pill);
+  color: var(--zh-white);
+  background: var(--zh-tomato);
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.zh-workspace-nav-mobile {
+  display: none;
+}
+
+/* Workspace Main Content Panel */
+.zh-workspace-content {
+  min-width: 0;
+  width: 100%;
+  padding: clamp(20px, 2.6vw, 32px);
+  border: 1px solid var(--zh-border);
+  border-radius: var(--zh-radius-hero);
+  background: var(--zh-surface);
+  box-shadow: var(--zh-shadow-sm);
+}
+
+.zh-workspace-content > .shell.page,
+.zh-workspace-content > .shell {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.zh-workspace-content > :first-child {
+  min-width: 0;
+}
+
+.zh-workspace-content .page-title {
+  max-width: 26ch;
+  margin: 0 0 16px;
+  color: var(--zh-ink);
+  font-size: clamp(26px, 3vw, 36px);
+}
+
+.zh-workspace-content h2 {
+  margin: 24px 0 12px;
+  color: var(--zh-ink);
+  font-size: 20px;
+}
+
+.zh-workspace-content h3 {
+  color: var(--zh-ink);
+  font-weight: 700;
+}
+
+.zh-workspace-content p {
+  color: var(--zh-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.zh-workspace-content a:not(.btn):not(.btn-amber):not(.btn-line):not(.btn-ghost):not(.metric) {
+  color: var(--zh-tomato);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.zh-workspace-content a:not(.btn):not(.btn-amber):not(.btn-line):not(.btn-ghost):not(.metric):hover {
+  color: var(--zh-ink);
+}
+
+/* Workspace Metric Cards */
+.zh-workspace-content .metric {
+  min-width: 0;
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 18px;
+  border: 1px solid var(--zh-border);
+  border-radius: var(--zh-radius-card);
+  color: var(--zh-muted);
+  background: var(--zh-surface-alt);
+  font-size: 12.5px;
+  font-weight: 650;
+  text-decoration: none;
+  box-shadow: var(--zh-shadow-sm);
+}
+
+.zh-workspace-content a.metric:hover {
+  transform: translateY(-2px);
+  border-color: var(--zh-border-strong);
+  background: var(--zh-sage-soft);
+  box-shadow: var(--zh-shadow-md);
+}
+
+.zh-workspace-content .metric b {
+  font-family: var(--font-display), Georgia, serif;
+  color: var(--zh-ink);
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+/* Workspace Tables */
+.zh-workspace-content table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--zh-ink);
+  font-size: 13px;
+}
+
+.zh-workspace-content :not(.table-wrap) > table {
+  display: block;
+  overflow-x: auto;
+  border: 1px solid var(--zh-border);
+  border-radius: var(--zh-radius-card);
+  background: var(--zh-surface);
+}
+
+.zh-workspace-content table th {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--zh-border);
+  color: #20231F;
+  background: var(--zh-sage);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.zh-workspace-content table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--zh-border);
+  color: var(--zh-muted);
+  vertical-align: middle;
+  line-height: 1.48;
+}
+
+.zh-workspace-content table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.zh-workspace-content table tbody tr:hover td {
+  background: var(--zh-surface-alt);
+}
+
+.zh-workspace-content table td form {
+  min-width: 180px;
+  display: grid;
+  gap: 7px;
+}
+
+.zh-workspace-content table td select {
+  min-height: 38px;
+  font-size: 12px;
+}
+
+/* Workspace Forms */
+.zh-workspace-content form.card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+  padding: clamp(16px, 2.2vw, 24px);
+  background: var(--zh-surface-alt);
+}
+
+.zh-workspace-content form.card > p,
+.zh-workspace-content form.card > .notice,
+.zh-workspace-content form.card > .error-box,
+.zh-workspace-content form.card > button[type="submit"],
+.zh-workspace-content form.card > label:has(textarea) {
+  grid-column: 1 / -1;
+}
+
+.zh-workspace-content form:not(.card) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.zh-workspace-content form:not(.card) + :is(.empty, .card, .table-wrap, table) {
+  margin-top: 16px;
+}
+
+.zh-workspace-content article.card + article.card {
+  margin-top: 12px;
+}
+
+/* Analytics & Admin Overview Bars — Flat Sage / Tomato (No Gradients) */
+.zh-workspace-content .bars {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid var(--zh-border);
+  border-radius: var(--zh-radius-card);
+  background: var(--zh-surface-alt);
+}
+
+.zh-workspace-content .bars > div {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.zh-workspace-content .bars > div > span {
+  color: var(--zh-ink);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.zh-workspace-content .bar {
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--zh-radius-pill);
+  background: var(--zh-white);
+  border: 1px solid var(--zh-border);
+}
+
+.zh-workspace-content .bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--zh-tomato);
+}
+
+/* System Check Cards */
+.zh-admin-system-page > p {
+  color: var(--zh-muted);
+  font-size: 13.5px;
+}
+
+.zh-system-check {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.zh-system-check-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.zh-system-check-card {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+  border: 1px solid var(--zh-border);
+  border-radius: var(--zh-radius-card);
+  background: var(--zh-surface-alt);
+  box-shadow: var(--zh-shadow-sm);
+}
+
+.zh-system-check-label {
+  color: var(--zh-muted);
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.zh-system-check-card strong {
+  font-family: var(--font-display), Georgia, serif;
+  color: var(--zh-ink);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.zh-system-check-card small {
+  color: var(--zh-muted);
+  font-size: 12px;
+}
+
+.zh-system-check-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.zh-system-check-message {
+  color: var(--zh-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.zh-system-check-error {
+  color: var(--zh-tomato);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   WORKSPACE RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+
+@media (max-width: 1020px) {
+  .zh-workspace-layout {
+    width: min(100% - 28px, 900px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding-top: 20px;
+  }
+
+  .zh-workspace-nav {
+    position: relative;
+    top: auto;
+    max-height: none;
+  }
+
+  .zh-workspace-nav-desktop {
+    display: none;
+  }
+
+  .zh-workspace-nav-mobile {
+    display: block;
+    padding: 10px 14px 12px;
+  }
+
+  .zh-workspace-nav-mobile > summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--zh-ink);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .zh-workspace-nav-mobile > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .zh-workspace-nav-mobile > summary::after {
+    content: "+";
+    color: var(--zh-tomato);
+    font-size: 20px;
+  }
+
+  .zh-workspace-nav-mobile[open] > summary::after {
+    content: "−";
+  }
+
+  .zh-workspace-nav-mobile > summary b {
+    margin-left: auto;
+    color: var(--zh-tomato);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .zh-workspace-nav-mobile nav {
+    max-height: min(55dvh, 460px);
+    overflow-y: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--zh-border);
+  }
+
+  .zh-workspace-nav-mobile .zh-workspace-nav-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 8px;
+  }
+
+  .zh-workspace-nav-mobile .zh-workspace-nav-group h3 {
+    grid-column: 1 / -1;
+    margin-top: 8px;
+  }
+
+  .zh-workspace-nav-mobile .zh-workspace-nav-link {
+    min-height: 42px;
+    margin: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .zh-workspace-layout {
+    width: calc(100% - 20px);
+    padding: 14px 0 36px;
+    gap: 12px;
+  }
+
+  .zh-workspace-nav-head {
+    padding: 15px;
+  }
+
+  .zh-workspace-content {
+    padding: 16px 13px;
+  }
+
+  .zh-workspace-content .grid-2,
+  .zh-workspace-content .grid-3,
+  .zh-workspace-content .grid-4,
+  .zh-workspace-content .split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .zh-workspace-content .metric {
+    min-height: 88px;
+    padding: 13px;
+  }
+
+  .zh-workspace-content form.card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .zh-workspace-content form.card > * {
+    grid-column: 1;
+  }
+
+  .zh-system-check-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .zh-system-check-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .zh-system-check-actions > button {
+    width: 100%;
+  }
+
+  .zh-workspace-nav-mobile .zh-workspace-nav-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 400px) {
+  .zh-workspace-content .grid-2,
+  .zh-workspace-content .grid-3,
+  .zh-workspace-content .grid-4,
+  .zh-workspace-content .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -5,17 +5,22 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        paper: "#f4f0e8",
-        ink: "#1b1915",
-        amber: { DEFAULT: "#c45c12", deep: "#8a3d09" },
-        arc: "#0f6e78",
+        paper: "#F7F5EF",
+        ink: "#20231F",
+        muted: "#646A60",
+        sage: {
+          DEFAULT: "#9CAF88",
+        },
+        tomato: {
+          DEFAULT: "#E8412C",
+        },
       },
       fontFamily: {
-        display: ["var(--font-display)", "Georgia", "serif"],
-        sans: ["var(--font-sans)", "Segoe UI", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "Times New Roman", "serif"],
+        sans: ["var(--font-inter)", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        glass: "0 24px 60px rgba(48, 32, 12, 0.08), inset 0 1px 0 rgba(255,255,255,0.8)",
+        editorial: "0 2px 8px rgba(32, 35, 31, 0.05)",
       },
     },
   },

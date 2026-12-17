@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import { BottomTabBar } from "@/components/layout/BottomTabBar";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -21,6 +21,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
+const playfair = Playfair_Display({ subsets: ["latin"], weight: ["600", "700"], display: "swap", variable: "--font-display" });
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const organization = {
@@ -31,8 +32,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     description: brand.description,
   };
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={inter.variable + " zh-app"}>
+    <html lang="en" className={`${inter.variable} ${playfair.variable}`} suppressHydrationWarning>
+      <body className="zh-app">
         <a className="zh-skip-link" href="#main-content">Skip to main content</a>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} />
         <SiteHeader />

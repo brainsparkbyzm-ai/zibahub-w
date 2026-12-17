@@ -15,9 +15,7 @@ export function ThemeToggle() {
     } catch {
       saved = null;
     }
-    const initial: Theme = saved === "light" || saved === "dark"
-      ? saved
-      : window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    const initial: Theme = saved === "dark" ? "dark" : "light";
     setTheme(initial);
     document.documentElement.dataset.theme = initial;
   }, []);

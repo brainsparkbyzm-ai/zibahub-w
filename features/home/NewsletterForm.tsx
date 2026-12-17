@@ -22,7 +22,7 @@ export function NewsletterForm() {
   return (
     <form className="zh-news" onSubmit={onSubmit}>
       <div className="zh-news-icon" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#071A3D" strokeWidth="1.8"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 7 9-7" /></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 7 9-7" /></svg>
       </div>
       <div>
         <h2>Get Better Trade Career Insights</h2>
