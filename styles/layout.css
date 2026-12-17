@@ -407,28 +407,6 @@
   font-weight: 700;
 }
 
-.zh-theme-toggle {
-  width: 40px;
-  height: 40px;
-  display: inline-grid;
-  place-items: center;
-  border: 1px solid var(--zh-border);
-  border-radius: var(--zh-radius-control);
-  color: var(--zh-ink);
-  background: var(--zh-surface);
-  cursor: pointer;
-}
-
-.zh-theme-toggle:hover {
-  border-color: var(--zh-border-strong);
-  background: var(--zh-sage-soft);
-}
-
-.zh-theme-toggle svg {
-  width: 17px;
-  height: 17px;
-}
-
 /* Mobile Menu Trigger & Drawer */
 .zh-menu {
   display: none;
@@ -489,19 +467,6 @@
 .zh-drawer-market {
   padding-bottom: 12px;
   border-bottom: 1px solid var(--zh-border);
-}
-
-.zh-drawer-theme {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 8px;
-  padding: 6px 2px 0;
-  color: var(--zh-muted);
-  font-size: 13px;
-  font-weight: 650;
 }
 
 .zh-drawer-groups {
@@ -952,8 +917,7 @@
   .zh-header-actions .zh-tool span,
   .zh-header-actions .zh-signin,
   .zh-header-actions .zh-account-link,
-  .zh-header-actions .zh-post,
-  .zh-header-actions > .zh-theme-toggle {
+  .zh-header-actions .zh-post {
     display: none;
   }
 
