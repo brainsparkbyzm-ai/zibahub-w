@@ -133,7 +133,7 @@ const PUBLIC_ROUTE_CONTROLS: Record<string, RegExp[]> = {
   "jobs/[slug]/report/route.ts": [/rateLimit\(/, /reportSchema\.safeParse/],
   "jobs/route.ts": [/rateLimit\(/, /FILTER_KEYS/],
   "newsletter/route.ts": [/rateLimit\(/, /z\.object/],
-  "partner/jobs/route.ts": [/Authorization/, /rateLimit\(/, /redistributionAllowed:\s*true/],
+  "partner/jobs/route.ts": [/authorization/, /rateLimit\(/, /redistributionAllowed:\s*true/],
   "search/route.ts": [/rateLimit\(/, /globalSearch\(/],
   "support/route.ts": [/rateLimit\(/, /supportMessageSchema\.safeParse/],
   "webhooks/stripe/route.ts": [/stripe\.webhooks\.constructEvent/],
