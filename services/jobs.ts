@@ -6,7 +6,7 @@ import { audit } from "@/lib/audit";
 import { notify } from "@/lib/notifications";
 import { uniqueSlug } from "@/lib/format";
 import { pageNumber } from "@/lib/query";
-import { defaultTradeListingScope } from "@/lib/job-scope";
+import { defaultTradeListingScope, jobOriginScope } from "@/lib/job-scope";
 import { dispatchInstantAlerts } from "@/services/alerts";
 import type { z } from "zod";
 import { jobSchema } from "@/validation/content";
@@ -28,6 +28,11 @@ export async function listJobs(query: Record<string, string | undefined>) {
   const filters: Prisma.JobWhereInput[] = [activeWhere()];
   const defaultScope = defaultTradeListingScope(query);
   if (defaultScope) filters.push(defaultScope);
+  const originScope = jobOriginScope(query.origin);
+  if (originScope) filters.push(originScope);
+  if (query.source && ["JOOBLE", "YUBHUB", "USAJOBS", "PARTNER"].includes(query.source)) {
+    filters.push({ source: query.source });
+  }
   if (query.country) filters.push({ country: query.country });
   if (query.region) filters.push({ region: query.region });
   if (query.city) filters.push({ city: { contains: query.city, mode: "insensitive" } });
