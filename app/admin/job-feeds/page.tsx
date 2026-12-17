@@ -13,6 +13,8 @@ export default async function AdminJobFeedsPage() {
       status: true,
       expiresAt: true,
       lastUsedAt: true,
+      termsAcceptedAt: true,
+      rightsReference: true,
       createdAt: true,
     },
   });
@@ -22,6 +24,8 @@ export default async function AdminJobFeedsPage() {
     status: row.status as "ACTIVE" | "REVOKED",
     expiresAt: row.expiresAt.toISOString(),
     lastUsedAt: row.lastUsedAt?.toISOString() || null,
+    termsAcceptedAt: row.termsAcceptedAt?.toISOString() || null,
+    rightsReference: row.rightsReference,
     createdAt: row.createdAt.toISOString(),
   }));
 
