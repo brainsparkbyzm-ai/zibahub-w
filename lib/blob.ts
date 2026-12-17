@@ -17,6 +17,8 @@ export async function putPrivateDocument(pathname: string, body: Uint8Array, con
       authorization: `Bearer ${token}`,
       "x-vercel-blob-store-id": storeId,
       "x-api-version": "13",
+      "x-api-blob-request-id": randomToken(),
+      "x-api-blob-request-attempt": "0",
       "x-vercel-blob-access": "private",
       "x-content-type": contentType,
       "x-add-random-suffix": "1",
