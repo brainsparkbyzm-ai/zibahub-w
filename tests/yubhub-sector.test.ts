@@ -24,3 +24,11 @@ test("rejects vague or unrelated titles and unsupported facets", () => {
   assert.equal(matchYubHubSectorTitle("Software Engineer", "engineering"), null);
   assert.equal(matchYubHubSectorTitle("Retail Store Manager", "skilled-trades"), null);
 });
+
+test("classifies only supported sectors from the broad country facet", () => {
+  assert.equal(matchYubHubSectorTitle("Hotel Front Desk Receptionist", "country"), "hotels");
+  assert.equal(matchYubHubSectorTitle("CNC Machinist", "country"), "manufacturing");
+  assert.equal(matchYubHubSectorTitle("Warehouse Forklift Operator", "country"), "warehousing");
+  assert.equal(matchYubHubSectorTitle("Senior Account Executive", "country"), null);
+  assert.equal(matchYubHubSectorTitle("Software Engineer", "country"), null);
+});
