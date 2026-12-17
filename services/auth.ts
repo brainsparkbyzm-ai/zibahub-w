@@ -203,6 +203,7 @@ export async function verifyEmail(token: string) {
 }
 
 export async function verifyEmailCode(userId: string, code: string) {
+  await rateLimit("verify-code:" + hashToken(userId), 8, 15 * 60 * 1000);
   if (!/^\d{6}$/.test(code)) throw new AppError(400, "invalid_code", "Enter the six-digit code from your email.");
   const now = new Date();
   const row = await db.emailVerificationToken.findFirst({ where: { userId, tokenHash: hashToken(code), usedAt: null, expiresAt: { gt: now } }, select: { id: true } });
