@@ -26,6 +26,6 @@ export async function POST(request: Request) {
     const existing = await db.company.findUnique({ where: { ownerId: user.id } });
     if (existing) await db.company.update({ where: { id: existing.id }, data });
     else await db.company.create({ data: { ...data, ownerId: user.id, slug: uniqueSlug(parsed.data.name), status: "PENDING" } });
-    return ok(request, { message: "Company saved. Publishing still requires admin approval." }, "/employer/profile");
+    return ok(request, { message: "Company saved. Pay the one-time company listing fee to publish your page and any pending jobs automatically." }, "/employer/profile");
   } catch (error) { return fail(error); }
 }
