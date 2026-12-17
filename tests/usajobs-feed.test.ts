@@ -19,7 +19,7 @@ test("maps a full, current, public USAJOBS opening with exact source and applica
       PositionID: "ABC-123",
       PositionTitle: "Electrician",
       PositionURI: "https://www.usajobs.gov/GetJob/ViewDetails/12345",
-      ApplyURI: ["https://www.usajobs.gov/GetJob/ViewDetails/12345?PostingChannelID=RESTAPI"],
+      ApplyURI: ["https://apply.agency.gov/jobs/ABC-123"],
       OrganizationName: "Department of Energy",
       PublicationStartDate: "2026-12-10T00:00:00Z",
       ApplicationCloseDate: "2026-12-30T23:59:00Z",
@@ -38,7 +38,7 @@ test("maps a full, current, public USAJOBS opening with exact source and applica
   assert.equal(result.salaryType, "ANNUAL");
   assert.equal(result.salaryMin, 5_500_000);
   assert.equal(result.salaryMax, 7_500_000);
-  assert.equal(result.applicationTarget.includes("PostingChannelID=RESTAPI"), true);
+  assert.equal(result.applicationTarget, "https://apply.agency.gov/jobs/ABC-123");
   assert.match(result.description, /Original announcement/);
 });
 
