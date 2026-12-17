@@ -21,8 +21,10 @@ const TRADES = [
 
 const MAX_SOURCE_RESPONSE_BYTES = 2 * 1024 * 1024;
 const MAX_JOBS_PER_PAGE = 50;
-const MAX_CANDIDATES_PER_MARKET = 250;
-const MAX_CANDIDATES_PER_RUN = 750;
+// Reserve a fair daily import allowance for each configured country. Jooble's
+// free country key permits up to 100 requests/day; 14 searches × 7 pages = 98.
+const MAX_CANDIDATES_PER_MARKET = 100;
+const MAX_CANDIDATES_PER_RUN = 1_100;
 const RUN_BUDGET_MS = 240_000;
 
 const INDUSTRIES = [
@@ -109,6 +111,8 @@ function parseLocation(value?: string, country?: string) {
     "United States": ["united states", "usa", "us"],
     "United Kingdom": ["united kingdom", "uk", "great britain"],
     Canada: ["canada"],
+    Australia: ["australia", "au"],
+    "New Zealand": ["new zealand", "nz"],
     Germany: ["germany", "deutschland"],
     France: ["france"],
     Netherlands: ["netherlands", "the netherlands"],
@@ -144,6 +148,8 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     { country: "United States", host: "jooble.org", key: process.env.JOOBLE_API_KEY, currency: "USD" },
     { country: "United Kingdom", host: "uk.jooble.org", key: process.env.JOOBLE_UK_API_KEY, currency: "GBP" },
     { country: "Canada", host: "ca.jooble.org", key: process.env.JOOBLE_CA_API_KEY, currency: "CAD" },
+    { country: "Australia", host: "au.jooble.org", key: process.env.JOOBLE_AU_API_KEY, currency: "AUD" },
+    { country: "New Zealand", host: "nz.jooble.org", key: process.env.JOOBLE_NZ_API_KEY, currency: "NZD" },
     { country: "Germany", host: "de.jooble.org", key: process.env.JOOBLE_DE_API_KEY, currency: "EUR" },
     { country: "France", host: "fr.jooble.org", key: process.env.JOOBLE_FR_API_KEY, currency: "EUR" },
     { country: "Netherlands", host: "nl.jooble.org", key: process.env.JOOBLE_NL_API_KEY, currency: "EUR" },
@@ -222,6 +228,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
     try {
       // Each country has its own Jooble key and daily quota. Keep each key below
       // the documented 100 requests/day: 14 searches × at most 7 pages = 98 calls.
+      // The per-market candidate cap also reserves capacity for later countries.
       for (let page = 1; page <= 7; page++) {
       if (Date.now() >= deadline || candidates.length >= MAX_CANDIDATES_PER_RUN) {
         budgetReached = true;
