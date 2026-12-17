@@ -22,9 +22,18 @@ The importer skips markets without a configured key. It does not try the US key 
 
 ## Other official sources
 
-- USAJOBS: request a separate API key and account email before enabling the federal-job adapter. Its search API requires both in request headers.
-- Canada Job Bank: request partner XML-feed access; there is no assumed public live API credential.
-- EURES: obtain the appropriate access and reuse permission before ingesting or republishing listings.
-- Adzuna: obtain app credentials and confirm commercial redistribution terms in writing before enabling.
+- **USAJOBS (USA federal jobs):** request a free API token through the official developer portal. Its published Public Data terms permit copying, adapting, publishing and commercial redistribution, subject to attribution, live announcement links, retrieval dates and non-affiliation rules. Filter this source to relevant skilled-trade occupations; it is not a replacement for private-sector coverage.
+- **Canada Job Bank:** its XML-feed network is an application-based partnership. Job-board eligibility includes an active Canadian Business Number, real Canadian vacancies posted directly by employers, and free seeker access; feed recipients must link applicants back to Job Bank. Apply before importing.
+- **Greenhouse, Lever and Ashby:** these ATS vendors expose public employer-specific job-board endpoints. Use them only for an employer board whose public endpoint/identifier is known, respect provider crawl limits, preserve the employer's canonical posting/application URL, and review each vendor's current terms before redistribution.
+- **Bundesagentur für Arbeit (Germany):** treat as a separate official API onboarding task; obtain and review its current API registration and reuse conditions before enabling.
+- **EURES / Adzuna:** request access and confirm the relevant content reuse, display and redistribution rights before importing or republishing.
+
+## ZibaHub partner API and syndication rules
+
+- POST /api/admin/job-feed-clients creates an outbound partner credential. The raw zh_live_ key is shown once; only its SHA-256 hash is stored. Restrict each key by country and revoke it with DELETE /api/admin/job-feed-clients.
+- GET /api/partner/jobs requires Authorization: Bearer <key>. It returns only active, unexpired, non-seed jobs with redistributionAllowed=true, and enforces each partner key's country allowlist.
+- Employer-owned jobs default to **not shared**. The employer may explicitly opt each job into approved partner feeds from the job form.
+- Jobs imported from Jooble/YubHub default to **not shareable**. Do not switch that flag on unless the provider's current licence or written permission allows onward distribution. A source URL and public visibility alone are not proof of redistribution rights.
+- Each partner must use the supplied source attribution, canonical ZibaHub job URL, employer/application destination and expiry. Do not republish candidate data, private employer documents, or internal company records.
 
 Do not scrape restricted sites, invent vacancies, or publish expired or unverifiable listings to meet a target count.
