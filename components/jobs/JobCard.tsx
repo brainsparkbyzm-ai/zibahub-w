@@ -39,7 +39,15 @@ export function JobCard({ job }: { job: JobCardData }) {
             </span>
           ) : isFeatured ? <span className="badge arc">Featured</span> : null}
           {job.isSeed || job.company?.isSeed ? <SampleBadge /> : null}
-          {job.source === "YUBHUB" ? <a href="https://yubhub.co" target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: "var(--muted)", textDecoration: "underline" }}>Data by YubHub</a> : null}
+          {job.company ? (
+            <span className="zh-job-trade-tag">Employer on ZibaHub</span>
+          ) : job.source === "YUBHUB" ? (
+            <a href="https://yubhub.co" target="_blank" rel="noopener noreferrer" className="zh-job-trade-tag">Source: YubHub</a>
+          ) : job.source === "JOOBLE" ? (
+            <span className="zh-job-trade-tag">Source: Jooble</span>
+          ) : job.source ? (
+            <span className="zh-job-trade-tag">Source: {job.source}</span>
+          ) : null}
           <span className="zh-job-trade-tag">{job.trade?.name || "Skilled Trade"}</span>
           <span style={{ fontSize: 12, color: "var(--muted)" }}>
             {job.source === "YUBHUB" ? "Source updated" : "Posted"} {formatDate(job.postedAt)}
