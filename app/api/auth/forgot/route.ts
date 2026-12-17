@@ -8,11 +8,13 @@ export async function POST(request: Request) {
     const parsed = emailSchema.safeParse(body);
     if (!parsed.success) return Response.json({ ok: false, error: { message: "Enter a valid email." } }, { status: 400 });
     const result = await requestPasswordReset(parsed.data.email, clientIp(request));
-    const message = result.configured
+    const message = result.sent
       ? "If that account exists, a reset email was sent."
-      : process.env.NODE_ENV === "development"
-        ? "Email is not configured. Development reset link: " + (result.devLink || "account not found, no link issued.")
-        : "If that account exists, a reset email would be sent.";
+      : result.configured
+        ? "If that account exists, a reset email will be sent once email delivery is available."
+        : process.env.NODE_ENV === "development"
+          ? "Email is not configured. Development reset link: " + (result.devLink || "account not found, no link issued.")
+          : "If that account exists, a reset email can be sent once email delivery is configured.";
     return Response.json({ ok: true, message });
   } catch (error) { return fail(error); }
 }
