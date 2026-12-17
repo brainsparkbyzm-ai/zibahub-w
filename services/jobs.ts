@@ -170,7 +170,7 @@ export async function createEmployerJob(ownerId: string, input: z.infer<typeof j
 }
 
 export async function updateEmployerJob(ownerId: string, jobId: string, input: z.infer<typeof jobSchema>) {
-  const job = await db.job.findFirst({ where: { id: jobId, company: { ownerId } } });
+  const job = await db.job.findFirst({ where: { id: jobId, company: { ownerId } }, include: { company: { select: { status: true } } } });
   if (!job) throw new AppError(404, "not_found", "Job not found.");
   if (job.status === "CLOSED") throw new AppError(400, "closed", "Closed jobs cannot be edited. Post a new listing.");
   return db.job.update({
@@ -196,15 +196,16 @@ export async function updateEmployerJob(ownerId: string, jobId: string, input: z
       applicationTarget: input.applicationTarget || null,
       expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
       isApprenticeship: Boolean(input.isApprenticeship) || input.employmentType === "APPRENTICESHIP",
-      status: job.status === "REJECTED" ? "PENDING" : job.status,
+      status: job.status === "REJECTED" ? (job.company?.status === "PUBLISHED" ? "ACTIVE" : "PENDING") : job.status,
     },
   });
 }
 
 export async function setEmployerJobStatus(ownerId: string, jobId: string, status: "PAUSED" | "CLOSED" | "PENDING") {
-  const job = await db.job.findFirst({ where: { id: jobId, company: { ownerId } } });
+  const job = await db.job.findFirst({ where: { id: jobId, company: { ownerId } }, include: { company: { select: { status: true } } } });
   if (!job) throw new AppError(404, "not_found", "Job not found.");
-  return db.job.update({ where: { id: job.id }, data: { status } });
+  const nextStatus = status === "PENDING" && job.company?.status === "PUBLISHED" ? "ACTIVE" : status;
+  return db.job.update({ where: { id: job.id }, data: { status: nextStatus } });
 }
 
 export async function publishJob(actorId: string, jobId: string) {
