@@ -701,6 +701,8 @@ model JobFeedApiClient {
   expiresAt        DateTime
   lastUsedAt       DateTime?
   revokedAt        DateTime?
+  termsAcceptedAt  DateTime?
+  rightsReference  String?
   createdAt        DateTime               @default(now())
 
   @@index([status, expiresAt])
