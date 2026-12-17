@@ -18,7 +18,7 @@ ZibaHub keeps one API key per country. A key issued for one Jooble country domai
 
 Obtain each key from that market's official Jooble REST API registration page (for example, `https://uk.jooble.org/api/about` or `https://ca.jooble.org/api/about`). Store the key as a sensitive Vercel environment variable for Production and Preview as appropriate. Never commit API keys to Git.
 
-The importer skips markets without a configured key. It does not try the US key against another market. For each configured country key, one daily run makes at most 13 searches × 5 pages = 65 requests, below Jooble's documented 100 requests/day per country key. The actual number of imported jobs depends on current relevant listings, pagination results, freshness and duplicate filtering; this is not a guaranteed inventory count.
+The importer skips markets without a configured key. It does not try the US key against another market. For each configured country key, the importer runs 14 trade/industry searches with a maximum of 7 pages each (98 requests), keeping the theoretical worst case below Jooble's documented 100 requests/day per country key. The actual number of imported jobs depends on current relevant listings, pagination results, freshness and duplicate filtering; this is not a guaranteed inventory count.
 
 ## Other official sources
 
