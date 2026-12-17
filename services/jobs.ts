@@ -130,6 +130,8 @@ export function dollarsToCents(value?: number) {
 }
 
 export async function createEmployerJob(ownerId: string, input: z.infer<typeof jobSchema>) {
+  const owner = await db.user.findUnique({ where: { id: ownerId }, select: { emailVerifiedAt: true } });
+  if (!owner?.emailVerifiedAt) throw new AppError(403, "email_unverified", "Verify your email before posting jobs.");
   const company = await db.company.findUnique({ where: { ownerId } });
   if (!company) throw new AppError(400, "company_required", "Create a company profile before posting a job.");
   if (company.status === "REJECTED" || company.status === "ARCHIVED") {
@@ -160,7 +162,7 @@ export async function createEmployerJob(ownerId: string, input: z.infer<typeof j
       expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
       tier: "FREE",
       isApprenticeship: Boolean(input.isApprenticeship) || input.employmentType === "APPRENTICESHIP",
-      status: "PENDING",
+      status: company.status === "PUBLISHED" ? "ACTIVE" : "PENDING",
     },
   });
   await audit(ownerId, "job.create", "Job", job.id, { tier: job.tier });
