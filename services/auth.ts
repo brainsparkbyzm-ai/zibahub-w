@@ -87,7 +87,7 @@ export async function loginUser(input: z.infer<typeof loginSchema>, meta: { ip: 
   await clearSession();
   await createSession(user, meta);
   await audit(user.id, "user.login", "User", user.id);
-  return { id: user.id, role: user.role };
+  return { id: user.id, role: user.role, emailVerified: Boolean(user.emailVerifiedAt) };
 }
 
 export async function logoutUser() {
@@ -99,6 +99,10 @@ async function issueVerification(userId: string, email: string) {
   const code = String(randomInt(100000, 1000000));
   const now = new Date();
   await db.$transaction(async (tx) => {
+    const lockedUsers = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE
+    `;
+    if (lockedUsers.length !== 1) throw new AppError(404, "not_found", "Account not found.");
     await tx.emailVerificationToken.updateMany({ where: { userId, usedAt: null }, data: { usedAt: now } });
     await tx.emailVerificationToken.createMany({
       data: [
