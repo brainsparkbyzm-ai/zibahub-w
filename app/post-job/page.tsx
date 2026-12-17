@@ -11,6 +11,7 @@ export const metadata = pageMeta({
 
 export default async function PostJobEntryPage() {
   const user = await getCurrentUser();
+  if (user?.role === "EMPLOYER" && !user.emailVerifiedAt) redirect("/verify-email");
   if (user?.role === "EMPLOYER") redirect("/employer/jobs/new");
   if (user?.role === "ADMIN") redirect("/employer/jobs/new");
 
