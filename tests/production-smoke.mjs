@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
@@ -412,6 +412,23 @@ const candidate = await prisma.user.findUnique({ where: { email: smokeCandidateE
 assert.ok(candidate, "candidate account should be persisted");
 smokeAccounts.push(candidate.id);
 
+const candidateCode = "123456";
+await prisma.emailVerificationToken.create({
+  data: {
+    userId: candidate.id,
+    tokenHash: createHash("sha256").update(candidateCode).digest("hex"),
+    expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+  },
+});
+const candidateVerification = await get("/api/auth/verify", {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: baseUrl, cookie: candidateCookie },
+  body: JSON.stringify({ code: candidateCode }),
+});
+assert.equal(candidateVerification.status, 200, "candidate should be able to verify its email using a six-digit code");
+assert.equal((await candidateVerification.json()).redirect, "/dashboard", "candidate email verification should return to the candidate workspace");
+assert.ok((await prisma.user.findUniqueOrThrow({ where: { id: candidate.id } })).emailVerifiedAt, "candidate email should be marked verified");
+
 const candidateLogin = await get("/api/auth/login", {
   method: "POST",
   headers: { "content-type": "application/json", origin: baseUrl },
@@ -447,13 +464,31 @@ const employerCookie = employerRegistration.headers.get("set-cookie")?.split(";"
 assert.ok(employerCookie, "employer registration should create a session cookie");
 const employer = await prisma.user.findUnique({ where: { email: smokeEmployerEmail }, include: { company: true } });
 assert.ok(employer?.company, "employer registration should create a company profile");
-assert.equal(employer.company.status, "PENDING", "new employer company must await approval");
+assert.equal(employer.company.status, "PENDING", "new employer company must remain unpublished until listing payment succeeds");
+smokeAccounts.push(employer.id);
+
+const employerCode = "654321";
+await prisma.emailVerificationToken.create({
+  data: {
+    userId: employer.id,
+    tokenHash: createHash("sha256").update(employerCode).digest("hex"),
+    expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+  },
+});
+const employerVerification = await get("/api/auth/verify", {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: baseUrl, cookie: employerCookie },
+  body: JSON.stringify({ code: employerCode }),
+});
+assert.equal(employerVerification.status, 200, "employer should be able to verify its email using a six-digit code");
+assert.equal((await employerVerification.json()).redirect, "/employer", "employer verification should return to the hiring workspace");
+assert.ok((await prisma.user.findUniqueOrThrow({ where: { id: employer.id } })).emailVerifiedAt, "employer email should be marked verified");
+
+// Simulate the state reached only after the signed Stripe webhook confirms the company listing payment.
 await prisma.company.update({ where: { id: employer.company.id }, data: { status: "PUBLISHED" } });
 const employerProfile = await get(`/employers/${employer.company.slug}`);
 assert.equal(employerProfile.status, 200, "published employer profile should render");
 assert.match(await employerProfile.text(), /CI Smoke Trades Ltd/, "employer profile should render its company name");
-smokeAccounts.push(employer.id);
-
 const employerLogin = await get("/api/auth/login", {
   method: "POST",
   headers: { "content-type": "application/json", origin: baseUrl },
@@ -485,7 +520,7 @@ const jobSubmissionBody = await jobSubmission.json();
 assert.equal(jobSubmissionBody.ok, true, "employer job submission should succeed");
 const createdSmokeJob = await prisma.job.findFirst({ where: { title: "CI Test Electrician", companyId: employer.company.id } });
 assert.ok(createdSmokeJob, "employer job should be stored for review");
-assert.equal(createdSmokeJob.status, "PENDING", "employer-submitted jobs must await review");
+assert.equal(createdSmokeJob.status, "ACTIVE", "a verified employer on a paid company listing should publish new standard jobs automatically");
 const employerEditPage = await get(`/employer/jobs/${createdSmokeJob.id}/edit`, { headers: { cookie: employerLoginCookie } });
 assert.equal(employerEditPage.status, 200, "employer should be able to open its submitted job editor");
 
