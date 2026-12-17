@@ -11,6 +11,7 @@ export default function SignInPage() {
         <label>Password<input name="password" type="password" required /></label>
       </ApiForm>
       <p><Link href="/forgot-password">Forgot password</Link> · <Link href="/sign-up">Create account</Link></p>
+      <p>Already registered but never received a verification email? Sign in with the same email and password; you can request a fresh six-digit code there.</p>
     </div>
   );
 }
