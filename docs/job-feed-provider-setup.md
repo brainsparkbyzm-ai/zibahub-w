@@ -28,12 +28,14 @@ The importer skips markets without a configured key. It does not try the US key 
 - **Bundesagentur für Arbeit (Germany):** treat as a separate official API onboarding task; obtain and review its current API registration and reuse conditions before enabling.
 - **EURES / Adzuna:** request access and confirm the relevant content reuse, display and redistribution rights before importing or republishing.
 
-## ZibaHub partner API and syndication rules
+## ZibaHub partner API: inbound and outbound
 
-- POST /api/admin/job-feed-clients creates an outbound partner credential. The raw zh_live_ key is shown once; only its SHA-256 hash is stored. Restrict each key by country and revoke it with DELETE /api/admin/job-feed-clients.
-- GET /api/partner/jobs requires Authorization: Bearer <key>. It returns only active, unexpired, non-seed jobs with redistributionAllowed=true, and enforces each partner key's country allowlist.
-- Employer-owned jobs default to **not shared**. The employer may explicitly opt each job into approved partner feeds from the job form.
-- Jobs imported from Jooble/YubHub default to **not shareable**. Do not switch that flag on unless the provider's current licence or written permission allows onward distribution. A source URL and public visibility alone are not proof of redistribution rights.
-- Each partner must use the supplied source attribution, canonical ZibaHub job URL, employer/application destination and expiry. Do not republish candidate data, private employer documents, or internal company records.
+- **Create/revoke credentials:** `POST /api/admin/job-feed-clients` creates a scoped partner credential; `DELETE` revokes it. The raw `zh_live_...` key is returned once and only its SHA-256 hash is stored. Keys can be restricted by country and expire within 12 months.
+- **Outbound feed:** `GET /api/partner/jobs` requires the `jobs:read` scope and an Authorization: Bearer header. It returns only active, unexpired, non-seed records with `redistributionAllowed=true`, enforces the partner's country allowlist, and returns the canonical ZibaHub detail URL plus source/application attribution.
+- **Inbound feed:** `POST /api/partner/jobs/import` requires `jobs:write`. Administrators may grant that scope only after recording confirmation of the partner's written right/licence to submit its job content. Submit JSON as `{"jobs":[...]}` with up to 50 jobs per request. Each job must include its external ID, title, meaningful description (at least 160 characters), employer, HTTPS source and application URLs, approved trade slug, country, pay/currency/period, employment and work arrangement, and posting date. Optional fields include location, experience, skills, requirements, benefits and expiry.
+- Inbound vacancies are placed in **PENDING** status for administrator moderation. They are not immediately public and are never automatically redistributed to another partner. Duplicate source URLs and identical title/employer/location/description fingerprints are rejected. Stale, expired, non-HTTPS, unclassified or out-of-allowlist listings are rejected.
+- Employer-owned jobs default to **not shared**. The employer may explicitly opt each job into approved outbound partner feeds from the job form.
+- Jobs imported from Jooble, YubHub, USAJOBS or partner feeds default to **not shareable**. Do not enable onward distribution unless the source's applicable licence or written permission allows it. A source URL and public visibility alone are not proof of redistribution rights.
+- Partner feeds must never contain candidate data, resumes, private employer documents or confidential company records.
 
 Do not scrape restricted sites, invent vacancies, or publish expired or unverifiable listings to meet a target count.
