@@ -192,7 +192,7 @@ export async function fetchEmployerDescription(
         redirect: "manual",
         headers: {
           Accept: "text/html",
-          "User-Agent": "Mozilla/5.0 (compatible; ZibaHubJobAggregator/1.0; +https://zibahub.vercel.app)",
+          "User-Agent": "Mozilla/5.0 (compatible; ZibaHubJobAggregator/1.0; +https://www.zibahub.site)",
         },
         signal: AbortSignal.timeout(2000),
         cache: "no-store",
@@ -312,7 +312,7 @@ async function fetchYubHubJobDetail(
     const response = await fetch(url, {
       headers: {
         Accept: "application/json",
-        "User-Agent": "ZibaHub Job Aggregator (https://zibahub.vercel.app)",
+        "User-Agent": "ZibaHub Job Aggregator (https://www.zibahub.site)",
       },
       signal: AbortSignal.timeout(Math.max(1, Math.min(2500, remaining - 25))),
       cache: "no-store",
@@ -346,6 +346,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
   let deduplicated = 0;
   let detailFetches = 0;
   let detailFailures = 0;
+  let listDetailHits = 0;
   let budgetReached = false;
 
   const tradeRows = dryRun ? [] : await db.trade.findMany({
@@ -429,7 +430,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
       const response = await fetch(url, {
         headers: {
           Accept: "application/json",
-          "User-Agent": "ZibaHub Job Aggregator (https://zibahub.vercel.app)",
+          "User-Agent": "ZibaHub Job Aggregator (https://www.zibahub.site)",
         },
         signal: AbortSignal.timeout(Math.max(1, Math.min(5000, deadline - Date.now() - 25))),
         cache: "no-store",
@@ -467,7 +468,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
       const nextResponse = await fetch(nextUrl, {
         headers: {
           Accept: "application/json",
-          "User-Agent": "ZibaHub Job Aggregator (https://zibahub.vercel.app)",
+          "User-Agent": "ZibaHub Job Aggregator (https://www.zibahub.site)",
         },
         signal: AbortSignal.timeout(Math.max(1, Math.min(4000, deadline - Date.now() - 25))),
         cache: "no-store",
@@ -539,10 +540,30 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
   }
 
   const detailed = await mapConcurrent(candidates, MAX_DETAIL_CONCURRENCY, async (candidate) => {
+    const summaryDescription = typeof candidate.item.description === "string"
+      ? cleanText(candidate.item.description.slice(0, 20000))
+      : "";
+
+    // The public facet feed can already include the full employer-linked job.
+    // Use that record directly when its description is long enough, avoiding
+    // an unnecessary detail request. If detail lookup fails, retain only a
+    // usable source record with a real description rather than discarding it.
+    if (summaryDescription.length >= 160) {
+      listDetailHits++;
+      return { candidate, detail: candidate.item as YubHubJobDetail };
+    }
+
     detailFetches++;
     const id = typeof candidate.item.id === "string" ? candidate.item.id : "";
-    const detail = id ? await fetchYubHubJobDetail(id, deadline) : null;
-    return { candidate, detail };
+    const fetchedDetail = id ? await fetchYubHubJobDetail(id, deadline) : null;
+    if (fetchedDetail) return { candidate, detail: fetchedDetail };
+
+    if (summaryDescription.length >= 120) {
+      listDetailHits++;
+      return { candidate, detail: candidate.item as YubHubJobDetail };
+    }
+
+    return { candidate, detail: null };
   });
 
   const readyToImport: {
@@ -790,6 +811,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
     matched,
     detailFetches,
     detailFailures,
+    listDetailHits,
     imported,
     updated,
     skipped,
