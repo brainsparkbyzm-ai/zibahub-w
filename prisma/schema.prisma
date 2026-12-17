@@ -299,6 +299,7 @@ model Job {
   @@index([postedAt])
   @@index([tier, status])
   @@index([source])
+  @@index([redistributionAllowed, status, country])
   @@unique([source, externalId])
 }
 
