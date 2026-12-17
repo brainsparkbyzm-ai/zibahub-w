@@ -64,46 +64,6 @@
   --line-strong: var(--zh-border-strong);
 }
 
-/* Optional dark mode toggle stays strictly within charcoal, off-white, sage & tomato */
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --zh-bg: #20231F;
-  --zh-surface: #292D28;
-  --zh-surface-alt: #242823;
-  --zh-ink: #F7F5EF;
-  --zh-muted: rgba(247, 245, 239, 0.72);
-  --zh-border: rgba(247, 245, 239, 0.14);
-  --zh-border-strong: rgba(247, 245, 239, 0.26);
-  --zh-shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.25);
-  --zh-shadow-md: 0 8px 22px rgba(0, 0, 0, 0.32);
-  --zh-shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.42);
-}
-
-/* Sage feature sections keep dark readable ink even if dark mode is toggled */
-:root[data-theme="dark"] :is(
-  .zh-announcement,
-  .zh-v2-hero,
-  .zh-v2-jobs-section,
-  .zh-v2-salary,
-  .zh-v2-how,
-  .zh-v2-employer-cta,
-  .zh-v2-city-card,
-  .jobs-hero,
-  .zh-industry-hero,
-  .zh-industry-note,
-  .zh-design-hero,
-  .filters,
-  .zh-footer
-) {
-  color-scheme: light;
-  --zh-ink: #20231F;
-  --zh-muted: #646A60;
-  --zh-surface: #FFFFFF;
-  --zh-surface-alt: #F7F5EF;
-  --zh-border: rgba(32, 35, 31, 0.14);
-  --zh-border-strong: rgba(32, 35, 31, 0.24);
-}
-
 /* Base Document Setup */
 *,
 *::before,
