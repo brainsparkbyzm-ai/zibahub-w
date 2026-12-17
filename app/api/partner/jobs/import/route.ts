@@ -137,7 +137,7 @@ export async function POST(request: Request) {
     let imported = 0;
     let updated = 0;
     let duplicates = 0;
-    const results: Array<{ externalId: string; status: "PENDING" | "DUPLICATE"; jobSlug?: string }> = [];
+    const results: Array<{ externalId: string; status: string; jobSlug?: string }> = [];
 
     for (const input of incoming) {
       const sourceUrl = sourceUrlIdentity(input.sourceUrl);
@@ -206,12 +206,12 @@ export async function POST(request: Request) {
         create: { ...data, status: "PENDING", slug: uniqueSlug(input.title) },
         // Keep the current moderation status. A partner refresh must not publish or reopen a job.
         update: data,
-        select: { slug: true },
+        select: { slug: true, status: true },
       });
       if (existingId) updated++; else imported++;
       if (fingerprint && !preferred) fingerprints.set(fingerprint, { source, externalId });
       urlIdentities.set(sourceUrl, { source, externalId });
-      results.push({ externalId: input.externalId, status: "PENDING", jobSlug: saved.slug });
+      results.push({ externalId: input.externalId, status: saved.status, jobSlug: saved.slug });
     }
 
     return Response.json({
