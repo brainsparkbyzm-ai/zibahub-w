@@ -16,7 +16,7 @@ export async function SiteHeader() {
 
   const accountHref = user?.role === "ADMIN" ? "/admin" : user?.role === "EMPLOYER" ? "/employer" : "/dashboard";
   const accountLabel = user?.role === "ADMIN" ? "Admin" : user?.role === "EMPLOYER" ? "Employer" : user?.name?.split(" ")[0] || "Account";
-  const postJobHref = user?.role === "EMPLOYER" || user?.role === "ADMIN" ? "/employer/jobs/new" : "/post-job";
+  const postJobHref = user?.role === "EMPLOYER" && !user.emailVerifiedAt ? "/verify-email" : user?.role === "EMPLOYER" || user?.role === "ADMIN" ? "/employer/jobs/new" : "/post-job";
 
   return (
     <>
