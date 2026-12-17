@@ -41,6 +41,33 @@ const partnerJobSchema = z.object({
   requirements: z.string().trim().max(5000).optional(),
   benefits: z.string().trim().max(5000).optional(),
 }).superRefine((job, context) => {
+  const currencyByCountry: Record<(typeof COUNTRIES)[number], string> = {
+    "United States": "USD",
+    "United Kingdom": "GBP",
+    Canada: "CAD",
+    Germany: "EUR",
+    France: "EUR",
+    Netherlands: "EUR",
+    Ireland: "EUR",
+    Spain: "EUR",
+    Italy: "EUR",
+    Australia: "AUD",
+    "New Zealand": "NZD",
+  };
+  if (job.salaryCurrency !== currencyByCountry[job.country]) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["salaryCurrency"],
+      message: "Salary currency must match the selected country.",
+    });
+  }
+  if (!job.city?.trim() && !job.region?.trim()) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["city"],
+      message: "Add a city or region so candidates can identify the vacancy location.",
+    });
+  }
   if (job.salaryMin != null && job.salaryMax != null && job.salaryMax < job.salaryMin) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ["salaryMax"], message: "Maximum salary cannot be lower than minimum salary." });
   }
