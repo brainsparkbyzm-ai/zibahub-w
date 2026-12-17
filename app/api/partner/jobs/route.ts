@@ -2,41 +2,16 @@ import { db } from "@/lib/db";
 import { brand } from "@/config/brand";
 import { AppError } from "@/lib/errors";
 import { fail } from "@/lib/http";
-import { hashToken } from "@/lib/password";
-import { rateLimit } from "@/lib/rate-limit";
+import { requirePartnerApiClient } from "@/lib/partner-api";
 
 const COUNTRIES = new Set([
   "United States", "United Kingdom", "Canada", "Germany", "France",
   "Netherlands", "Ireland", "Spain", "Italy", "Australia", "New Zealand",
 ]);
 
-function readBearerToken(request: Request) {
-  const authorization = request.headers.get("authorization") || "";
-  const match = authorization.match(/^Bearer\s+(zh_live_[A-Za-z0-9_-]{40,})$/i);
-  if (!match) throw new AppError(401, "partner_api_unauthorized", "A valid ZibaHub partner API key is required.");
-  return match[1];
-}
-
 export async function GET(request: Request) {
   try {
-    const rawKey = readBearerToken(request);
-    const client = await db.jobFeedApiClient.findUnique({
-      where: { keyHash: hashToken(rawKey) },
-      select: {
-        id: true, name: true, scopes: true, countryAllowlist: true,
-        status: true, expiresAt: true,
-      },
-    });
-    if (!client || client.status !== "ACTIVE" || client.expiresAt <= new Date()) {
-      throw new AppError(401, "partner_api_unauthorized", "The partner API key is invalid, revoked or expired.");
-    }
-    if (!client.scopes.includes("jobs:read")) {
-      throw new AppError(403, "partner_api_scope_denied", "This partner key does not have permission to read jobs.");
-    }
-
-    await rateLimit(`partner:job-feed:${client.id}`, 300, 60 * 60 * 1000);
-    await db.jobFeedApiClient.update({ where: { id: client.id }, data: { lastUsedAt: new Date() } });
-
+    const client = await requirePartnerApiClient(request, "jobs:read");
     const params = new URL(request.url).searchParams;
     const requestedCountry = params.get("country");
     if (requestedCountry && !COUNTRIES.has(requestedCountry)) {
@@ -116,7 +91,11 @@ export async function GET(request: Request) {
         jobUrl,
         application: {
           method: job.applicationMethod,
-          url: job.applicationMethod === "ONSITE" ? jobUrl : job.applicationMethod === "EMAIL" && job.applicationTarget ? `mailto:${job.applicationTarget}` : job.applicationTarget,
+          url: job.applicationMethod === "ONSITE"
+            ? jobUrl
+            : job.applicationMethod === "EMAIL" && job.applicationTarget
+              ? `mailto:${job.applicationTarget}`
+              : job.applicationTarget,
         },
         postedAt: job.postedAt.toISOString(),
         expiresAt: job.expiresAt?.toISOString() || null,
