@@ -15,10 +15,21 @@ const COUNTRIES = [
 const createSchema = z.object({
   name: z.string().trim().min(2).max(100),
   countryAllowlist: z.array(z.enum(COUNTRIES)).max(COUNTRIES.length).default([]),
+  scopes: z.array(z.enum(["jobs:read", "jobs:write"])).min(1).max(2).default(["jobs:read"]),
+  rightsConfirmed: z.boolean().optional(),
+  rightsReference: z.string().trim().max(160).optional(),
   expiresAt: z.string().max(40).optional().refine(
     (value) => !value || Number.isFinite(Date.parse(value)),
     "Enter a valid expiry date.",
   ),
+}).superRefine((client, context) => {
+  if (client.scopes.includes("jobs:write") && client.rightsConfirmed !== true) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["rightsConfirmed"],
+      message: "Confirm the partner has written permission to provide these job listings to ZibaHub.",
+    });
+  }
 });
 
 const revokeSchema = z.object({ id: z.string().trim().min(1).max(100) });
@@ -32,7 +43,8 @@ export async function GET() {
       select: {
         id: true, name: true, keyPrefix: true, scopes: true,
         countryAllowlist: true, status: true, expiresAt: true,
-        lastUsedAt: true, revokedAt: true, createdAt: true,
+        lastUsedAt: true, revokedAt: true, termsAcceptedAt: true,
+        rightsReference: true, createdAt: true,
       },
     });
     return Response.json({ ok: true, data: clients }, { headers: { "Cache-Control": "no-store" } });
@@ -63,14 +75,19 @@ export async function POST(request: Request) {
         name: parsed.data.name,
         keyHash: hashToken(rawKey),
         keyPrefix: rawKey.slice(0, 16),
-        scopes: ["jobs:read"],
+        scopes: parsed.data.scopes,
         countryAllowlist: parsed.data.countryAllowlist,
         expiresAt,
+        termsAcceptedAt: parsed.data.scopes.includes("jobs:write") ? new Date() : null,
+        rightsReference: parsed.data.rightsReference || null,
       },
-      select: { id: true, name: true, keyPrefix: true, countryAllowlist: true, scopes: true, expiresAt: true, createdAt: true },
+      select: { id: true, name: true, keyPrefix: true, countryAllowlist: true, scopes: true, termsAcceptedAt: true, rightsReference: true, expiresAt: true, createdAt: true },
     });
     await audit(user.id, "job_feed_client.create", "JobFeedApiClient", client.id, {
       countryAllowlist: client.countryAllowlist,
+      scopes: client.scopes,
+      termsAcceptedAt: client.termsAcceptedAt?.toISOString() || null,
+      rightsReference: client.rightsReference,
       expiresAt: client.expiresAt.toISOString(),
     });
 
