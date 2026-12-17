@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
@@ -7,6 +6,7 @@ import { requirePartnerApiClient } from "@/lib/partner-api";
 import { jobFingerprint } from "@/lib/job-fingerprint";
 import { sourceUrlIdentity } from "@/lib/source-url-identity";
 import { uniqueSlug } from "@/lib/format";
+import { isFreshPartnerJobDate, partnerJobExternalId } from "@/lib/partner-job-feed";
 
 const COUNTRIES = [
   "United States", "United Kingdom", "Canada", "Germany", "France",
@@ -79,11 +79,11 @@ export async function POST(request: Request) {
     for (const job of incoming) {
       const postedAt = new Date(job.postedAt);
       const expiresAt = job.expiresAt ? new Date(job.expiresAt) : null;
-      if (postedAt.getTime() > now.getTime() + 86_400_000 || now.getTime() - postedAt.getTime() > 90 * 86_400_000) {
+      if (!isFreshPartnerJobDate(postedAt, now)) {
         throw new AppError(400, "partner_job_stale", "Only vacancies posted within the last 90 days can be submitted.");
       }
-      if (expiresAt && expiresAt <= now) {
-        throw new AppError(400, "partner_job_expired", "Expired vacancies cannot be submitted.");
+      if (expiresAt && (expiresAt <= now || expiresAt <= postedAt)) {
+        throw new AppError(400, "partner_job_expired", "Expired vacancies cannot be submitted; expiry must follow the posting date.");
       }
     }
 
@@ -142,7 +142,7 @@ export async function POST(request: Request) {
     for (const input of incoming) {
       const sourceUrl = sourceUrlIdentity(input.sourceUrl);
       if (!sourceUrl) throw new AppError(400, "partner_source_url_invalid", "Every source URL must be a valid HTTPS URL.");
-      const externalId = createHash("sha256").update(`${client.id}|${input.externalId}`).digest("hex");
+      const externalId = partnerJobExternalId(client.id, input.externalId);
       const existingId = existingPartnerIds.has(externalId);
       const currentUrl = urlIdentities.get(sourceUrl);
       if (currentUrl && !(currentUrl.source === source && currentUrl.externalId === externalId)) {
