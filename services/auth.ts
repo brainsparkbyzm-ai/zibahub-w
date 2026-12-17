@@ -112,20 +112,17 @@ async function issueVerification(userId: string, email: string) {
     });
   });
   const link = brand.url + "/verify-email?token=" + token;
-  let sent = false;
-  let reason: "not_configured" | "send_failed" | null = null;
-  try {
-    const mail = await sendTransactionalEmail({
-      to: email,
-      subject: "Your ZibaHub verification code",
-      text: "Your ZibaHub verification code is: " + code + "\n\nThe code expires in 15 minutes. You can also use this one-time link (valid for 24 hours): " + link,
-    });
-    sent = mail.sent;
-    reason = mail.sent ? null : "not_configured";
-  } catch {
-    reason = "send_failed";
-  }
-  return { sent, configured: emailConfig().configured, reason, devLink: process.env.NODE_ENV === "development" ? link : null };
+  const mail = await sendTransactionalEmail({
+    to: email,
+    subject: "Your ZibaHub verification code",
+    text: "Your ZibaHub verification code is: " + code + "\n\nThe code expires in 15 minutes. You can also use this one-time link (valid for 24 hours): " + link,
+  });
+  return {
+    sent: mail.sent,
+    configured: emailConfig().configured,
+    reason: mail.sent ? null : mail.reason,
+    devLink: process.env.NODE_ENV === "development" ? link : null,
+  };
 }
 
 export async function issuePasswordResetToken(userId: string, tokenHash: string, expiresAt: Date) {
