@@ -124,7 +124,13 @@ export function MobileNav({
             <details className="zh-drawer-group" key={group.title} open={index === 0}>
               <summary>{group.title}</summary>
               {group.links.map(([href, label]) => (
-                <Link key={href + label} href={href} aria-current={isActive(href) ? "page" : undefined} onClick={() => setOpen(false)}>
+                <Link
+                  key={href + label}
+                  href={href}
+                  prefetch={href === "/jobs/saved" || href === "/jobs/alerts" ? false : undefined}
+                  aria-current={isActive(href) ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                >
                   {label}
                 </Link>
               ))}
@@ -132,8 +138,8 @@ export function MobileNav({
           ))}
         </div>
         <div className="zh-drawer-actions">
-          {signedIn ? <Link href={accountHref} aria-current={isActive(accountHref) ? "page" : undefined} onClick={() => setOpen(false)}>{accountLabel}</Link> : <Link href="/sign-in" onClick={() => setOpen(false)}>Sign In</Link>}
-          <Link className="zh-post" href={postJobHref} onClick={() => setOpen(false)}>Post a Job</Link>
+          {signedIn ? <Link href={accountHref} prefetch={false} aria-current={isActive(accountHref) ? "page" : undefined} onClick={() => setOpen(false)}>{accountLabel}</Link> : <Link href="/sign-in" onClick={() => setOpen(false)}>Sign In</Link>}
+          <Link className="zh-post" href={postJobHref} prefetch={postJobHref === "/employer/jobs/new" ? false : undefined} onClick={() => setOpen(false)}>Post a Job</Link>
         </div>
       </nav>
     </>

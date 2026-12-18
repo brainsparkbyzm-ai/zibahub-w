@@ -1014,3 +1014,19 @@ input[type="radio"] {
     width: 100%;
   }
 }
+
+.card,
+.job-row,
+.prose {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 359px) {
+  .shell {
+    width: calc(100% - 16px);
+  }
+
+  .card {
+    padding: 14px;
+  }
+}

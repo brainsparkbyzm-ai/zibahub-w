@@ -39,16 +39,16 @@ export function JobCard({ job }: { job: JobCardData }) {
             </span>
           ) : isFeatured ? <span className="badge arc">Featured</span> : null}
           {job.isSeed || job.company?.isSeed ? <SampleBadge /> : null}
-          {job.source === "YUBHUB" ? <a href="https://yubhub.co" target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: "var(--muted)", textDecoration: "underline" }}>Data by YubHub</a> : null}
+          {job.source === "YUBHUB" ? <a href="https://yubhub.co" target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: "var(--zh-muted)", textDecoration: "underline" }}>Data by YubHub</a> : null}
           <span className="zh-job-trade-tag">{job.trade?.name || "Skilled Trade"}</span>
-          <span style={{ fontSize: 12, color: "var(--muted)" }}>
+          <span style={{ fontSize: 12, color: "var(--zh-muted)" }}>
             {job.source === "YUBHUB" ? "Source updated" : "Posted"} {formatDate(job.postedAt)}
           </span>
         </div>
 
         <div>
           <h3 style={{ fontSize: 22, margin: "2px 0 6px", fontWeight: 600, letterSpacing: "-0.03em" }}>
-            <Link href={"/jobs/" + job.slug} style={{ color: "var(--ink)" }} className="job-title-link">{job.title}</Link>
+            <Link href={"/jobs/" + job.slug} prefetch={false} style={{ color: "var(--zh-ink)" }} className="job-title-link">{job.title}</Link>
           </h3>
           <div className="zh-job-card-meta">
             <span className="zh-job-company">
@@ -75,7 +75,7 @@ export function JobCard({ job }: { job: JobCardData }) {
           <span>Compensation</span>
           <strong className="salary-tag">{salaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryType)}</strong>
         </div>
-        <Link className="btn btn-amber" href={"/jobs/" + job.slug}>
+        <Link className="btn btn-amber" href={"/jobs/" + job.slug} prefetch={false}>
           View Role
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
         </Link>

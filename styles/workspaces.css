@@ -172,14 +172,14 @@
   line-height: 1.65;
 }
 
-.zh-workspace-content a:not(.btn):not(.btn-amber):not(.btn-line):not(.btn-ghost):not(.metric) {
+.zh-workspace-content a:not(.btn):not(.btn-amber):not(.btn-line):not(.btn-ghost):not(.metric):not(.chip) {
   color: var(--zh-tomato);
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.zh-workspace-content a:not(.btn):not(.btn-amber):not(.btn-line):not(.btn-ghost):not(.metric):hover {
+.zh-workspace-content a:not(.btn):not(.btn-amber):not(.btn-line):not(.btn-ghost):not(.metric):not(.chip):hover {
   color: var(--zh-ink);
 }
 
@@ -561,5 +561,106 @@
   .zh-workspace-content .grid-4,
   .zh-workspace-content .split {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Admin Lists, Action Rows & Status Cards */
+.zh-admin-section {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.zh-admin-lists {
+  display: grid;
+  gap: 10px;
+}
+
+.zh-admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 13px 15px;
+  border: 1px solid var(--zh-border);
+  border-radius: var(--zh-radius-card);
+  background: var(--zh-surface-alt);
+  overflow-wrap: anywhere;
+}
+
+.zh-admin-row-main {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.zh-admin-row-main strong {
+  color: var(--zh-ink);
+  font-size: 14px;
+}
+
+.zh-admin-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.zh-admin-btn {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.zh-admin-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.zh-admin-btn--danger {
+  border-color: rgba(232, 65, 44, 0.35);
+  color: var(--zh-tomato);
+}
+
+.zh-admin-btn--danger:hover {
+  border-color: var(--zh-tomato);
+  background: var(--zh-tomato-tint);
+}
+
+.zh-status-card {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--zh-surface-alt);
+}
+
+@media (max-width: 640px) {
+  .zh-admin-row,
+  .zh-status-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .zh-admin-actions {
+    width: 100%;
+  }
+}
+
+@media (max-width: 359px) {
+  .zh-workspace-layout {
+    width: calc(100% - 14px);
+  }
+
+  .zh-workspace-content {
+    padding: 13px 11px;
   }
 }

@@ -16,13 +16,16 @@ export default async function DashboardPage() {
     <div className="shell page">
       <h1 className="page-title">Hello, {user.name.split(" ")[0]}</h1>
       {!user.emailVerifiedAt ? <div className="notice">Email is not verified. Applications stay blocked until it is. <Link href="/verify-email">Verify</Link></div> : null}
-      <div className="grid-3">
+      <div className="grid-4">
         <Link className="metric card" href="/jobs/saved"><b>{saved}</b>Saved jobs</Link>
         <Link className="metric card" href="/dashboard/applications"><b>{applications}</b>Applications</Link>
         <Link className="metric card" href="/jobs/alerts"><b>{alerts}</b>Active alerts</Link>
         <Link className="metric card" href="/dashboard/notifications"><b>{unread}</b>Unread notices</Link>
       </div>
-      <p><Link href="/dashboard/profile">Profile</Link> · <Link href="/dashboard/settings">Settings</Link></p>
+      <div className="chips">
+        <Link className="chip" href="/dashboard/profile">Edit profile</Link>
+        <Link className="chip" href="/dashboard/settings">Account settings</Link>
+      </div>
     </div>
   );
 }

@@ -8,13 +8,14 @@ export const metadata = pageMeta({ title: "Hire Skilled Tradespeople | Employer 
 
 export default function ForEmployersPage() {
   return (
-    <main className="shell page">
-      <h1 className="page-title">Hire skilled tradespeople with ZibaHub</h1>
-      <p>
-        ZibaHub is building a focused careers platform for employers hiring across
-        electrical, HVAC, plumbing, welding, construction, maintenance and related trades.
-        Set up your company profile and submit genuine vacancies for review.
-      </p>
+    <div className="shell page">
+      <header className="jobs-hero">
+        <div className="jobs-hero-copy">
+          <p className="kicker jobs-kicker">ZibaHub · Employer solutions</p>
+          <h1 className="page-title">Hire skilled tradespeople with ZibaHub</h1>
+          <p className="jobs-intro">ZibaHub is building a focused careers platform for employers hiring across electrical, HVAC, plumbing, welding, construction, maintenance and related trades. Set up your company profile and submit genuine vacancies for review.</p>
+        </div>
+      </header>
 
       <section className="card" aria-labelledby="employer-start">
         <h2 id="employer-start">Get your company started</h2>
@@ -27,7 +28,7 @@ export default function ForEmployersPage() {
         <p>
           <Link className="btn btn-amber" href="/sign-up">Create employer account</Link>
           {" "}
-          <Link href="/employer/profile">Already registered? Complete company profile</Link>
+          <Link href="/employer/profile" prefetch={false}>Already registered? Complete company profile</Link>
         </p>
       </section>
 
@@ -60,6 +61,6 @@ export default function ForEmployersPage() {
         </p>
         <p><Link href="/pricing">View employer pricing</Link> · <Link href="/sign-up">Start employer registration</Link></p>
       </section>
-    </main>
+    </div>
   );
 }

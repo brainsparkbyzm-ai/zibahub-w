@@ -9,7 +9,7 @@ export const metadata = pageMeta({
 
 export default function TermsPage() {
   return (
-    <main className="shell page prose" style={{ maxWidth: 860 }}>
+    <div className="shell page prose" style={{ maxWidth: 860 }}>
       <p className="kicker jobs-kicker">ZibaHub policies</p>
       <h1 className="page-title">Terms of use</h1>
       <p><strong>Last updated: 12 December 2026</strong></p>
@@ -41,6 +41,6 @@ export default function TermsPage() {
       <p>Job, salary, training and career information is provided for general information and may be incomplete, delayed or supplied by third parties. Verify material facts independently. To the extent allowed by applicable law, ZibaHub does not guarantee employment outcomes or the accuracy or continued availability of third-party opportunities. Nothing here excludes a right that cannot lawfully be excluded.</p>
       <h2>Updates and contact</h2>
       <p>We may update these terms as the platform changes. The date above indicates the latest revision. For questions, use the <Link href="/contact">Contact page</Link>. Read the <Link href="/privacy">Privacy notice</Link> for information about data handling.</p>
-    </main>
+    </div>
   );
 }

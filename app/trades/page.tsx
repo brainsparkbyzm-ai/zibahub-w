@@ -10,9 +10,14 @@ export default async function TradesPage() {
   const result = await load(publishedTrades);
   return (
     <div className="shell page zh-directory-page zh-page-trades">
-      <h1 className="page-title">Trades</h1>
-      <p>Explore skilled-trade career paths, from electrical and HVAC work to plumbing, welding, carpentry and construction. Each trade profile explains the work and links to related opportunities where listings are available.</p>
-      <p>Use a profile to move between current jobs, apprenticeship listings and salary context. Requirements, licences and recognised qualifications differ by country and sometimes by state or province, so check the relevant local authority before paying for training or accepting work.</p>
+      <header className="jobs-hero">
+        <div className="jobs-hero-copy">
+          <p className="kicker jobs-kicker">ZibaHub · Trade directory</p>
+          <h1 className="page-title">Trades</h1>
+          <p className="jobs-intro">Explore skilled-trade career paths, from electrical and HVAC work to plumbing, welding, carpentry and construction. Each trade profile explains the work and links to related opportunities where listings are available.</p>
+          <p className="jobs-intro">Use a profile to move between current jobs, apprenticeship listings and salary context. Requirements, licences and recognised qualifications differ by country and sometimes by state or province, so check the relevant local authority before paying for training or accepting work.</p>
+        </div>
+      </header>
       {!result.ok ? <DatabaseNotice /> : result.data.length === 0 ? <EmptyState title="No trades yet" body="An admin can add trades. The list is not filled with fake categories." /> : (
         <div className="grid-3">{result.data.map((trade) => <article key={trade.id} className="card"><h2><Link href={`/trades/${trade.slug}`}>{trade.name}</Link></h2><p>{trade.summary}</p></article>)}</div>
       )}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, type KeyboardEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent, type SyntheticEvent } from "react";
 
 const menus = [
   {
@@ -46,6 +46,26 @@ export function PrimaryNav() {
   const closeMenus = () => {
     navRef.current?.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((item) => { item.open = false; });
   };
+  useEffect(() => {
+    closeMenus();
+  }, [pathname]);
+  useEffect(() => {
+    function onPointerDown(event: PointerEvent) {
+      const target = event.target as Node | null;
+      if (target && !navRef.current?.contains(target)) {
+        closeMenus();
+      }
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, []);
+  function onMenuToggle(event: SyntheticEvent<HTMLDetailsElement>) {
+    const current = event.currentTarget;
+    if (!current.open) return;
+    navRef.current?.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((item) => {
+      if (item !== current) item.open = false;
+    });
+  }
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key !== "Escape") return;
     const openMenu = navRef.current?.querySelector<HTMLDetailsElement>("details[open]");
@@ -58,7 +78,7 @@ export function PrimaryNav() {
   return (
     <nav ref={navRef} className="zh-nav-links zh-primary-nav" aria-label="Primary" onKeyDown={onKeyDown}>
       {menus.map((menu) => (
-        <details className="zh-mega-item" key={menu.href}>
+        <details className="zh-mega-item" key={menu.href} onToggle={onMenuToggle}>
           <summary aria-label={"Open " + menu.label + " menu"} aria-current={isActive(menu.href) ? "page" : undefined}>
             {menu.label}
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m5 7 5 5 5-5" /></svg>
@@ -68,7 +88,14 @@ export function PrimaryNav() {
               <div className="zh-mega-column" key={column.title}>
                 <strong>{column.title}</strong>
                 {column.links.map(([label, href]) => (
-                  <Link key={href + label} href={href} onClick={closeMenus}>{label}</Link>
+                  <Link
+                    key={href + label}
+                    href={href}
+                    prefetch={href === "/jobs/saved" ? false : undefined}
+                    onClick={closeMenus}
+                  >
+                    {label}
+                  </Link>
                 ))}
               </div>
             ))}

@@ -20,11 +20,14 @@ export default async function EditJobPage({ params }: { params: Promise<{ id: st
         requirements: job.requirements || "", benefits: job.benefits || "", locationType: job.locationType, applicationMethod: job.applicationMethod,
         applicationTarget: job.applicationTarget || "", tier: job.tier,
       }} />
-      <form action={`/api/employer/jobs/${job.id}/status`} method="post" style={{ display: "flex", gap: 8, marginTop: 12 }}>
-        <button className="btn-line" name="status" value="PAUSED" type="submit">Pause</button>
-        <button className="btn-line" name="status" value="CLOSED" type="submit">Close</button>
-        <button className="btn-line" name="status" value="PENDING" type="submit">Resubmit</button>
-      </form>
+      <section className="card zh-status-card" aria-label="Listing status actions">
+        <strong>Listing visibility</strong>
+        <form action={`/api/employer/jobs/${job.id}/status`} method="post" className="row">
+          <button className="btn-line" name="status" value="PAUSED" type="submit">Pause</button>
+          <button className="btn-line" name="status" value="CLOSED" type="submit">Close</button>
+          <button className="btn-line" name="status" value="PENDING" type="submit">Resubmit</button>
+        </form>
+      </section>
     </div>
   );
 }

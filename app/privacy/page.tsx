@@ -9,7 +9,7 @@ export const metadata = pageMeta({
 
 export default function PrivacyPage() {
   return (
-    <main className="shell page prose" style={{ maxWidth: 860 }}>
+    <div className="shell page prose" style={{ maxWidth: 860 }}>
       <p className="kicker jobs-kicker">ZibaHub policies</p>
       <h1 className="page-title">Privacy notice</h1>
       <p><strong>Last updated: 12 December 2026</strong></p>
@@ -40,6 +40,6 @@ export default function PrivacyPage() {
       <p>You can update profile information through your account where those controls are available. Do not include passwords, payment-card numbers or authentication links in support messages.</p>
       <h2>Changes and contact</h2>
       <p>We may update this notice when the platform or its data practices change. The date above indicates the latest revision. For a privacy question or request, use the <Link href="/contact">Contact page</Link>. See also our <Link href="/terms">Terms of use</Link>.</p>
-    </main>
+    </div>
   );
 }

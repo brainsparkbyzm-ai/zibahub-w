@@ -1,7 +1,7 @@
 ﻿import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { JobList } from "@/components/jobs/JobList";
-import { SampleBadge } from "@/components/ui/States";
+import { EmptyState, SampleBadge } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
 
 
@@ -39,9 +39,12 @@ export default async function EmployerPage({ params }: { params: Promise<{ slug:
       <h1 className="page-title">{company.name}</h1>
       <p>{[company.city, company.region, company.country].filter(Boolean).join(", ")} {company.isSeed ? <SampleBadge /> : null}</p>
       {company.isSeed ? <div className="notice">Sample employer. Not a verified company.</div> : null}
-      <p>{company.description}</p>
-      {company.website ? <p><a href={company.website} rel="nofollow noopener noreferrer">Website</a></p> : null}
-      {company.jobs.length ? <JobList jobs={company.jobs} /> : <p>No active jobs.</p>}
+      <div className="card">
+        <p>{company.description}</p>
+        {company.website ? <p><a className="btn-line" href={company.website} rel="nofollow noopener noreferrer">Visit website</a></p> : null}
+      </div>
+      <h2>Open positions</h2>
+      {company.jobs.length ? <JobList jobs={company.jobs} /> : <EmptyState title="No active jobs" body="This employer has no open roles listed right now." href="/jobs" action="Browse all jobs" />}
     </div>
   );
 }
