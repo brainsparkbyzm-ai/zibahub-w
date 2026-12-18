@@ -72,3 +72,29 @@ test("does not invent a salary pay period when the source does not say one", () 
   assert.equal(result.salaryMax, null);
   assert.equal(result.salaryType, "UNSPECIFIED");
 });
+
+
+test("sanitizes script/style blocks with whitespace before closing tags and decodes entities once", () => {
+  const result = mapUsajobsJob({
+    MatchedObjectDescriptor: {
+      PositionID: "SAFE-1",
+      PositionTitle: "Electrician",
+      PositionURI: "https://www.usajobs.gov/SAFE-1",
+      ApplyURI: ["https://www.usajobs.gov/SAFE-1"],
+      OrganizationName: "Federal Agency",
+      PublicationStartDate: "2026-12-17T00:00:00Z",
+      PositionLocation: [{ CountryCode: "US", CountrySubDivisionCode: "Ohio", CityName: "Columbus" }],
+      UserArea: {
+        Details: {
+          JobSummary: `Maintain and repair electrical systems safely across federal facilities. ${"Inspect wiring and troubleshoot equipment. ".repeat(8)} <script>alert("unsafe")</script > Safe duties continue.`,
+          MajorDuties: `&amp;lt;script&amp;gt;literal source text&amp;lt;/script&amp;gt; <style>hidden styling</style >`,
+        },
+      },
+    },
+  }, new Date("2026-12-18T12:00:00Z"));
+
+  assert.ok(result);
+  assert.doesNotMatch(result.description, /alert\("unsafe"\)|hidden styling/i);
+  assert.match(result.description, /&lt;script&gt;literal source text/);
+  assert.doesNotMatch(result.description, /<script[\s>]/i);
+});

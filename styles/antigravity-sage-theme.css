@@ -1,0 +1,110 @@
+/* Antigravity palette pass: off-white canvas, sage-green content sections,
+   and near-black typography. Visual-only overrides; preserve layout and behavior. */
+:root,
+:root[data-theme="light"],
+:root[data-theme="dark"] {
+  color-scheme: light !important;
+  --zh-bg: #F7F5EF;
+  --zh-sage: #9CAF88;
+  --zh-ink: #111111;
+  --zh-muted: #111111;
+  --zh-surface: #9CAF88;
+  --zh-surface-alt: #9CAF88;
+  --canvas: #F7F5EF;
+  --paper: #9CAF88;
+  --ink: #111111;
+  --ink-secondary: #111111;
+  --muted: #111111;
+}
+
+html,
+body,
+body.zh-app,
+body.zh-app main#main-content {
+  color: #111111 !important;
+  background-color: #F7F5EF !important;
+}
+
+/* All copy, metadata, links, labels, controls and icon text use dark black. */
+html body.zh-app *,
+html body.zh-app *::before,
+html body.zh-app *::after,
+html body.zh-app input::placeholder,
+html body.zh-app textarea::placeholder {
+  color: #111111 !important;
+}
+
+/* Main content sections, cards, feature panels and directory surfaces are sage. */
+html body.zh-app main :is(
+  section,
+  article.card,
+  .card,
+  .zh-card,
+  .panel,
+  .surface,
+  .glass,
+  .glass-subtle,
+  .filters,
+  .zh-search-bar,
+  .table-wrap,
+  .notice,
+  .empty,
+  .error-box,
+  [class*="-section"],
+  [class*="-hero"],
+  [class*="-banner"],
+  [class*="-stats"],
+  [class*="-newsletter"],
+  [class*="-cta"]
+) {
+  background-color: #9CAF88 !important;
+  border-color: rgba(17, 17, 17, 0.20);
+}
+
+/* Popups, dialogs, menus and mobile drawers receive the same sage surface. */
+html body.zh-app :is(
+  dialog,
+  [role="dialog"],
+  .modal,
+  .modal-content,
+  .popover,
+  .dropdown-menu,
+  .dropdown-panel,
+  .zh-drawer,
+  .zh-mega-menu,
+  .zh-market-menu
+) {
+  color: #111111 !important;
+  background-color: #9CAF88 !important;
+  border-color: rgba(17, 17, 17, 0.22) !important;
+}
+
+/* Site chrome stays pearl/off-white, contrasting with the sage content sections. */
+html body.zh-app :is(
+  header,
+  nav,
+  footer,
+  .zh-header,
+  .zh-nav,
+  .zh-footer,
+  .zh-footer-bottom,
+  .zh-announcement,
+  .zh-bottom-tabs
+) {
+  color: #111111 !important;
+  background-color: #F7F5EF !important;
+}
+
+/* Fields remain light for clear input affordance; entered and placeholder text stays dark. */
+html body.zh-app main :is(input, select, textarea) {
+  color: #111111 !important;
+  background-color: #FDFCF9 !important;
+  border-color: rgba(17, 17, 17, 0.28) !important;
+}
+
+html body.zh-app main :is(input, select, textarea)::placeholder {
+  color: #111111 !important;
+  opacity: 0.72 !important;
+}
+
+/* Keep the original dimensions, responsive breakpoints, imagery and interactions unchanged. */

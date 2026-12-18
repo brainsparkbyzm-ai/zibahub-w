@@ -46,15 +46,16 @@ function record(value: unknown): RecordValue {
 function clean(value: unknown, maxLength = 12000): string {
   if (typeof value !== "string") return "";
   return value
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, " ")
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;|&#160;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&quot;/gi, '"' )
+    .replace(/&quot;/gi, '"')
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
+    // Decode ampersands last so nested entities are never decoded twice.
+    .replace(/&amp;/gi, "&")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, maxLength);
