@@ -1,6 +1,8 @@
 -- Employer opt-in records are separate from the restricted Job table.
 CREATE TABLE "public"."JobSyndicationConsent" (
   "jobId" TEXT NOT NULL,
+  "approvedBy" TEXT,
+  "rightsReference" TEXT,
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT "JobSyndicationConsent_pkey" PRIMARY KEY ("jobId"),
   CONSTRAINT "JobSyndicationConsent_jobId_fkey" FOREIGN KEY ("jobId") REFERENCES "public"."Job"("id") ON DELETE CASCADE ON UPDATE CASCADE
