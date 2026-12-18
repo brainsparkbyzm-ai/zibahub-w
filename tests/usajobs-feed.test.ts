@@ -86,8 +86,8 @@ test("sanitizes script/style blocks with whitespace before closing tags and deco
       PositionLocation: [{ CountryCode: "US", CountrySubDivisionCode: "Ohio", CityName: "Columbus" }],
       UserArea: {
         Details: {
-          JobSummary: `Maintain and repair electrical systems safely across federal facilities. ${"Inspect wiring and troubleshoot equipment. ".repeat(8)} <script>alert("unsafe")</script > Safe duties continue.`,
-          MajorDuties: `&amp;lt;script&amp;gt;literal source text&amp;lt;/script&amp;gt; <style>hidden styling</style >`,
+          JobSummary: `Maintain and repair electrical systems safely across federal facilities. ${"Inspect wiring and troubleshoot equipment. ".repeat(8)} <script>alert("unsafe")</script \t\n bar> Safe duties continue.`,
+          MajorDuties: `&amp;lt;script&amp;gt;literal source text&amp;lt;/script&amp;gt; <style>hidden styling</style \t\n bar>`,
         },
       },
     },
@@ -95,6 +95,6 @@ test("sanitizes script/style blocks with whitespace before closing tags and deco
 
   assert.ok(result);
   assert.doesNotMatch(result.description, /alert\("unsafe"\)|hidden styling/i);
-  assert.match(result.description, /&lt;script&gt;literal source text/);
+  assert.match(result.description, /&amp;lt;script&amp;gt;literal source text/);
   assert.doesNotMatch(result.description, /<script[\s>]/i);
 });
