@@ -5,6 +5,7 @@ import test from "node:test";
 
 const EXPECTED_API_ROUTES = [
   "admin/job-feed-clients/route.ts",
+  "admin/job-syndication/route.ts",
   "admin/route.ts",
   "admin/system-check/route.ts",
   "affiliate/course/[slug]/route.ts",
@@ -92,6 +93,7 @@ test("employer company and job edits enforce per-account write limits", () => {
 // Employer document handlers require an authenticated employer/admin and enforce company ownership.
 const REQUIRED_ROUTE_GUARDS: Record<string, RegExp> = {
   "admin/job-feed-clients/route.ts": /requireRole\(\["ADMIN"\]\)/,
+  "admin/job-syndication/route.ts": /requireRole\(\["ADMIN"\]\)/,
   "admin/route.ts": /requireRole\(\["ADMIN"\]\)/,
   "admin/system-check/route.ts": /requireRole\(\["ADMIN"\]\)/,
   "alerts/route.ts": /requireUser\(\)/,
