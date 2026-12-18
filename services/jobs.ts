@@ -172,7 +172,7 @@ export async function createEmployerJob(ownerId: string, input: z.infer<typeof j
       },
     });
     if (input.redistributionAllowed) {
-      await tx.jobSyndicationConsent.create({ data: { jobId: created.id } });
+      await tx.jobSyndicationConsent.create({ data: { jobId: created.id, approvedBy: ownerId, rightsReference: "Employer opted in via ZibaHub job form" } });
     }
     return created;
   });
@@ -214,8 +214,8 @@ export async function updateEmployerJob(ownerId: string, jobId: string, input: z
     if (input.redistributionAllowed) {
       await tx.jobSyndicationConsent.upsert({
         where: { jobId: job.id },
-        create: { jobId: job.id },
-        update: {},
+        create: { jobId: job.id, approvedBy: ownerId, rightsReference: "Employer opted in via ZibaHub job form" },
+        update: { approvedBy: ownerId, rightsReference: "Employer opted in via ZibaHub job form" },
       });
     } else {
       await tx.jobSyndicationConsent.deleteMany({ where: { jobId: job.id } });
