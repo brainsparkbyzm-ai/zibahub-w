@@ -142,34 +142,39 @@ export async function createEmployerJob(ownerId: string, input: z.infer<typeof j
   if (company.status === "REJECTED" || company.status === "ARCHIVED") {
     throw new AppError(403, "company_inactive", "This company profile cannot post jobs.");
   }
-  const job = await db.job.create({
-    data: {
-      slug: uniqueSlug(input.title),
-      title: input.title,
-      description: input.description,
-      companyId: company.id,
-      tradeId: input.tradeId || null,
-      country: input.country,
-      region: input.region || null,
-      city: input.city || null,
-      salaryMin: dollarsToCents(input.salaryMin),
-      salaryMax: dollarsToCents(input.salaryMax),
-      salaryCurrency: input.salaryCurrency,
-      salaryType: input.salaryType,
-      employmentType: input.employmentType,
-      experience: input.experience || null,
-      skills: (input.skills || "").split(",").map((item) => item.trim()).filter(Boolean),
-      requirements: input.requirements || null,
-      benefits: input.benefits || null,
-      locationType: input.locationType,
-      applicationMethod: input.applicationMethod,
-      applicationTarget: input.applicationTarget || null,
-      expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
-      redistributionAllowed: input.redistributionAllowed,
-      tier: "FREE",
-      isApprenticeship: Boolean(input.isApprenticeship) || input.employmentType === "APPRENTICESHIP",
-      status: company.status === "PUBLISHED" ? "ACTIVE" : "PENDING",
-    },
+  const job = await db.$transaction(async (tx) => {
+    const created = await tx.job.create({
+      data: {
+        slug: uniqueSlug(input.title),
+        title: input.title,
+        description: input.description,
+        companyId: company.id,
+        tradeId: input.tradeId || null,
+        country: input.country,
+        region: input.region || null,
+        city: input.city || null,
+        salaryMin: dollarsToCents(input.salaryMin),
+        salaryMax: dollarsToCents(input.salaryMax),
+        salaryCurrency: input.salaryCurrency,
+        salaryType: input.salaryType,
+        employmentType: input.employmentType,
+        experience: input.experience || null,
+        skills: (input.skills || "").split(",").map((item) => item.trim()).filter(Boolean),
+        requirements: input.requirements || null,
+        benefits: input.benefits || null,
+        locationType: input.locationType,
+        applicationMethod: input.applicationMethod,
+        applicationTarget: input.applicationTarget || null,
+        expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
+        tier: "FREE",
+        isApprenticeship: Boolean(input.isApprenticeship) || input.employmentType === "APPRENTICESHIP",
+        status: company.status === "PUBLISHED" ? "ACTIVE" : "PENDING",
+      },
+    });
+    if (input.redistributionAllowed) {
+      await tx.jobSyndicationConsent.create({ data: { jobId: created.id } });
+    }
+    return created;
   });
   await audit(ownerId, "job.create", "Job", job.id, { tier: job.tier });
   return job;
@@ -179,32 +184,43 @@ export async function updateEmployerJob(ownerId: string, jobId: string, input: z
   const job = await db.job.findFirst({ where: { id: jobId, company: { ownerId } }, include: { company: { select: { status: true } } } });
   if (!job) throw new AppError(404, "not_found", "Job not found.");
   if (job.status === "CLOSED") throw new AppError(400, "closed", "Closed jobs cannot be edited. Post a new listing.");
-  return db.job.update({
-    where: { id: job.id },
-    data: {
-      title: input.title,
-      description: input.description,
-      tradeId: input.tradeId || null,
-      country: input.country,
-      region: input.region || null,
-      city: input.city || null,
-      salaryMin: dollarsToCents(input.salaryMin),
-      salaryMax: dollarsToCents(input.salaryMax),
-      salaryCurrency: input.salaryCurrency,
-      salaryType: input.salaryType,
-      employmentType: input.employmentType,
-      experience: input.experience || null,
-      skills: (input.skills || "").split(",").map((item) => item.trim()).filter(Boolean),
-      requirements: input.requirements || null,
-      benefits: input.benefits || null,
-      locationType: input.locationType,
-      applicationMethod: input.applicationMethod,
-      applicationTarget: input.applicationTarget || null,
-      expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
-      redistributionAllowed: input.redistributionAllowed,
-      isApprenticeship: Boolean(input.isApprenticeship) || input.employmentType === "APPRENTICESHIP",
-      status: job.status === "REJECTED" ? "PENDING" : job.status,
-    },
+  return db.$transaction(async (tx) => {
+    const updated = await tx.job.update({
+      where: { id: job.id },
+      data: {
+        title: input.title,
+        description: input.description,
+        tradeId: input.tradeId || null,
+        country: input.country,
+        region: input.region || null,
+        city: input.city || null,
+        salaryMin: dollarsToCents(input.salaryMin),
+        salaryMax: dollarsToCents(input.salaryMax),
+        salaryCurrency: input.salaryCurrency,
+        salaryType: input.salaryType,
+        employmentType: input.employmentType,
+        experience: input.experience || null,
+        skills: (input.skills || "").split(",").map((item) => item.trim()).filter(Boolean),
+        requirements: input.requirements || null,
+        benefits: input.benefits || null,
+        locationType: input.locationType,
+        applicationMethod: input.applicationMethod,
+        applicationTarget: input.applicationTarget || null,
+        expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
+        isApprenticeship: Boolean(input.isApprenticeship) || input.employmentType === "APPRENTICESHIP",
+        status: job.status === "REJECTED" ? "PENDING" : job.status,
+      },
+    });
+    if (input.redistributionAllowed) {
+      await tx.jobSyndicationConsent.upsert({
+        where: { jobId: job.id },
+        create: { jobId: job.id },
+        update: {},
+      });
+    } else {
+      await tx.jobSyndicationConsent.deleteMany({ where: { jobId: job.id } });
+    }
+    return updated;
   });
 }
 
