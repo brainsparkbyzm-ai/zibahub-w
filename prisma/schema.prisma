@@ -303,9 +303,11 @@ model Job {
 }
 
 model JobSyndicationConsent {
-  jobId     String   @id
-  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+  jobId          String   @id
+  job            Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  approvedBy     String?
+  rightsReference String?
+  createdAt      DateTime @default(now())
 
   @@index([createdAt])
 }
