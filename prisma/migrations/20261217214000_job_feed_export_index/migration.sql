@@ -1,3 +1,3 @@
--- Speed up authorised partner export queries by sharing state and country.
-CREATE INDEX "Job_redistributionAllowed_status_country_idx"
-ON "public"."Job"("redistributionAllowed", "status", "country");
+-- Index employer opt-in records without altering the existing Job table.
+CREATE INDEX "JobSyndicationConsent_createdAt_idx"
+ON "public"."JobSyndicationConsent"("createdAt");
