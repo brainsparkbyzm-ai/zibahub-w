@@ -46,16 +46,23 @@ function record(value: unknown): RecordValue {
 function clean(value: unknown, maxLength = 12000): string {
   if (typeof value !== "string") return "";
   return value
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, " ")
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, " ")
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style\b[^>]*>/gi, " ")
     .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;|&#160;/gi, " ")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    // Decode ampersands last so nested entities are never decoded twice.
-    .replace(/&amp;/gi, "&")
+    // Decode supported entities in one pass so nested entities are not decoded twice.
+    .replace(/&(?:nbsp|#160|quot|#39|apos|lt|gt|amp);/gi, (entity) => {
+      switch (entity.toLowerCase()) {
+        case "&nbsp;":
+        case "&#160;": return " ";
+        case "&quot;": return '"';
+        case "&#39;":
+        case "&apos;": return "'";
+        case "&lt;": return "<";
+        case "&gt;": return ">";
+        case "&amp;": return "&";
+        default: return entity;
+      }
+    })
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, maxLength);
