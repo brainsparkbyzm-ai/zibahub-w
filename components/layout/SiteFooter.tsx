@@ -57,7 +57,15 @@ export function SiteFooter() {
       {groups.map((group) => (
         <details className="zh-foot-col" key={group.title} open>
           <summary>{group.title}</summary>
-          {group.links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
+          {group.links.map(([label, href]) => (
+            <Link
+              key={href}
+              href={href}
+              prefetch={href === "/employer/jobs/new" || href === "/jobs/saved" ? false : undefined}
+            >
+              {label}
+            </Link>
+          ))}
         </details>
       ))}
       <FooterNewsletter />

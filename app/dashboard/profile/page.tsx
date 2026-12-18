@@ -8,7 +8,7 @@ export default async function ProfilePage() {
   if (!user) redirect("/sign-in?next=/dashboard/profile");
   const trades = await publishedTrades();
   return (
-    <div className="shell page" style={{ maxWidth: 760 }}>
+    <div>
       <h1 className="page-title">Career profile</h1>
       <ApiForm action="/api/profile" submitLabel="Save profile">
         <label>Name<input name="name" defaultValue={user.name} required /></label>

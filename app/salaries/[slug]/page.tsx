@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { money } from "@/lib/format";
 import Link from "next/link";
+import { EmptyState } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
 
 
@@ -35,10 +36,20 @@ export default async function TradeSalaryPage({ params }: { params: Promise<{ sl
   if (!trade) notFound();
   return (
     <div className="shell page zh-detail-page zh-salary-detail">
+      <p className="kicker">Salary guide</p>
       <h1 className="page-title">{trade.name} pay context</h1>
-      <p>These rows are stored estimates. {trade.salaryBands.some((band) => band.isSeed) ? "Sample rows are not a wage survey." : ""}</p>
-      <div className="list">{trade.salaryBands.map((band) => <article key={band.id} className="card"><strong>{band.country}</strong> · {band.experience}<p>{money(band.lowCents, band.currency)} – {money(band.highCents, band.currency)}. {band.sourceNote}</p></article>)}</div>
-      <Link className="btn" href="/calculators">Run a calculator</Link>
+      <p className="muted">These rows are stored estimates. {trade.salaryBands.some((band) => band.isSeed) ? "Sample rows are not a wage survey." : ""}</p>
+      {trade.salaryBands.length === 0 ? (
+        <EmptyState title="No salary bands stored" body="Use the trade calculators to model hourly, overtime, and annual pay." href="/calculators" action="Run a calculator" />
+      ) : (
+        <>
+          <div className="list">{trade.salaryBands.map((band) => <article key={band.id} className="card"><strong>{band.country}</strong> · {band.experience}<p>{money(band.lowCents, band.currency)} – {money(band.highCents, band.currency)}. {band.sourceNote}</p></article>)}</div>
+          <div className="row" style={{ marginTop: 18 }}>
+            <Link className="btn btn-amber" href="/calculators">Run a calculator</Link>
+            <Link className="btn btn-ghost" href="/salaries">All salary bands</Link>
+          </div>
+        </>
+      )}
     </div>
   );
 }

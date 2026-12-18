@@ -10,7 +10,7 @@ export const metadata = pageMeta({
 
 export default function ContactPage() {
   return (
-    <main className="shell page prose" style={{ maxWidth: 760 }}>
+    <div className="shell page prose" style={{ maxWidth: 760 }}>
       <p className="kicker jobs-kicker">ZibaHub support</p>
       <h1 className="page-title">Contact our support team</h1>
       <p>
@@ -53,6 +53,6 @@ export default function ContactPage() {
         For general questions, visit the <Link href="/help">Help Centre</Link>.
         Employers can also review our <Link href="/for-employers">employer guide</Link>.
       </p>
-    </main>
+    </div>
   );
 }

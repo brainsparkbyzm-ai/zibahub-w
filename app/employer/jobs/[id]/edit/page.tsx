@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { db } from "@/lib/db";
 import { publishedTrades } from "@/services/content";
+import { titleCaseEnum } from "@/lib/format";
 import { JobForm } from "@/features/jobs/JobForm";
 import { EmployerDocuments } from "@/components/workspaces/EmployerDocuments";
 
@@ -24,13 +26,20 @@ export default async function EditJobPage({ params }: { params: Promise<{ id: st
         redistributionAllowed: String(Boolean(job.syndicationConsent)),
       }} />
       <EmployerDocuments documents={documents} jobId={job.id} />
-      <p>Current status: <strong>{job.status}</strong> · Visibility: <strong>{job.tier}</strong>. To upgrade a published job, visit <a href="/employer/billing">Billing</a>.</p>
-      <form action={`/api/employer/jobs/${job.id}/status`} method="post" style={{ display: "flex", gap: 8, marginTop: 12 }}>
-        <button className="btn-line" name="status" value="PAUSED" type="submit">Pause</button>
-        {job.status === "PAUSED" && job.company?.status === "PUBLISHED" ? <button className="btn-line" name="status" value="ACTIVE" type="submit">Resume job</button> : null}
-        <button className="btn-line" name="status" value="CLOSED" type="submit">Close</button>
-        <button className="btn-line" name="status" value="PENDING" type="submit">Resubmit</button>
-      </form>
+      <section className="card zh-status-card" aria-label="Listing status actions">
+        <div>
+          <strong>Listing visibility</strong>
+          <p className="muted" style={{ margin: "4px 0 0" }}>
+            Current status: <strong>{titleCaseEnum(job.status)}</strong> · Visibility: <strong>{titleCaseEnum(job.tier)}</strong>. To upgrade a published job, visit <Link href="/employer/billing">Billing</Link>.
+          </p>
+        </div>
+        <form action={`/api/employer/jobs/${job.id}/status`} method="post" className="row">
+          <button className="btn-line" name="status" value="PAUSED" type="submit">Pause</button>
+          {job.status === "PAUSED" && job.company?.status === "PUBLISHED" ? <button className="btn-line" name="status" value="ACTIVE" type="submit">Resume job</button> : null}
+          <button className="btn-line" name="status" value="CLOSED" type="submit">Close</button>
+          <button className="btn-line" name="status" value="PENDING" type="submit">Resubmit</button>
+        </form>
+      </section>
     </div>
   );
 }

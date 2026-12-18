@@ -19,10 +19,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const article = await db.article.findFirst({ where: { slug, status: "PUBLISHED" } });
   if (!article) notFound();
   return (
-    <div className="shell page">
+    <div className="shell page zh-detail-page">
+      <p className="kicker">{article.sponsored ? "Sponsored story" : "ZibaHub insights"}</p>
       {article.sponsored ? <span className="badge ink">Sponsored</span> : null}
       <h1 className="page-title">{article.title}</h1>
-      <p>{article.excerpt} · {formatDate(article.publishedAt)}</p>
+      <p className="muted">{article.excerpt} · {formatDate(article.publishedAt)}</p>
       <article className="prose card" dangerouslySetInnerHTML={{ __html: renderMarkdown(article.content) }} />
     </div>
   );

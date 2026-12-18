@@ -9,11 +9,17 @@ export const metadata = pageMeta({
 
 export default function ForEmployersPage() {
   return (
-    <main className="shell page">
-      <h1 className="page-title">Hire skilled tradespeople with ZibaHub</h1>
-      <p>Create one employer account to publish your company page, post standard vacancies and manage candidates across electrical, HVAC, plumbing, welding, construction and related trades.</p>
-      <section className="card">
-        <h2>Start hiring in a few steps</h2>
+    <div className="shell page">
+      <header className="jobs-hero">
+        <div className="jobs-hero-copy">
+          <p className="kicker jobs-kicker">ZibaHub · Employer solutions</p>
+          <h1 className="page-title">Hire skilled tradespeople with ZibaHub</h1>
+          <p className="jobs-intro">Create one employer account to publish your company page, post standard vacancies and manage candidates across electrical, HVAC, plumbing, welding, construction and related trades.</p>
+        </div>
+      </header>
+
+      <section className="card" aria-labelledby="employer-start">
+        <h2 id="employer-start">Start hiring in a few steps</h2>
         <ol>
           <li>Create a separate employer account and verify its email address.</li>
           <li>Complete your company profile and upload optional certificates, licences, insurance or registration papers.</li>
@@ -21,10 +27,15 @@ export default function ForEmployersPage() {
           <li>Your company page and valid pending jobs publish automatically after payment confirmation. No manual approval queue.</li>
           <li>Post standard jobs for free. Choose Featured or Premium for individual vacancies when extra visibility is useful.</li>
         </ol>
-        <p><Link className="btn btn-amber" href="/post-job">Get started</Link> <Link href="/pricing">View employer pricing</Link></p>
+        <div className="row" style={{ marginTop: 14, alignItems: "center" }}>
+          <Link className="btn btn-amber" href="/post-job">Get started</Link>
+          <Link className="btn btn-ghost" href="/pricing">View employer pricing</Link>
+          <Link href="/employer/profile" prefetch={false}>Already registered? Complete company profile</Link>
+        </div>
       </section>
-      <section>
-        <h2>What to include in a strong vacancy</h2>
+
+      <section aria-labelledby="employer-quality">
+        <h2 id="employer-quality">What to include in a strong vacancy</h2>
         <ul>
           <li>Exact trade, job title, work location and employment type.</li>
           <li>Required experience, licences, tickets or certifications for that jurisdiction.</li>
@@ -32,6 +43,14 @@ export default function ForEmployersPage() {
           <li>Clear responsibilities, safety expectations and a working application destination.</li>
         </ul>
       </section>
-    </main>
+
+      <section aria-labelledby="employer-membership">
+        <h2 id="employer-membership">Recruitment packages</h2>
+        <p>
+          Pay once to activate your public company listing, then post standard skilled-trade jobs for free. Optional one-time Featured and Premium upgrades are available when you want extra visibility for an active vacancy.
+        </p>
+        <p><Link href="/pricing">View employer pricing</Link> · <Link href="/post-job">Start employer registration</Link></p>
+      </section>
+    </div>
   );
 }

@@ -44,11 +44,20 @@ export function jsonError(error: unknown) {
 }
 
 export function isDatabaseUnavailable(error: unknown) {
+  const code = error && typeof error === "object" && "code" in error && typeof error.code === "string" ? error.code : "";
   const message = error instanceof Error ? error.message : String(error);
   return (
+    code === "P1001" ||
+    code === "P1002" ||
+    code === "P2024" ||
     message.includes("Can't reach database") ||
     message.includes("ECONNREFUSED") ||
     message.includes("P1001") ||
+    message.includes("P1002") ||
+    message.includes("P2024") ||
+    message.includes("Timed out fetching a new connection") ||
+    message.includes("ConnectionReset") ||
+    message.includes("Server has closed the connection") ||
     message.includes("Environment variable not found: DATABASE_URL") ||
     message.includes("password authentication failed") ||
     message.includes("does not exist")

@@ -24,7 +24,7 @@ export function BottomTabBar() {
   return (
     <nav className="zh-bottom-tabs" aria-label="Mobile quick navigation">
       {items.map((item) => (
-        <Link key={item.href} href={item.href} aria-current={active(item.href) ? "page" : undefined}>
+        <Link key={item.href} href={item.href} prefetch={item.href === "/jobs/saved" || item.href === "/dashboard" ? false : undefined} aria-current={active(item.href) ? "page" : undefined}>
           <TabIcon name={item.icon} />
           <span>{item.label}</span>
         </Link>

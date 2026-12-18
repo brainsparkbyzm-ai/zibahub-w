@@ -256,7 +256,7 @@ export function HomeSections({ data }: { data?: HomeData }) {
 
       <section className="zh-v2-employer-cta">
         <div><span>FOR EMPLOYERS</span><h2>Hire skilled talent with confidence.</h2><p>Create a company profile, publish your openings and manage incoming applications from your hiring workspace.</p></div>
-        <div className="zh-v2-employer-actions"><Link href="/employer/jobs/new">Post a job <span aria-hidden="true">→</span></Link><Link href="/for-employers">Explore employer plans</Link></div>
+        <div className="zh-v2-employer-actions"><Link href="/employer/jobs/new" prefetch={false}>Post a job <span aria-hidden="true">→</span></Link><Link href="/for-employers">Explore employer plans</Link></div>
       </section>
 
       <section className="zh-v2-newsletter">

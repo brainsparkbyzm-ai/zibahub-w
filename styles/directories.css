@@ -179,6 +179,21 @@ form.card > button[type="submit"] {
   line-height: 1.65;
 }
 
+.jobs-hero-copy p + p {
+  margin-top: 10px;
+}
+
+.shell.page .jobs-hero .jobs-hero-copy a:not(.chip):not(.btn):not(.btn-ghost) {
+  color: var(--zh-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.shell.page .jobs-hero .jobs-hero-copy a:not(.chip):not(.btn):not(.btn-ghost):hover {
+  color: var(--zh-tomato);
+}
+
 .jobs-country-link,
 .zh-industry-hero-meta {
   display: flex;
@@ -729,5 +744,23 @@ label.jobs-field {
 
   form.card > button[type="submit"] {
     width: 100%;
+  }
+}
+
+.zh-detail-page main,
+.zh-detail-page aside {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 359px) {
+  body.zh-app main#main-content > .zh-route-enter > :where(.shell.page, .zh-directory-page, .jobs-page, .zh-industry-page, .zh-detail-page),
+  body.zh-app main#main-content > :where(.shell.page, .zh-directory-page, .jobs-page, .zh-industry-page, .zh-detail-page) {
+    width: calc(100% - 16px);
+  }
+
+  .jobs-hero,
+  .zh-industry-hero {
+    padding: 18px 14px;
   }
 }

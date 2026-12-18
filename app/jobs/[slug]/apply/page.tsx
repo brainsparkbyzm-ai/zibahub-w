@@ -18,6 +18,7 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
       <ApiForm action={`/api/jobs/${slug}/apply`} submitLabel="Submit application">
         <label>Cover letter<textarea name="coverLetter" required minLength={20} placeholder="Why this role, and where you have done the work." /></label>
       </ApiForm>
+      <p className="muted" style={{ marginTop: 14 }}><Link href={`/jobs/${slug}`}>Back to job listing</Link></p>
     </div>
   );
 }

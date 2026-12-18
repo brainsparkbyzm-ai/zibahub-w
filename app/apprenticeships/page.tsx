@@ -12,9 +12,14 @@ export default async function ApprenticeshipsPage({ searchParams }: { searchPara
   const result = await load(() => listApprenticeships(query));
   return (
     <div className="shell page zh-directory-page zh-page-apprenticeships">
-      <h1 className="page-title">Apprenticeships</h1>
-      <p>Compare published skilled-trade programmes by country, trade, city, provider, duration and whether the opportunity is marked paid. Listings can differ in entry requirements, training structure and application process, so read each programme description carefully.</p>
-      <p>Before applying, confirm the provider, employer, pay or wage arrangement, expected hours, training location and current application status on the programme's official website. A directory listing is a starting point, not a guarantee that a vacancy is still open or that a qualification is recognised in every jurisdiction.</p>
+      <header className="jobs-hero">
+        <div className="jobs-hero-copy">
+          <p className="kicker jobs-kicker">ZibaHub · Apprenticeship pathways</p>
+          <h1 className="page-title">Apprenticeships</h1>
+          <p className="jobs-intro">Compare published skilled-trade programmes by country, trade, city, provider, duration and whether the opportunity is marked paid. Listings can differ in entry requirements, training structure and application process, so read each programme description carefully.</p>
+          <p className="jobs-intro">Before applying, confirm the provider, employer, pay or wage arrangement, expected hours, training location and current application status on the programme's official website. A directory listing is a starting point, not a guarantee that a vacancy is still open or that a qualification is recognised in every jurisdiction.</p>
+        </div>
+      </header>
       <section aria-labelledby="apprenticeship-checklist">
         <h2 id="apprenticeship-checklist">How to compare a programme</h2>
         <ol>
