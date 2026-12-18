@@ -1,4 +1,4 @@
-/* Antigravity palette pass: off-white canvas, sage-green content sections,
+/* Antigravity palette pass: off-white canvas, sage-green content sections and footer bands,
    and near-black typography. Visual-only overrides; preserve layout and behavior. */
 :root,
 :root[data-theme="light"],
@@ -79,20 +79,26 @@ html body.zh-app :is(
   border-color: rgba(17, 17, 17, 0.22) !important;
 }
 
-/* Site chrome stays pearl/off-white, contrasting with the sage content sections. */
+/* Header/navigation stay pearl; announcement and footer remain sage content bands. */
 html body.zh-app :is(
   header,
   nav,
-  footer,
   .zh-header,
   .zh-nav,
-  .zh-footer,
-  .zh-footer-bottom,
-  .zh-announcement,
   .zh-bottom-tabs
 ) {
   color: #111111 !important;
   background-color: #F7F5EF !important;
+}
+
+html body.zh-app :is(
+  .zh-announcement,
+  footer,
+  .zh-footer,
+  .zh-footer-bottom
+) {
+  color: #111111 !important;
+  background-color: #9CAF88 !important;
 }
 
 /* Fields remain light for clear input affordance; entered and placeholder text stays dark. */
