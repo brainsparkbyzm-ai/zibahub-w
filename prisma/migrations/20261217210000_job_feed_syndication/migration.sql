@@ -1,6 +1,11 @@
--- Employer opt-in for approved partner syndication. Existing jobs default to not shareable.
-ALTER TABLE "public"."Job"
-ADD COLUMN "redistributionAllowed" BOOLEAN NOT NULL DEFAULT false;
+-- Employer opt-in records are separate from the restricted Job table.
+CREATE TABLE "public"."JobSyndicationConsent" (
+  "jobId" TEXT NOT NULL,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "JobSyndicationConsent_pkey" PRIMARY KEY ("jobId"),
+  CONSTRAINT "JobSyndicationConsent_jobId_fkey" FOREIGN KEY ("jobId") REFERENCES "public"."Job"("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE INDEX "JobSyndicationConsent_createdAt_idx" ON "public"."JobSyndicationConsent"("createdAt");
 
 CREATE TYPE "JobFeedApiClientStatus" AS ENUM ('ACTIVE', 'REVOKED');
 
