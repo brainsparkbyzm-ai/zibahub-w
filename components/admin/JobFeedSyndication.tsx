@@ -105,12 +105,12 @@ export function JobFeedSyndication({ initialJobs }: { initialJobs: ExternalJob[]
             )}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {enabled ? (
-                <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => setPermission(job.id, false)}>
+                <button className="btn btn-ghost" type="button" disabled={busy || busyId !== null} onClick={() => setPermission(job.id, false)}>
                   {busy ? "Saving…" : "Revoke redistribution"}
                 </button>
               ) : (
-                <button className="btn btn-amber" type="button" disabled={busy || (references[job.id] || "").trim().length < 3 || job.status !== "ACTIVE"}>
-                  <span onClick={() => setPermission(job.id, true)}>{busy ? "Saving…" : "Approve redistribution"}</span>
+                <button className="btn btn-amber" type="button" disabled={busy || busyId !== null || (references[job.id] || "").trim().length < 3 || job.status !== "ACTIVE"} onClick={() => setPermission(job.id, true)}>
+                  {busy ? "Saving…" : "Approve redistribution"}
                 </button>
               )}
             </div>
