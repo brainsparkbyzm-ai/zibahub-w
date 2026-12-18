@@ -155,7 +155,7 @@ export async function importUsajobsJobs(options: { dryRun?: boolean } = {}) {
       continue;
     }
     try {
-      await db.job.upsert({
+      const saved = await db.job.upsert({
         where: { source_externalId: { source: "USAJOBS", externalId: candidate.externalId } },
         create: {
           slug: uniqueSlug(candidate.title), title: candidate.title, description: candidate.description,
@@ -167,7 +167,7 @@ export async function importUsajobsJobs(options: { dryRun?: boolean } = {}) {
           skills: [], requirements: candidate.requirements, benefits: candidate.benefits,
           locationType: candidate.locationType, applicationMethod: "URL", applicationTarget: candidate.applicationTarget,
           postedAt: candidate.postedAt, expiresAt: candidate.expiresAt, tier: "FREE", status: "ACTIVE",
-          isApprenticeship: candidate.isApprenticeship, isSeed: false, redistributionAllowed: false,
+          isApprenticeship: candidate.isApprenticeship, isSeed: false,
         },
         update: {
           title: candidate.title, description: candidate.description, externalCompanyName: candidate.externalCompanyName,
@@ -177,9 +177,11 @@ export async function importUsajobsJobs(options: { dryRun?: boolean } = {}) {
           salaryType: candidate.salaryType, employmentType: candidate.employmentType, requirements: candidate.requirements,
           benefits: candidate.benefits, locationType: candidate.locationType, applicationTarget: candidate.applicationTarget,
           postedAt: candidate.postedAt, expiresAt: candidate.expiresAt, status: "ACTIVE",
-          isApprenticeship: candidate.isApprenticeship, redistributionAllowed: false,
+          isApprenticeship: candidate.isApprenticeship,
         },
       });
+      // Government-source jobs are not partner-shareable unless a separate rights review approves them.
+      await db.jobSyndicationConsent.deleteMany({ where: { jobId: saved.id } });
       if (existingId) updated++; else imported++;
     } catch (error) {
       errors.push(`USAJOBS job ${candidate.externalId.slice(0, 12)}: ${error instanceof Error ? error.message : "Unknown error"}`);
