@@ -5,7 +5,6 @@ CREATE TABLE "public"."JobSyndicationConsent" (
   CONSTRAINT "JobSyndicationConsent_pkey" PRIMARY KEY ("jobId"),
   CONSTRAINT "JobSyndicationConsent_jobId_fkey" FOREIGN KEY ("jobId") REFERENCES "public"."Job"("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
-CREATE INDEX "JobSyndicationConsent_createdAt_idx" ON "public"."JobSyndicationConsent"("createdAt");
 
 CREATE TYPE "JobFeedApiClientStatus" AS ENUM ('ACTIVE', 'REVOKED');
 
