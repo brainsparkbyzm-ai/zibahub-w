@@ -237,7 +237,6 @@ export async function POST(request: Request) {
         tier: "FREE" as const,
         isApprenticeship: input.employmentType === "APPRENTICESHIP",
         isSeed: false,
-        redistributionAllowed: false,
       };
 
       const saved = await db.job.upsert({
@@ -245,8 +244,10 @@ export async function POST(request: Request) {
         create: { ...data, status: "PENDING", slug: uniqueSlug(input.title) },
         // Keep the current moderation status. A partner refresh must not publish or reopen a job.
         update: data,
-        select: { slug: true, status: true },
+        select: { id: true, slug: true, status: true },
       });
+      // External partner listings must never inherit an employer syndication consent.
+      await db.jobSyndicationConsent.deleteMany({ where: { jobId: saved.id } });
       if (existingId) updated++; else imported++;
       if (fingerprint && !preferred) fingerprints.set(fingerprint, { source, externalId });
       urlIdentities.set(sourceUrl, { source, externalId });
