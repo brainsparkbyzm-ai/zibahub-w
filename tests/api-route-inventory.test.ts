@@ -4,6 +4,8 @@ import { join, relative, sep } from "node:path";
 import test from "node:test";
 
 const EXPECTED_API_ROUTES = [
+  "admin/job-feed-clients/route.ts",
+  "admin/job-syndication/route.ts",
   "admin/route.ts",
   "admin/system-check/route.ts",
   "affiliate/course/[slug]/route.ts",
@@ -19,6 +21,7 @@ const EXPECTED_API_ROUTES = [
   "cron/alerts/route.ts",
   "cron/cleanup/route.ts",
   "cron/jooble/route.ts",
+  "cron/usajobs/route.ts",
   "cron/yubhub/route.ts",
   "cron/yubhub/batch-1/route.ts",
   "cron/yubhub/batch-2/route.ts",
@@ -44,6 +47,10 @@ const EXPECTED_API_ROUTES = [
   "jobs/[slug]/save/route.ts",
   "jobs/route.ts",
   "newsletter/route.ts",
+  "partner/employer-jobs/route.ts",
+  "partner/external-jobs/route.ts",
+  "partner/jobs/import/route.ts",
+  "partner/jobs/route.ts",
   "notifications/read/route.ts",
   "profile/route.ts",
   "search/route.ts",
@@ -85,6 +92,8 @@ test("employer company and job edits enforce per-account write limits", () => {
 
 // Employer document handlers require an authenticated employer/admin and enforce company ownership.
 const REQUIRED_ROUTE_GUARDS: Record<string, RegExp> = {
+  "admin/job-feed-clients/route.ts": /requireRole\(\["ADMIN"\]\)/,
+  "admin/job-syndication/route.ts": /requireRole\(\["ADMIN"\]\)/,
   "admin/route.ts": /requireRole\(\["ADMIN"\]\)/,
   "admin/system-check/route.ts": /requireRole\(\["ADMIN"\]\)/,
   "alerts/route.ts": /requireUser\(\)/,
@@ -92,6 +101,7 @@ const REQUIRED_ROUTE_GUARDS: Record<string, RegExp> = {
   "cron/alerts/route.ts": /requireCronAuthorization\(request\)/,
   "cron/cleanup/route.ts": /requireCronAuthorization\(request\)/,
   "cron/jooble/route.ts": /requireCronAuthorization\(request\)/,
+  "cron/usajobs/route.ts": /requireCronAuthorization\(request\)/,
   "cron/yubhub/route.ts": /requireCronAuthorization\(request\)/,
   "cron/yubhub/batch-1/route.ts": /requireCronAuthorization\(request\)/,
   "cron/yubhub/batch-2/route.ts": /requireCronAuthorization\(request\)/,
@@ -130,6 +140,10 @@ const PUBLIC_ROUTE_CONTROLS: Record<string, RegExp[]> = {
   "jobs/[slug]/report/route.ts": [/rateLimit\(/, /reportSchema\.safeParse/],
   "jobs/route.ts": [/rateLimit\(/, /FILTER_KEYS/],
   "newsletter/route.ts": [/rateLimit\(/, /z\.object/],
+  "partner/employer-jobs/route.ts": [/partnerJobsResponse\(request, "employer"\)/],
+  "partner/external-jobs/route.ts": [/partnerJobsResponse\(request, "external"\)/],
+  "partner/jobs/import/route.ts": [/requirePartnerApiClient\(request, "jobs:write"\)/, /readTextBody\(request\)/, /importBatchSchema\.safeParse/, /status: "PENDING"/, /jobSyndicationConsent\.deleteMany/],
+  "partner/jobs/route.ts": [/partnerJobsResponse\(request, "all"\)/],
   "search/route.ts": [/rateLimit\(/, /globalSearch\(/],
   "support/route.ts": [/rateLimit\(/, /supportMessageSchema\.safeParse/],
   "webhooks/stripe/route.ts": [/stripe\.webhooks\.constructEvent/],

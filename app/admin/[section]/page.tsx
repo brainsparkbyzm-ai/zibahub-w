@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { AdminActions } from "@/components/admin/AdminActions";
 import { ApiForm } from "@/components/forms/ApiForm";
-import { formatDate, money } from "@/lib/format";
+import { formatDate, money, salaryRange } from "@/lib/format";
 import { getJobPricing } from "@/lib/payments";
 
 const contentStatuses = ["DRAFT", "PENDING", "PUBLISHED", "ARCHIVED", "REJECTED"];
@@ -85,8 +85,45 @@ export default async function AdminSection({ params }: { params: Promise<{ secti
   }
   if (section === "reports" || section === "moderation") {
     const reports = await db.report.findMany({ orderBy: { createdAt: "desc" }, take: 100 });
-    const pending = await db.job.findMany({ where: { status: "PENDING" }, take: 20 });
-    return <Section title="Moderation"><h2>Pending jobs</h2>{pending.map((job) => <p key={job.id}>{job.title} <AdminActions id={job.id} entity="job" statuses={["ACTIVE", "REJECTED"]} /></p>)}<h2>Reports</h2>{reports.map((row) => <article key={row.id} className="card"><strong>{row.reason}</strong><p>{row.targetType} {row.targetId} Â· {row.status}</p><p>{row.details}</p><AdminActions id={row.id} entity="report" statuses={["REVIEWING", "RESOLVED", "DISMISSED"]} /></article>)}</Section>;
+    const pending = await db.job.findMany({
+      where: { status: "PENDING" },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+      select: {
+        id: true, title: true, description: true, externalCompanyName: true,
+        source: true, sourceUrl: true, country: true, region: true, city: true,
+        salaryMin: true, salaryMax: true, salaryCurrency: true, salaryType: true,
+        employmentType: true, postedAt: true,
+      },
+    });
+    return (
+      <Section title="Moderation">
+        <h2>Pending jobs</h2>
+        {pending.length === 0 ? <p>No pending job listings need review.</p> : pending.map((job) => (
+          <article key={job.id} className="card" style={{ display: "grid", gap: 8 }}>
+            <strong>{job.title}</strong>
+            <p>
+              {job.externalCompanyName || "Employer not listed"} · {[job.city, job.region, job.country].filter(Boolean).join(", ")}
+              <br />
+              Source: {job.source || "Direct employer"} · Posted {formatDate(job.postedAt)} · {job.employmentType}
+            </p>
+            <p>Advertised pay: {salaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryType)}</p>
+            <p>{job.description.slice(0, 480)}{job.description.length > 480 ? "…" : ""}</p>
+            {job.sourceUrl ? <p><a href={job.sourceUrl} target="_blank" rel="nofollow noopener noreferrer">Review original listing</a></p> : null}
+            <AdminActions id={job.id} entity="job" statuses={["ACTIVE", "REJECTED"]} />
+          </article>
+        ))}
+        <h2>Reports</h2>
+        {reports.map((row) => (
+          <article key={row.id} className="card">
+            <strong>{row.reason}</strong>
+            <p>{row.targetType} {row.targetId} · {row.status}</p>
+            <p>{row.details}</p>
+            <AdminActions id={row.id} entity="report" statuses={["REVIEWING", "RESOLVED", "DISMISSED"]} />
+          </article>
+        ))}
+      </Section>
+    );
   }
   if (section === "payments") {
     const rows = await db.payment.findMany({ include: { user: true }, orderBy: { createdAt: "desc" } });

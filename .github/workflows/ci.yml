@@ -62,8 +62,8 @@ jobs:
         run: npm run lint
       - name: Prisma schema validation
         run: npx prisma validate
-      - name: Prepare test database
-        run: npx prisma db push --skip-generate
+      - name: Apply committed database migrations
+        run: npx prisma migrate deploy
       - name: Unit and security integration tests
         run: npm test
       - name: TypeScript check

@@ -38,6 +38,8 @@ export const jobSchema = z.object({
   applicationTarget: z.string().trim().max(240).optional(),
   expiresAt: z.string().max(40).optional().refine((value) => !value || Number.isFinite(Date.parse(value)), "Enter a valid expiry date."),
   isApprenticeship: z.coerce.boolean().optional(),
+  // Employer-owned listings are not syndicated unless the employer explicitly opts in.
+  redistributionAllowed: z.coerce.boolean().default(false),
 }).superRefine((job, context) => {
   if (job.salaryMin != null && job.salaryMax != null && job.salaryMax < job.salaryMin) {
     context.addIssue({

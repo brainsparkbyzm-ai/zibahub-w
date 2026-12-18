@@ -8,7 +8,7 @@ import { EmployerDocuments } from "@/components/workspaces/EmployerDocuments";
 export default async function EditJobPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await getCurrentUser();
-  const job = await db.job.findFirst({ where: { id, company: { ownerId: user?.id || "" } }, include: { company: { select: { status: true } } } });
+  const job = await db.job.findFirst({ where: { id, company: { ownerId: user?.id || "" } }, include: { company: { select: { status: true } }, syndicationConsent: true } });
   if (!job) notFound();
   const trades = await publishedTrades();
   const documents = await db.employerDocument.findMany({ where: { jobId: job.id }, orderBy: { createdAt: "desc" }, select: { id: true, title: true, category: true, originalName: true, sizeBytes: true, createdAt: true } });
@@ -21,6 +21,7 @@ export default async function EditJobPage({ params }: { params: Promise<{ id: st
         salaryType: job.salaryType, employmentType: job.employmentType, experience: job.experience || "", skills: job.skills.join(", "),
         requirements: job.requirements || "", benefits: job.benefits || "", locationType: job.locationType, applicationMethod: job.applicationMethod,
         applicationTarget: job.applicationTarget || "", tier: job.tier,
+        redistributionAllowed: String(Boolean(job.syndicationConsent)),
       }} />
       <EmployerDocuments documents={documents} jobId={job.id} />
       <p>Current status: <strong>{job.status}</strong> · Visibility: <strong>{job.tier}</strong>. To upgrade a published job, visit <a href="/employer/billing">Billing</a>.</p>

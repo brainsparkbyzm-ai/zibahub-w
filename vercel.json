@@ -2,8 +2,16 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
     {
+      "path": "/api/cron/cleanup",
+      "schedule": "0 2 * * *"
+    },
+    {
       "path": "/api/cron/jooble",
       "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/cron/usajobs",
+      "schedule": "0 6 * * *"
     },
     {
       "path": "/api/cron/alerts",

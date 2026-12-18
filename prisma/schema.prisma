@@ -64,6 +64,11 @@ enum SalaryType {
   UNSPECIFIED
 }
 
+enum JobFeedApiClientStatus {
+  ACTIVE
+  REVOKED
+}
+
 enum ApplicationStatus {
   SUBMITTED
   REVIEWING
@@ -287,6 +292,7 @@ model Job {
   documents         EmployerDocument[]
   saves             SavedJob[]
   reports           Report[]
+  syndicationConsent JobSyndicationConsent?
 
   @@index([status, country])
   @@index([tradeId])
@@ -294,6 +300,16 @@ model Job {
   @@index([tier, status])
   @@index([source])
   @@unique([source, externalId])
+}
+
+model JobSyndicationConsent {
+  jobId          String   @id
+  job            Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  approvedBy     String?
+  rightsReference String?
+  createdAt      DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 model Application {
@@ -682,5 +698,23 @@ model RateBucket {
   key         String   @id
   count       Int
   windowStart DateTime
+}
+
+model JobFeedApiClient {
+  id               String                 @id @default(cuid())
+  name             String
+  keyHash          String                 @unique
+  keyPrefix        String
+  scopes           String[]               @default(["jobs:read"])
+  countryAllowlist String[]               @default([])
+  status           JobFeedApiClientStatus @default(ACTIVE)
+  expiresAt        DateTime
+  lastUsedAt       DateTime?
+  revokedAt        DateTime?
+  termsAcceptedAt  DateTime?
+  rightsReference  String?
+  createdAt        DateTime               @default(now())
+
+  @@index([status, expiresAt])
 }
 

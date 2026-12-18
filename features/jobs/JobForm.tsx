@@ -44,6 +44,21 @@ export function JobForm({ action, trades, defaults = {} }: { action: string; tra
         <label>Application method<select name="applicationMethod" defaultValue={defaults.applicationMethod || "ONSITE"}><option value="ONSITE">Apply on ZibaHub</option><option value="URL">Company application URL</option><option value="EMAIL">Application email</option></select></label>
         <label>Application URL or email<input name="applicationTarget" type="text" maxLength={240} placeholder="Only required for an external application method" defaultValue={defaults.applicationTarget || ""} /></label>
         <label>Closing date<input name="expiresAt" type="date" defaultValue={defaults.expiresAt || ""} /></label>
+        <label style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+          <input
+            name="redistributionAllowed"
+            type="checkbox"
+            value="true"
+            defaultChecked={defaults.redistributionAllowed === "true"}
+            style={{ width: 18, minWidth: 18, marginTop: 3 }}
+          />
+          <span>
+            Allow ZibaHub to share this job with approved partner job boards.
+            <small style={{ display: "block", color: "var(--muted)", marginTop: 4 }}>
+              Optional. Public job details and the application link may be sent to approved partners. You can turn this off when editing the listing.
+            </small>
+          </span>
+        </label>
       </fieldset>
     </ApiForm>
   );
