@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { renderMarkdown } from "@/lib/markdown";
@@ -35,9 +36,16 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       {schema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /> : null}
       <p className="kicker">{guide.category}</p>
       <h1 className="page-title">{guide.title}</h1>
-      <p>{guide.author?.name || "ZibaHub"} · {formatDate(guide.publishedAt)} {guide.isSeed ? <SampleBadge /> : null}</p>
+      <p className="muted">{guide.author?.name || "ZibaHub"} · {formatDate(guide.publishedAt)} {guide.isSeed ? <SampleBadge /> : null}</p>
       <article className="prose card" dangerouslySetInnerHTML={{ __html: renderMarkdown(guide.content) }} />
-      {related.length ? <section><h2>Related</h2>{related.map((item) => <p key={item.id}><a href={`/guides/${item.slug}`}>{item.title}</a></p>)}</section> : null}
+      {related.length ? (
+        <section className="card">
+          <h2>Related guides</h2>
+          <div className="chips">
+            {related.map((item) => <Link className="chip" key={item.id} href={`/guides/${item.slug}`}>{item.title}</Link>)}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

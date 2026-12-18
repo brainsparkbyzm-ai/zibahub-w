@@ -10,10 +10,14 @@ export const metadata = pageMeta({ title: "Submit a Skilled Trades Guest Post",
 export default function SponsoredPage() {
   return (
     <div className="shell page">
-      <p className="kicker">Guest posts and sponsored content</p>
-      <h1 className="page-title">Write for ZibaHub</h1>
-      <p>Share an original, useful story for skilled-trades professionals, apprentices or employers. Every submission is reviewed before publication; sending this form does not guarantee acceptance.</p>
-      <p>Choose sponsored content when the submission includes paid promotion or a placement request. Any sponsored article we publish will be clearly labelled. Our team will contact you about available placement terms before publication; this form does not take payment.</p>
+      <header className="jobs-hero">
+        <div className="jobs-hero-copy">
+          <p className="kicker jobs-kicker">Guest posts and sponsored content</p>
+          <h1 className="page-title">Write for ZibaHub</h1>
+          <p className="jobs-intro">Share an original, useful story for skilled-trades professionals, apprentices or employers. Every submission is reviewed before publication; sending this form does not guarantee acceptance.</p>
+          <p className="jobs-intro">Choose sponsored content when the submission includes paid promotion or a placement request. Any sponsored article we publish will be clearly labelled. Our team will contact you about available placement terms before publication; this form does not take payment.</p>
+        </div>
+      </header>
       <ApiForm action="/api/guest-posts" submitLabel="Submit for editorial review">
         <label>Company or organisation<input name="companyName" required maxLength={120} /></label>
         <label>Contact name<input name="contactName" required maxLength={80} /></label>

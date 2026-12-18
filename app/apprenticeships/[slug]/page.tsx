@@ -40,12 +40,12 @@ export default async function ApprenticeshipPage({ params }: { params: Promise<{
     <div className="shell page zh-detail-page zh-apprenticeship-detail">
       <p className="kicker">{item.trade?.name || "Apprenticeship"}</p>
       <h1 className="page-title">{item.title}</h1>
-      <p>{item.providerName} · {[item.city, item.country].filter(Boolean).join(", ")} · {item.duration || "Duration not listed"} · {item.paid ? "Paid" : "Unpaid"} {item.isSeed ? <SampleBadge /> : null}</p>
+      <p className="muted">{item.providerName} · {[item.city, item.country].filter(Boolean).join(", ")} · {item.duration || "Duration not listed"} · {item.paid ? "Paid" : "Unpaid"} {item.isSeed ? <SampleBadge /> : null}</p>
       {item.isSeed ? <div className="notice">Sample programme. Not a verified opening.</div> : null}
       <article className="prose card" dangerouslySetInnerHTML={{ __html: renderMarkdown(item.description) }} />
       {item.requirements ? <section className="card"><h2>Entry requirements</h2><p>{item.requirements}</p></section> : null}
-      {item.wageNote ? <p>{item.wageNote}</p> : null}
-      {item.applicationUrl ? <p><a className="btn" href={item.applicationUrl} rel="nofollow noopener noreferrer">Provider application</a></p> : <p>No external application URL is configured.</p>}
+      {item.wageNote ? <section className="card"><h2>Pay and wage notes</h2><p>{item.wageNote}</p></section> : null}
+      {item.applicationUrl ? <p style={{ marginTop: 18 }}><a className="btn btn-amber" href={item.applicationUrl} rel="nofollow noopener noreferrer">Provider application</a></p> : <div className="notice">No external application URL is configured.</div>}
     </div>
   );
 }

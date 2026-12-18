@@ -4,7 +4,8 @@ import { db } from "@/lib/db";
 import { publishedTrades } from "@/services/content";
 import { ApiForm } from "@/components/forms/ApiForm";
 import { load } from "@/lib/safe";
-import { DatabaseNotice } from "@/components/ui/States";
+import { DatabaseNotice, EmptyState } from "@/components/ui/States";
+import { titleCaseEnum } from "@/lib/format";
 
 export default async function AlertsPage() {
   const user = await getCurrentUser().catch(() => null);
@@ -12,8 +13,13 @@ export default async function AlertsPage() {
   const result = await load(() => Promise.all([db.jobAlert.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" } }), publishedTrades()]));
   return (
     <div className="shell page">
-      <h1 className="page-title">Job alerts</h1>
-      <p>Instant alerts run when a matching job is published. Daily and weekly digests run from the protected cron route.</p>
+      <header className="jobs-hero">
+        <div className="jobs-hero-copy">
+          <p className="kicker jobs-kicker">Candidate workspace</p>
+          <h1 className="page-title">Job alerts</h1>
+          <p className="jobs-intro">Instant alerts run when a matching job is published. Daily and weekly digests run from the protected cron route.</p>
+        </div>
+      </header>
       {!result.ok ? <DatabaseNotice /> : (
         <>
           <ApiForm action="/api/alerts" submitLabel="Create alert">
@@ -24,9 +30,23 @@ export default async function AlertsPage() {
             <label>Minimum annual pay<input name="salaryMin" type="number" /></label>
             <label>Frequency<select name="frequency" defaultValue="DAILY"><option value="INSTANT">Instant</option><option value="DAILY">Daily</option><option value="WEEKLY">Weekly</option></select></label>
           </ApiForm>
-          <div className="list" style={{ marginTop: 16 }}>
-            {result.data[0].map((alert) => <article key={alert.id} className="card"><strong>{alert.name}</strong><p>{alert.frequency} · {alert.active ? "Active" : "Paused"}</p></article>)}
-          </div>
+          {result.data[0].length === 0 ? (
+            <div style={{ marginTop: 18 }}>
+              <EmptyState title="No alerts created yet" body="Create an alert above to get notified when matching vacancies are published." />
+            </div>
+          ) : (
+            <div className="list" style={{ marginTop: 16 }}>
+              {result.data[0].map((alert) => (
+                <article key={alert.id} className="card">
+                  <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+                    <strong>{alert.name}</strong>
+                    <span className="badge">{alert.active ? "Active" : "Paused"}</span>
+                  </div>
+                  <p className="muted">{titleCaseEnum(alert.frequency)} alert</p>
+                </article>
+              ))}
+            </div>
+          )}
         </>
       )}
     </div>

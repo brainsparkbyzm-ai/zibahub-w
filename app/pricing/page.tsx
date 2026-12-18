@@ -12,7 +12,7 @@ export const metadata = pageMeta({
 export default async function PricingPage() {
   const pricing = await getJobPricing().catch(() => defaultPricing);
   return (
-    <main className="shell page">
+    <div className="shell page">
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <p className="kicker jobs-kicker">ZibaHub · Employer plans</p>
@@ -75,9 +75,9 @@ export default async function PricingPage() {
           <li>Stripe confirms the payment; the company page and its valid pending jobs publish automatically.</li>
           <li>Post standard jobs for free, then choose Featured or Premium for individual vacancies when extra reach is useful.</li>
         </ol>
-        <p>Prices are loaded from ZibaHub's current admin settings. All payments are confirmed by Stripe webhooks before access or visibility is granted.</p>
-        <p><Link href="/post-job">Start posting</Link> · <Link href="/employer/billing">Existing employer? Manage billing</Link></p>
+        <p>Prices are loaded from ZibaHub&apos;s current admin settings and may change. The amount and currency shown at checkout are the amounts submitted for payment, and all payments are confirmed by Stripe webhooks before access or visibility is granted.</p>
+        <p><Link href="/post-job">Start posting</Link> · <Link href="/for-employers">Employer information</Link> · <Link href="/employer/billing" prefetch={false}>Existing employer? Manage billing</Link></p>
       </section>
-    </main>
+    </div>
   );
 }

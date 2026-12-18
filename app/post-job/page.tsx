@@ -16,7 +16,7 @@ export default async function PostJobEntryPage() {
   if (user?.role === "ADMIN") redirect("/employer/jobs/new");
 
   return (
-    <main className="shell page" style={{ maxWidth: 1040 }}>
+    <div className="shell page" style={{ maxWidth: 1040 }}>
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <p className="kicker jobs-kicker">ZibaHub · Skilled trades marketplace</p>
@@ -43,6 +43,6 @@ export default async function PostJobEntryPage() {
           <Link href="/pricing">View employer pricing</Link>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

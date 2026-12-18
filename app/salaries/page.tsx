@@ -13,8 +13,13 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
   const result = await load(() => Promise.all([salaryBands(query), publishedTrades()]));
   return (
     <div className="shell page zh-directory-page zh-page-salaries">
-      <h1 className="page-title">Salary context</h1>
-      <p>Bands stored in the database are estimates. They are not official government wage claims. Use the calculators for arithmetic you control.</p>
+      <header className="jobs-hero">
+        <div className="jobs-hero-copy">
+          <p className="kicker jobs-kicker">ZibaHub · Pay &amp; compensation</p>
+          <h1 className="page-title">Salary context</h1>
+          <p className="jobs-intro">Bands stored in the database are estimates. They are not official government wage claims. Use the calculators for arithmetic you control.</p>
+        </div>
+      </header>
       <form className="filters glass" action="/salaries">
         <label>Trade<select name="trade" defaultValue={query.trade || ""}><option value="">Any</option>{result.ok ? result.data[1].map((trade) => <option key={trade.id} value={trade.slug}>{trade.name}</option>) : null}</select></label>
         <label>Country<select name="country" defaultValue={query.country || ""}><option value="">Any</option><option>United States</option><option>United Kingdom</option><option>Canada</option></select></label>

@@ -37,10 +37,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     <div className="shell page zh-detail-page zh-product-detail">
       <p className="kicker">{product.category}</p>
       <h1 className="page-title">{product.name}</h1>
-      <p>{product.brand} · {product.priceDisplay || "Price not listed"} · {product.rating ? `${product.rating} rating` : "No rating stored"} {product.isSeed ? <SampleBadge /> : null}</p>
-      <p>{product.description}</p>
-      <p>{product._count.clicks} tracked click{product._count.clicks === 1 ? "" : "s"}.</p>
-      {product.affiliateUrl ? <a className="btn btn-amber" href={`/api/affiliate/go/${product.slug}`}>Open merchant link</a> : <div className="notice">Affiliate link is not configured. This page will not send you to a made-up store.</div>}
+      <p className="muted">{product.brand} · {product.priceDisplay || "Price not listed"} · {product.rating ? `${product.rating} rating` : "No rating stored"} {product.isSeed ? <SampleBadge /> : null}</p>
+      <div className="card">
+        <p>{product.description}</p>
+        <p className="muted">{product._count.clicks} tracked click{product._count.clicks === 1 ? "" : "s"}.</p>
+        {product.affiliateUrl ? <a className="btn btn-amber" href={`/api/affiliate/go/${product.slug}`}>Open merchant link</a> : <div className="notice">Affiliate link is not configured. This page will not send you to a made-up store.</div>}
+      </div>
     </div>
   );
 }

@@ -2085,3 +2085,44 @@ form.zh-news ul {
     align-items: flex-start;
   }
 }
+
+@media (max-width: 380px) {
+  .zh-v2-hero-copy,
+  .zh-v2-hero-visual,
+  .zh-v2-job-card,
+  .zh-v2-guide-card {
+    overflow-wrap: anywhere;
+  }
+
+  .zh-v2-employer-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .zh-v2-employer-actions a {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 359px) {
+  .zh-home-v2 {
+    width: calc(100% - 16px);
+  }
+
+  .zh-v2-trade-grid,
+  .zh-v2-city-grid,
+  .zh-v2-product-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .zh-v2-live-card {
+    position: static;
+    margin: 10px 10px 0;
+  }
+
+  .zh-v2-visual-caption {
+    position: static;
+    margin: 10px;
+  }
+}

@@ -29,17 +29,17 @@ export async function SiteHeader() {
           </Link>
           <PrimaryNav />
           <div className="zh-nav-actions zh-header-actions">
-            <Link className="zh-tool" href="/search" aria-label="Search jobs and resources">
+            <Link className="zh-tool" href="/search" aria-label="Search jobs and resources" title="Search jobs and resources">
               <SearchIcon />
               <span>Search</span>
             </Link>
-            <Link className="zh-tool" href="/jobs/saved" aria-label="Saved jobs">
+            <Link className="zh-tool" href="/jobs/saved" prefetch={false} aria-label="Saved jobs" title="Saved jobs">
               <HeartIcon />
               <span>Saved</span>
             </Link>
             <MarketSwitcher compact />
-            {user ? <Link className="zh-account-link" href={accountHref}>{accountLabel}</Link> : <Link className="zh-signin" href="/sign-in">Sign In</Link>}
-            <Link className="zh-post" href={postJobHref}>Post a Job</Link>
+            {user ? <Link className="zh-account-link" href={accountHref} prefetch={false}>{accountLabel}</Link> : <Link className="zh-signin" href="/sign-in">Sign In</Link>}
+            <Link className="zh-post" href={postJobHref} prefetch={postJobHref !== "/post-job" ? false : undefined}>Post a Job</Link>
             <MobileNav signedIn={Boolean(user)} accountHref={accountHref} accountLabel={accountLabel} postJobHref={postJobHref} />
           </div>
         </div>
