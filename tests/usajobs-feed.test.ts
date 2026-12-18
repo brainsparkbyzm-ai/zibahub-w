@@ -95,6 +95,6 @@ test("sanitizes script/style blocks with whitespace before closing tags and deco
 
   assert.ok(result);
   assert.doesNotMatch(result.description, /alert\("unsafe"\)|hidden styling/i);
-  assert.match(result.description, /&amp;lt;script&amp;gt;literal source text/);
+  assert.match(result.description, /&lt;script&gt;literal source text/);
   assert.doesNotMatch(result.description, /<script[\s>]/i);
 });
