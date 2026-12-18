@@ -46,7 +46,7 @@ export async function partnerJobsResponse(
     const where = {
       status: "ACTIVE" as const,
       isSeed: false,
-      redistributionAllowed: true,
+      syndicationConsent: { isNot: null },
       OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
       AND: [{ OR: [{ companyId: null }, { company: { status: "PUBLISHED" as const } }] }],
       ...(origin === "employer" ? { companyId: { not: null } } : {}),
