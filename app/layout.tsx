@@ -6,6 +6,8 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { brand } from "@/config/brand";
 
+const noIndexSite = process.env.SITE_NOINDEX === "true";
+
 export const metadata: Metadata = {
   metadataBase: new URL(brand.url),
   title: { default: "ZibaHub", template: "%s · ZibaHub" },
@@ -14,8 +16,10 @@ export const metadata: Metadata = {
   keywords: ["skilled trades jobs", "trade careers", "HVAC jobs", "electrician jobs", "plumber jobs", "construction jobs", "apprenticeships", "trade salaries", "ZibaHub"],
   openGraph: { siteName: "ZibaHub", type: "website", title: "ZibaHub — Skilled Trades Jobs, Careers & Tools", description: brand.description },
   twitter: { card: "summary_large_image", title: "ZibaHub — Skilled Trades Jobs, Careers & Tools", description: brand.description },
-  robots: { index: true, follow: true },
-  verification: { google: "KGyhVM7j0iFJnhoDV1CK1_LOQXvd2oOYHQXJn-g3uPE" },
+  robots: noIndexSite
+    ? { index: false, follow: false, noarchive: true, nosnippet: true }
+    : { index: true, follow: true },
+  verification: noIndexSite ? undefined : { google: "KGyhVM7j0iFJnhoDV1CK1_LOQXvd2oOYHQXJn-g3uPE" },
 };
 
 export const dynamic = "force-dynamic";
