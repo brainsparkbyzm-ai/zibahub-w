@@ -9,6 +9,9 @@ export const dynamic = "force-dynamic";
 const JOB_INDEXABILITY_POLICY_UPDATED_AT = new Date("2026-12-15T00:00:00.000Z");
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Staging is deliberately excluded from search discovery.
+  if (process.env.SITE_NOINDEX === "true") return [];
+
   const now = new Date();
 
   const staticRoutes = [
@@ -160,5 +163,3 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return staticRoutes;
   }
 }
-
-
