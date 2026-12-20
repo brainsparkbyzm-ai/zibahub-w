@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { ApiForm } from "@/components/forms/ApiForm";
 import {
   JOB_POSTING_COUNTRIES,
@@ -9,8 +12,11 @@ type Trade = { id: string; name: string };
 type Defaults = Record<string, string>;
 
 export function JobForm({ action, trades, defaults = {} }: { action: string; trades: Trade[]; defaults?: Defaults }) {
-  const defaultCountry = defaults.country || "United States";
-  const defaultCurrency = defaults.salaryCurrency || jobCurrencyForCountry(defaultCountry);
+  const defaultCountry = JOB_POSTING_COUNTRIES.find((country) => country === defaults.country) || "United States";
+  const [selectedCountry, setSelectedCountry] = useState(defaultCountry);
+  const [selectedCurrency, setSelectedCurrency] = useState(
+    defaults.salaryCurrency || jobCurrencyForCountry(defaultCountry),
+  );
 
   return (
     <ApiForm action={action} submitLabel="Save job listing">
@@ -24,12 +30,24 @@ export function JobForm({ action, trades, defaults = {} }: { action: string; tra
       </fieldset>
       <fieldset className="form-section" style={{ display: "grid", gap: 12 }}>
         <legend>2. Pay & location</legend>
-        <label>Country<select name="country" defaultValue={defaultCountry}>{JOB_POSTING_COUNTRIES.map((country) => <option key={country} value={country}>{country}</option>)}</select></label>
+        <label>Country<select
+          name="country"
+          value={selectedCountry}
+          onChange={(event) => {
+            const country = event.target.value;
+            setSelectedCountry(country);
+            setSelectedCurrency(jobCurrencyForCountry(country));
+          }}
+        >{JOB_POSTING_COUNTRIES.map((country) => <option key={country} value={country}>{country}</option>)}</select></label>
         <label>Region / State<input name="region" defaultValue={defaults.region || ""} /></label>
         <label>City<input name="city" defaultValue={defaults.city || ""} /></label>
         <label>Minimum pay<input name="salaryMin" type="number" min="0" step="0.01" defaultValue={defaults.salaryMin || ""} /></label>
         <label>Maximum pay<input name="salaryMax" type="number" min="0" step="0.01" defaultValue={defaults.salaryMax || ""} /></label>
-        <label>Currency<select name="salaryCurrency" defaultValue={defaultCurrency}>{JOB_POSTING_CURRENCIES.map((currency) => <option key={currency} value={currency}>{currency}</option>)}</select></label>
+        <label>Currency<select
+          name="salaryCurrency"
+          value={selectedCurrency}
+          onChange={(event) => setSelectedCurrency(event.target.value)}
+        >{JOB_POSTING_CURRENCIES.map((currency) => <option key={currency} value={currency}>{currency}</option>)}</select></label>
         <label>Pay period<select name="salaryType" defaultValue={defaults.salaryType || "ANNUAL"}><option value="ANNUAL">Per year</option><option value="HOURLY">Per hour</option><option value="DAILY">Per day</option><option value="UNSPECIFIED">Not specified</option></select></label>
         <label>Work arrangement<select name="locationType" defaultValue={defaults.locationType || "ON_SITE"}><option value="ON_SITE">On site</option><option value="HYBRID">Hybrid</option><option value="REMOTE">Remote</option></select></label>
       </fieldset>
