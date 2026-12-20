@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { brand } from "@/config/brand";
 import { db } from "@/lib/db";
 import { isIndexableJob } from "@/lib/job-indexability";
+import { hasIndexableCountryJobSupply, hasPublishedArticleHub } from "@/lib/site-indexability";
 
 export const dynamic = "force-dynamic";
 
@@ -17,17 +18,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     "",
     "/jobs",
-    "/jobs-in-canada",
-    "/jobs-in-usa",
-    "/jobs-in-uk",
-    "/jobs-in-germany",
-    "/jobs-in-france",
-    "/jobs-in-netherlands",
-    "/jobs-in-ireland",
-    "/jobs-in-spain",
-    "/jobs-in-italy",
-    "/jobs-in-australia",
-    "/jobs-in-new-zealand",
     "/jobs-in-north-bay-ontario",
     "/industries",
     "/trades",
@@ -41,7 +31,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/help",
     "/pricing",
     "/guides",
-    "/articles",
     "/calculators",
     "/sponsored",
     "/affiliate-disclosure",
@@ -122,8 +111,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }),
     ]);
 
+    const countryLandingRoutes = [
+      { country: "United States", path: "/jobs-in-usa" },
+      { country: "United Kingdom", path: "/jobs-in-uk" },
+      { country: "Canada", path: "/jobs-in-canada" },
+      { country: "Germany", path: "/jobs-in-germany" },
+      { country: "France", path: "/jobs-in-france" },
+      { country: "Australia", path: "/jobs-in-australia" },
+      { country: "New Zealand", path: "/jobs-in-new-zealand" },
+      { country: "Netherlands", path: "/jobs-in-netherlands" },
+      { country: "Ireland", path: "/jobs-in-ireland" },
+      { country: "Spain", path: "/jobs-in-spain" },
+      { country: "Italy", path: "/jobs-in-italy" },
+    ]
+      .filter(({ country }) => hasIndexableCountryJobSupply(
+        jobs.filter((job) => job.country === country && isIndexableJob(job)).length,
+      ))
+      .map(({ path }) => ({ url: `${brand.url}${path}` }));
+
     return [
       ...staticRoutes,
+      ...countryLandingRoutes,
+      ...(hasPublishedArticleHub(articles.length) ? [{ url: `${brand.url}/articles` }] : []),
       ...jobs.filter(isIndexableJob).map((row) => ({
         url: `${brand.url}/jobs/${row.slug}`,
         lastModified: row.updatedAt > JOB_INDEXABILITY_POLICY_UPDATED_AT
