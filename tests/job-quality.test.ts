@@ -13,3 +13,11 @@ test("keeps genuine employment vacancy titles", () => {
   assert.equal(isLikelyServiceRequestTitle("Electrician wanted for full-time site work"), false);
   assert.equal(isLikelyServiceRequestTitle("Maintenance Technician - Electrical"), false);
 });
+
+test("rejects placeholder employer labels but preserves real organisations", () => {
+  const { normalizeEmployerName } = require("../lib/job-quality") as typeof import("../lib/job-quality");
+  assert.equal(normalizeEmployerName("Employer not listed"), null);
+  assert.equal(normalizeEmployerName("Unknown employer"), null);
+  assert.equal(normalizeEmployerName(""), null);
+  assert.equal(normalizeEmployerName("  Randstad  "), "Randstad");
+});
