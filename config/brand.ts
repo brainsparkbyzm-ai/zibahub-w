@@ -6,10 +6,10 @@ export const brand = {
     "Find skilled-trade jobs, apprenticeships, training, salary information and career resources across the United States, United Kingdom, Canada, Germany, France, Australia and New Zealand.",
   url: process.env.APP_URL || "https://www.zibahub.site",
   colors: {
-    paper: "#f1f5f9",
-    ink: "#1f2937",
-    amber: "#f59e0b",
-    arc: "#0f766e",
+    paper: "#F7F5EF",
+    ink: "#20231F",
+    amber: "#E8412C",
+    arc: "#9CAF88",
   },
   countries: [
     "United States",
