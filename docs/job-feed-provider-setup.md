@@ -9,6 +9,8 @@ ZibaHub keeps one API key per country. A key issued for one Jooble country domai
 | United States | `JOOBLE_API_KEY` | `jooble.org` |
 | United Kingdom | `JOOBLE_UK_API_KEY` | `uk.jooble.org` |
 | Canada | `JOOBLE_CA_API_KEY` | `ca.jooble.org` |
+| Australia | `JOOBLE_AU_API_KEY` | `au.jooble.org` |
+| New Zealand | `JOOBLE_NZ_API_KEY` | `nz.jooble.org` |
 | Germany | `JOOBLE_DE_API_KEY` | `de.jooble.org` |
 | France | `JOOBLE_FR_API_KEY` | `fr.jooble.org` |
 | Netherlands | `JOOBLE_NL_API_KEY` | `nl.jooble.org` |
