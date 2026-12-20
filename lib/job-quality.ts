@@ -10,3 +10,16 @@ export function isLikelyServiceRequestTitle(title: string): boolean {
   const normalized = title.trim().replace(/\s+/g, " ");
   return SERVICE_REQUEST_INTRO.test(normalized) || SERVICE_REQUEST_NEED.test(normalized);
 }
+
+/**
+ * Returns a usable employer label only when the source provides an identifiable
+ * organisation. Placeholder text is not a company name and must not be displayed.
+ */
+export function normalizeEmployerName(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const normalized = value.trim().replace(/\s+/g, " ").slice(0, 160);
+  if (!normalized || /^(?:employer not listed|unknown(?: employer)?|not provided|not disclosed|n\/a|none|null|confidential employer)$/i.test(normalized)) {
+    return null;
+  }
+  return normalized;
+}
