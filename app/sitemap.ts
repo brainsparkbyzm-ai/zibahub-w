@@ -44,6 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/articles",
     "/calculators",
     "/sponsored",
+    "/affiliate-disclosure",
   ].map((path) => ({
     // Static routes do not change on every sitemap request. Omitting
     // lastModified avoids sending Google a false "updated now" signal.
