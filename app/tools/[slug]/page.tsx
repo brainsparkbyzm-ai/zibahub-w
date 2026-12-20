@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 
   const description = (product.description || `Explore ${product.name} by ${product.brand} on ZibaHub.`)
-    .replace(/\s+/g, " ")
+    .replace(/\\s+/g, " ")
     .trim()
     .slice(0, 160);
 
@@ -41,9 +41,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <div className="card">
         <p>{product.description}</p>
         <p className="muted">{product._count.clicks} tracked click{product._count.clicks === 1 ? "" : "s"}.</p>
-        {product.affiliateUrl ? <a className="btn btn-amber" href={`/api/affiliate/go/${product.slug}`}>Open merchant link</a> : <div className="notice">Affiliate link is not configured. This page will not send you to a made-up store.</div>}
+        {product.affiliateUrl ? (
+          <>
+            <p className="notice">
+              Affiliate disclosure: ZibaHub may earn a commission if you purchase through this link, at no extra cost to you. Read our{" "}
+              <a href="/affiliate-disclosure">affiliate disclosure</a>.
+            </p>
+            <a className="btn btn-amber" href={`/api/affiliate/go/${product.slug}`} rel="sponsored nofollow">Open merchant link</a>
+          </>
+        ) : <div className="notice">Affiliate link is not configured. This page will not send you to a made-up store.</div>}
       </div>
     </div>
   );
 }
-
