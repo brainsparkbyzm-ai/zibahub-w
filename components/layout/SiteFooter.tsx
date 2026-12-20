@@ -39,7 +39,7 @@ const groups = [
     title: "Company + Guides",
     links: [
       ["About ZibaHub", "/about"], ["Career Guides", "/guides"], ["Articles", "/articles"],
-      ["Write for ZibaHub", "/sponsored"], ["Help & FAQs", "/help"], ["Contact", "/contact"],
+      ["Write for ZibaHub", "/sponsored"], ["Affiliate disclosure", "/affiliate-disclosure"], ["Help & FAQs", "/help"], ["Contact", "/contact"],
     ],
   },
 ] as const;
