@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { SampleBadge } from "@/components/ui/States";
@@ -45,7 +46,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <>
             <p className="notice">
               Affiliate disclosure: ZibaHub may earn a commission if you purchase through this link, at no extra cost to you. Read our{" "}
-              <a href="/affiliate-disclosure">affiliate disclosure</a>.
+              <Link href="/affiliate-disclosure">affiliate disclosure</Link>.
             </p>
             <a className="btn btn-amber" href={`/api/affiliate/go/${product.slug}`} rel="sponsored nofollow">Open merchant link</a>
           </>
