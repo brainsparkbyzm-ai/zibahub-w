@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isLikelyServiceRequestTitle } from "../lib/job-quality";
+import { isLikelyServiceRequestTitle, normalizeEmployerName } from "../lib/job-quality";
 
 test("filters consumer trade-service requests accidentally returned by job search feeds", () => {
   assert.equal(isLikelyServiceRequestTitle("Looking for an electrician to replace a faulty light switch"), true);
@@ -15,7 +15,6 @@ test("keeps genuine employment vacancy titles", () => {
 });
 
 test("rejects placeholder employer labels but preserves real organisations", () => {
-  const { normalizeEmployerName } = require("../lib/job-quality") as typeof import("../lib/job-quality");
   assert.equal(normalizeEmployerName("Employer not listed"), null);
   assert.equal(normalizeEmployerName("Unknown employer"), null);
   assert.equal(normalizeEmployerName(""), null);
