@@ -1,5 +1,6 @@
 import { ApiForm } from "@/components/forms/ApiForm";
-import { countries, currencies, secondaryCountries } from "@/config/geo";
+import { currencies } from "@/config/geo";
+import { CountryCurrencyFields } from "@/components/forms/CountryCurrencyFields";
 
 type Trade = { id: string; name: string };
 type Defaults = Record<string, string>;
@@ -20,17 +21,12 @@ export function JobForm({ action, trades, defaults = {} }: { action: string; tra
       </fieldset>
       <fieldset className="form-section" style={{ display: "grid", gap: 12 }}>
         <legend>2. Pay & location</legend>
-        <label>Country<select name="country" defaultValue={defaultCountry}>
-          <optgroup label="Primary markets">{countries.map((country) => <option key={country} value={country}>{country}</option>)}</optgroup>
-          <optgroup label="Secondary markets">{secondaryCountries.map((country) => <option key={country} value={country}>{country}</option>)}</optgroup>
-        </select></label>
+        <CountryCurrencyFields defaultCountry={defaultCountry} defaultCurrency={defaultCurrency} />
         <label>Region / State<input name="region" defaultValue={defaults.region || ""} /></label>
         <label>City<input name="city" defaultValue={defaults.city || ""} /></label>
         <label>Minimum pay<input name="salaryMin" type="number" min="0" step="0.01" defaultValue={defaults.salaryMin || ""} /></label>
         <label>Maximum pay<input name="salaryMax" type="number" min="0" step="0.01" defaultValue={defaults.salaryMax || ""} /></label>
-        <label>Currency<select name="salaryCurrency" defaultValue={defaultCurrency}>
-          <option>USD</option><option>GBP</option><option>CAD</option><option>EUR</option><option>AUD</option><option>NZD</option>
-        </select></label>
+
         <label>Pay period<select name="salaryType" defaultValue={defaults.salaryType || "ANNUAL"}><option value="ANNUAL">Per year</option><option value="HOURLY">Per hour</option><option value="DAILY">Per day</option><option value="UNSPECIFIED">Not specified</option></select></label>
         <label>Work arrangement<select name="locationType" defaultValue={defaults.locationType || "ON_SITE"}><option value="ON_SITE">On site</option><option value="HYBRID">Hybrid</option><option value="REMOTE">Remote</option></select></label>
       </fieldset>
