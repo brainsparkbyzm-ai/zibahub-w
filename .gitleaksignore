@@ -13,3 +13,8 @@ a2e3d61b0f04c137ed07a2aef3820f73022281fb:tests/production-smoke.mjs:generic-api-
 fac68bd46be03c3180ef8bfa28be26253bf282f7:tests/auth-validation.test.ts:generic-api-key:8
 fac68bd46be03c3180ef8bfa28be26253bf282f7:tests/auth-validation.test.ts:generic-api-key:30
 fac68bd46be03c3180ef8bfa28be26253bf282f7:tests/auth-validation.test.ts:generic-api-key:31
+5a438f6575b3afc61f2ddecdb775bee3737b7993:.env.example:generic-api-key:39
+5a438f6575b3afc61f2ddecdb775bee3737b7993:.env.example:generic-api-key:41
+5a438f6575b3afc61f2ddecdb775bee3737b7993:.env.example:generic-api-key:43
+5a438f6575b3afc61f2ddecdb775bee3737b7993:.env.example:generic-api-key:45
+5a438f6575b3afc61f2ddecdb775bee3737b7993:.env.example:generic-api-key:47

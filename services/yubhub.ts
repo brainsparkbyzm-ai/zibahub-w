@@ -6,6 +6,7 @@ import { parseImportedSalary } from "@/lib/salary";
 import { jobFingerprint } from "@/lib/job-fingerprint";
 import { sourceUrlIdentity } from "@/lib/source-url-identity";
 import { matchYubHubSectorTitle } from "@/lib/yubhub-sector";
+import { isLikelyServiceRequestTitle, normalizeEmployerName } from "@/lib/job-quality";
 import { selectYubHubPage } from "@/lib/yubhub-page";
 
 const COUNTRIES = [
@@ -517,11 +518,11 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
       const link = safeHttpsUrl(item.source_url);
       const tradeSlug = title ? matchTrade(title) : null;
       const sector = title && !tradeSlug ? matchYubHubSectorTitle(title, facet) : null;
-      const employer = cleanText(typeof item.company === "string" ? item.company.slice(0, 180) : "");
+      const employer = normalizeEmployerName(typeof item.company === "string" ? cleanText(item.company.slice(0, 180)) : "");
       const key = `${market.code}:${facet}`;
       const facetCount = matchCountByFacet.get(key) || 0;
 
-      if (!title || !identifier || !link || !employer || (!tradeSlug && !sector)) {
+      if (!title || !identifier || !link || !employer || isLikelyServiceRequestTitle(title) || (!tradeSlug && !sector)) {
         skipped++;
         continue;
       }
@@ -629,13 +630,13 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
     }
 
     const title = cleanText(typeof detail.title === "string" ? detail.title.slice(0, 160) : item.title || "");
-    const employer = cleanText(typeof detail.company === "string" ? detail.company.slice(0, 180) : item.company || "");
+    const employer = normalizeEmployerName(typeof detail.company === "string" ? cleanText(detail.company.slice(0, 180)) : item.company || "");
     const link = safeHttpsUrl(detail.source_url || item.source_url);
     const description = cleanText(typeof detail.description === "string"
       ? detail.description.slice(0, 20000)
       : typeof item.description === "string" ? item.description.slice(0, 20000) : "");
 
-    if (!title || !employer || !link || description.length < 120) {
+    if (!title || isLikelyServiceRequestTitle(title) || !employer || !link || description.length < 120) {
       skipped++;
       continue;
     }

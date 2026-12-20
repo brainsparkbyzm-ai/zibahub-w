@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { jobPostingCountries } from "../config/geo";
+import { currencies, jobPostingCountries } from "../config/geo";
 import { jobSchema } from "../validation/content";
 
 const validJob = {
@@ -22,4 +22,13 @@ test("job form/server validation accept every configured primary and secondary m
 test("job validation rejects countries outside the configured markets", () => {
   const parsed = jobSchema.safeParse({ ...validJob, country: "Japan" });
   assert.equal(parsed.success, false);
+});
+
+test("every allowed job-posting country has a local default currency", () => {
+  for (const country of jobPostingCountries) {
+    assert.match(currencies[country] || "", /^[A-Z]{3}$/, `Expected a currency for ${country}`);
+  }
+  assert.equal(currencies.Australia, "AUD");
+  assert.equal(currencies["New Zealand"], "NZD");
+  assert.equal(currencies["United Kingdom"], "GBP");
 });
