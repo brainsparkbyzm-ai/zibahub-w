@@ -12,7 +12,7 @@ export default function PrivacyPage() {
     <div className="shell page prose" style={{ maxWidth: 860 }}>
       <p className="kicker jobs-kicker">ZibaHub policies</p>
       <h1 className="page-title">Privacy notice</h1>
-      <p><strong>Last updated: 12 December 2026</strong></p>
+      <p><strong>Last updated: 20 December 2026</strong></p>
       <p>This notice describes the main categories of information ZibaHub may process when candidates, employers and visitors use the careers platform. It does not replace privacy rights that apply under the laws of your country.</p>
       <h2>Information we process</h2>
       <ul>
@@ -35,6 +35,10 @@ export default function PrivacyPage() {
       <p>Information may also be disclosed when necessary to respond to lawful requests, protect users or the platform, investigate suspected abuse or enforce platform terms.</p>
       <h2>Cookies</h2>
       <p>ZibaHub uses an essential HTTP-only session cookie to keep signed-in users authenticated and protect account areas. It is not intended for advertising. Disabling essential cookies may prevent sign-in features from working.</p>
+      <h2>Advertising and third-party technologies</h2>
+      <p>ZibaHub does not currently display third-party advertisements. If we enable advertising services such as Google AdSense, advertising providers may use cookies, web beacons, IP addresses or similar identifiers to deliver and measure ads, limit repeated impressions and, where permitted, personalize ads based on visits to this or other websites. We will update this notice and provide applicable consent and privacy choices before activating advertising technologies.</p>
+      <p>When Google advertising is enabled, Google's advertising cookies may allow Google and its partners to show ads based on a visitor's previous visits to ZibaHub or other websites. Visitors can manage personalized advertising in <a href="https://adssettings.google.com/" rel="noopener noreferrer">Google Ads Settings</a> and learn <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">how Google uses data on partner sites and apps</a>.</p>
+      <p>Before serving personalized ads to visitors in the European Economic Area, the United Kingdom or Switzerland, we will use a Google-certified consent management platform integrated with the IAB Transparency and Consent Framework where required by Google's publisher policies. The consent provider and the advertising technology providers used will be identified in the consent experience.</p>
       <h2>Retention and your choices</h2>
       <p>Account and activity information is retained while needed to provide the service, maintain account security, resolve disputes and meet applicable obligations. Specific retention periods depend on record type and operational or legal requirements. You may request access, correction or deletion by contacting us; some records may need to be retained where the law permits or requires it.</p>
       <p>You can update profile information through your account where those controls are available. Do not include passwords, payment-card numbers or authentication links in support messages.</p>
