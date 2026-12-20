@@ -4,12 +4,24 @@ import { load } from "@/lib/safe";
 import { JobList } from "@/components/jobs/JobList";
 import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
+import { countIndexableCountryJobs } from "@/services/indexability";
+import { hasIndexableCountryJobSupply } from "@/lib/site-indexability";
 
-export const metadata = pageMeta({
+export async function generateMetadata() {
+  const metadata = pageMeta({
   title: "Skilled Trades & Engineering Jobs in New Zealand",
   description: "Find source-verified skilled trades, engineering, manufacturing and maintenance jobs across New Zealand. Explore electricians, fitters, welders, construction and technical roles.",
   path: "/jobs-in-new-zealand",
 });
+  try {
+    const count = await countIndexableCountryJobs("New Zealand");
+    return hasIndexableCountryJobSupply(count)
+      ? metadata
+      : { ...metadata, robots: { index: false, follow: true } };
+  } catch {
+    return { ...metadata, robots: { index: false, follow: true } };
+  }
+}
 
 const trades = [
   ["Electrician jobs", "electrician"],
