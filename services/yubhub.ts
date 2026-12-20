@@ -6,6 +6,7 @@ import { parseImportedSalary } from "@/lib/salary";
 import { jobFingerprint } from "@/lib/job-fingerprint";
 import { sourceUrlIdentity } from "@/lib/source-url-identity";
 import { matchYubHubSectorTitle } from "@/lib/yubhub-sector";
+import { isLikelyServiceRequestTitle } from "@/lib/job-quality";
 import { selectYubHubPage } from "@/lib/yubhub-page";
 
 const COUNTRIES = [
@@ -521,7 +522,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
       const key = `${market.code}:${facet}`;
       const facetCount = matchCountByFacet.get(key) || 0;
 
-      if (!title || !identifier || !link || !employer || (!tradeSlug && !sector)) {
+      if (!title || !identifier || !link || !employer || isLikelyServiceRequestTitle(title) || (!tradeSlug && !sector)) {
         skipped++;
         continue;
       }
