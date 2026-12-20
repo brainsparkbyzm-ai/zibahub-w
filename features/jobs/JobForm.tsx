@@ -13,7 +13,7 @@ type Defaults = Record<string, string>;
 
 export function JobForm({ action, trades, defaults = {} }: { action: string; trades: Trade[]; defaults?: Defaults }) {
   const defaultCountry = JOB_POSTING_COUNTRIES.find((country) => country === defaults.country) || "United States";
-  const [selectedCountry, setSelectedCountry] = useState(defaultCountry);
+  const [selectedCountry, setSelectedCountry] = useState<string>(defaultCountry);
   const [selectedCurrency, setSelectedCurrency] = useState(
     defaults.salaryCurrency || jobCurrencyForCountry(defaultCountry),
   );
