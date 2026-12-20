@@ -18,7 +18,8 @@ export default function AboutPage() {
       <h2>For employers</h2>
       <p>Employers can create a company profile and submit genuine vacancies for review. Company profiles and job posts may require approval before they appear publicly. Free job submission is available, with optional one-time Featured and Premium visibility upgrades for eligible published jobs.</p>
       <h2>Markets and coverage</h2>
-      <p>ZibaHub supports employer job submissions across the United States, United Kingdom, Canada, Germany, France, the Netherlands, Ireland, Spain and Italy. The number of live vacancies in each market depends on verified employer submissions and authorised job-data sources; availability can vary by country and trade.</p>
+      <p>ZibaHub's seven primary job markets are the United States, United Kingdom, Canada, Germany, France, Australia and New Zealand. Dedicated market navigation and job-feed coverage focus on these countries. Employers can also submit vacancies for the Netherlands, Ireland, Spain and Italy through additional country routes; these are secondary markets and may have fewer listings.</p>
+      <p>The number of live vacancies in every market depends on verified employer submissions and authorised job-data sources. Availability can vary by country and trade, so check the current listings rather than assuming every market has the same coverage.</p>
       <h2>Our approach</h2>
       <ul>
         <li>Make job locations, pay details and application routes clear when the source provides them.</li>

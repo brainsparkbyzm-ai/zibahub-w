@@ -12,7 +12,7 @@ export default function TermsPage() {
     <div className="shell page prose" style={{ maxWidth: 860 }}>
       <p className="kicker jobs-kicker">ZibaHub policies</p>
       <h1 className="page-title">Terms of use</h1>
-      <p><strong>Last updated: 12 December 2026</strong></p>
+      <p><strong>Last updated: 20 December 2026</strong></p>
       <p>These terms describe the basic rules for using ZibaHub. By accessing the platform, creating an account or submitting content, you agree to use the service lawfully and responsibly. If you do not agree, do not use the account or submission features.</p>
       <h2>What ZibaHub provides</h2>
       <p>ZibaHub is a careers marketplace and information platform for skilled trades. It provides job listings, employer profiles, applications, apprenticeships, training information, salary information, career resources and related tools. The platform is not an employer and is not a party to an employment agreement between a candidate and an employer.</p>
@@ -31,8 +31,10 @@ export default function TermsPage() {
       <h2>Content and acceptable use</h2>
       <p>Do not upload malware, bypass security controls, scrape or overload the service, probe accounts or APIs without permission, misuse personal information, submit false reports or interfere with another user's access. Do not post content that infringes rights or violates applicable law. You must have the rights needed to submit text, images, logos and other materials.</p>
       <p>You retain rights you already hold in submitted content. You give ZibaHub permission to host, process, review and display that content as needed to operate the service and the features you choose, including publishing approved public job or company information.</p>
-      <h2>Third-party listings and services</h2>
+      <h2>Third-party listings, affiliate links and sponsored placements</h2>
       <p>Some opportunities and links are provided by third parties. ZibaHub does not control every external website, employer, vacancy, course, product or payment provider. Verify important details with the original provider and review its terms and privacy notice before continuing. External links are not a guarantee or endorsement of the external service.</p>
+      <p>Some links to tools, workwear, equipment, training or other products may be affiliate links. If you make a qualifying purchase or take another eligible action through such a link, ZibaHub may receive a commission or referral fee at no extra cost to you. Where a product page includes an affiliate merchant link, a disclosure is shown near that link. See our <Link href="/affiliate-disclosure">Affiliate Disclosure</Link> for details.</p>
+      <p>Paid advertising and sponsored content or placements are identified as Sponsored or Advertising where published. Payment does not guarantee an editorial recommendation, positive review or employment outcome.</p>
       <h2>Fees and payments</h2>
       <p>Standard job submission may be available without a fee. Optional Featured or Premium upgrades, where offered, are charged at the price and currency shown in checkout. A payment is treated as complete only after confirmation from the payment provider. Rights that apply under mandatory law are unaffected.</p>
       <h2>Moderation and availability</h2>
