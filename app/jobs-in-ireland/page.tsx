@@ -4,8 +4,20 @@ import { load } from "@/lib/safe";
 import { JobList } from "@/components/jobs/JobList";
 import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
+import { countIndexableCountryJobs } from "@/services/indexability";
+import { hasIndexableCountryJobSupply } from "@/lib/site-indexability";
 
-export const metadata = pageMeta({ title: "Skilled Trades Jobs in Ireland", description: "Find skilled trades jobs in Ireland. Explore electrician, HVAC, plumbing, welding, carpentry and construction opportunities.", path: "/jobs-in-ireland" });
+export async function generateMetadata() {
+  const metadata = pageMeta({ title: "Skilled Trades Jobs in Ireland", description: "Find skilled trades jobs in Ireland. Explore electrician, HVAC, plumbing, welding, carpentry and construction opportunities.", path: "/jobs-in-ireland" });
+  try {
+    const count = await countIndexableCountryJobs("Ireland");
+    return hasIndexableCountryJobSupply(count)
+      ? metadata
+      : { ...metadata, robots: { index: false, follow: true } };
+  } catch {
+    return { ...metadata, robots: { index: false, follow: true } };
+  }
+}
 
 const trades = [
   ["Electrician jobs", "electrician"],
