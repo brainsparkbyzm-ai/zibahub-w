@@ -3,6 +3,7 @@ import { getStripe } from "@/lib/payments";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { readTextBody } from "@/lib/http";
+import { extendPlacementWindow } from "@/lib/placement";
 
 async function syncRecruiterSubscription(
   stripe: Stripe,
@@ -165,11 +166,9 @@ export async function POST(request: Request) {
         select: { featuredUntil: true },
       });
       if (!company) throw new Error("Paid Featured Employer Profile could not be linked to the paying employer.");
-      const now = new Date();
-      const currentEnd = company.featuredUntil && company.featuredUntil > now ? company.featuredUntil : now;
       await tx.company.update({
         where: { id: companyId! },
-        data: { featuredUntil: new Date(currentEnd.getTime() + 30 * 24 * 60 * 60 * 1000) },
+        data: { featuredUntil: extendPlacementWindow(company.featuredUntil) },
       });
     } else if (isCoursePromotion) {
       const course = await tx.course.findFirst({
@@ -182,11 +181,9 @@ export async function POST(request: Request) {
         select: { featuredUntil: true },
       });
       if (!course) throw new Error("Paid training promotion could not be linked to the paying employer.");
-      const now = new Date();
-      const currentEnd = course.featuredUntil && course.featuredUntil > now ? course.featuredUntil : now;
       await tx.course.update({
         where: { id: courseId! },
-        data: { featuredUntil: new Date(currentEnd.getTime() + 30 * 24 * 60 * 60 * 1000) },
+        data: { featuredUntil: extendPlacementWindow(course.featuredUntil) },
       });
     } else {
       const updatedJob = await tx.job.updateMany({
