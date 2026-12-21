@@ -1,9 +1,10 @@
-import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { readBoundedJson } from "@/lib/bounded-response";
 import { jobFingerprint } from "@/lib/job-fingerprint";
 import { sourceUrlIdentity } from "@/lib/source-url-identity";
 import { uniqueSlug } from "@/lib/format";
+import { rateLimit } from "@/lib/rate-limit";
+import { AppError } from "@/lib/errors";
 import { JOBIBA_MARKETS, mapJobibaJob, type JobibaJob, type JobibaMappedJob, type JobibaMarket } from "@/lib/jobiba";
 
 const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
@@ -201,15 +202,19 @@ export async function importJobibaJobs(options: { dryRun?: boolean } = {}) {
     }
 
     const settingKey = `jobiba_feed_last_attempt_${market.code}`;
-    const lastAttempt = await db.siteSetting.findUnique({ where: { key: settingKey }, select: { updatedAt: true } });
-    if (lastAttempt && Date.now() - lastAttempt.updatedAt.getTime() < MIN_FEED_INTERVAL_MS) {
-      skippedMarkets.push(market.country);
-      marketResults.push({ country: market.country, status: "SKIPPED", reason: "Feed has already been read within the last hour." });
-      continue;
+    // Atomic shared rate-limit bucket prevents overlapping serverless cron runs
+    // from reading the same country feed more than once in any hour.
+    try {
+      await rateLimit(`provider:jobiba:feed:${market.code}`, 1, MIN_FEED_INTERVAL_MS);
+    } catch (error) {
+      if (error instanceof AppError && error.status === 429) {
+        skippedMarkets.push(market.country);
+        marketResults.push({ country: market.country, status: "SKIPPED", reason: "Feed has already been read within the last hour." });
+        continue;
+      }
+      throw error;
     }
 
-    // Persist the attempt before the request, including dry runs, so manual
-    // tests cannot accidentally violate Jobiba's one-read-per-hour rule.
     await db.siteSetting.upsert({
       where: { key: settingKey },
       create: { key: settingKey, value: { requestedBy: "zibahub", dryRun } },
