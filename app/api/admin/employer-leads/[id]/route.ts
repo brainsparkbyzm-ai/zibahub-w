@@ -44,7 +44,9 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
         ...(parsed.data.notes !== undefined ? { notes: parsed.data.notes || null } : {}),
         ...(parsed.data.nextActionAt !== undefined ? { nextActionAt: parsed.data.nextActionAt ? new Date(parsed.data.nextActionAt) : null } : {}),
         ...(parsed.data.contacted ? { lastContactedAt: new Date() } : {}),
-        ...(parsed.data.optOut !== undefined ? { optOut, suppressedAt: optOut ? new Date() : null } : {}),
+        ...((parsed.data.optOut !== undefined || stageRequestsSuppression || (explicitlyChangesStage && existing.optOut))
+          ? { optOut, suppressedAt: optOut ? (existing.suppressedAt || new Date()) : null }
+          : {}),
       },
     });
     await audit(admin.id, "employer_lead.update", "EmployerLead", lead.id, {
