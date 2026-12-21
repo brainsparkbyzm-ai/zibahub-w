@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { money, titleCaseEnum } from "@/lib/format";
+import { getEmployerMarketPricing } from "@/lib/employer-pricing";
 
 export default async function AdminSubscriptionsPage() {
   const subscriptions = await db.subscription.findMany({
@@ -9,12 +10,17 @@ export default async function AdminSubscriptionsPage() {
   });
   const active = subscriptions.filter((item) => ["active", "trialing"].includes(item.status) && item.currentPeriodEnd && item.currentPeriodEnd > new Date());
   const recruiter = subscriptions.filter((item) => item.plan === "RECRUITER_MONTHLY");
-  const totalsByCurrency = await db.payment.groupBy({
-    by: ["currency"],
+  const totalsByProduct = await db.payment.groupBy({
+    by: ["currency", "purpose"],
     where: { status: "SUCCEEDED" },
     _sum: { amountCents: true },
     _count: { id: true },
   });
+  const mrrTotals = new Map<string, number>();
+  for (const subscription of active.filter((item) => item.plan === "RECRUITER_MONTHLY")) {
+    const currencyPrice = getEmployerMarketPricing(subscription.user.company?.country);
+    mrrTotals.set(currencyPrice.currency, (mrrTotals.get(currencyPrice.currency) || 0) + currencyPrice.RECRUITER_MONTHLY);
+  }
 
   return (
     <div>
@@ -26,12 +32,23 @@ export default async function AdminSubscriptionsPage() {
         <article className="metric card"><b>{subscriptions.length - active.length}</b>Inactive or incomplete</article>
       </div>
 
-      <h2 style={{ marginTop: 24 }}>Succeeded one-off payments</h2>
+      <h2 style={{ marginTop: 24 }}>Active monthly recruiter run-rate</h2>
+      <p className="muted">Indicative subscription MRR based on current local plan prices, excluding failed or inactive subscriptions and before tax/refunds.</p>
       <div className="list">
-        {totalsByCurrency.length === 0 ? <p>No successful payments recorded.</p> : totalsByCurrency.map((total) => (
-          <article key={total.currency} className="card">
+        {mrrTotals.size === 0 ? <p>No active paid recruiter memberships.</p> : [...mrrTotals.entries()].sort(([a],[b]) => a.localeCompare(b)).map(([currency, amount]) => (
+          <article key={currency} className="card">
+            <strong>{money(amount, currency)} / month</strong>
+            <span className="muted"> · Active recruiter membership run-rate · {currency}</span>
+          </article>
+        ))}
+      </div>
+
+      <h2 style={{ marginTop: 24 }}>Successful payments by product and currency</h2>
+      <div className="list">
+        {totalsByProduct.length === 0 ? <p>No successful payments recorded.</p> : totalsByProduct.map((total) => (
+          <article key={`${total.currency}-${total.purpose}`} className="card">
             <strong>{money(total._sum.amountCents || 0, total.currency)}</strong>
-            <span className="muted"> · {total._count.id} successful payments · {total.currency}</span>
+            <span className="muted"> · {titleCaseEnum(total.purpose)} · {total._count.id} payments · {total.currency}</span>
           </article>
         ))}
       </div>
