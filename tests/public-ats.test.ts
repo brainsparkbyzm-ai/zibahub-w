@@ -87,7 +87,7 @@ test("rejects wrong-country, stale, incomplete and insecure postings", () => {
   const wrongCountry = parsePublicAtsResponse(usaBoard, [{ ...good, country: "DE" }], now);
   const stale = parsePublicAtsResponse(usaBoard, [{ ...good, createdAt: Date.parse("2026-10-01T00:00:00Z") }], now);
   const insecure = parsePublicAtsResponse(usaBoard, [{ ...good, urls: { show: "http://jobs.example.com/1", apply: "https://jobs.example.com/1/apply" } }], now);
-  assert.equal(california.jobs.length, 1, "California's CA state code must not be mistaken for Canada");
+  assert.equal(california.jobs.length, 1, `California state code must not be mistaken for Canada: ${JSON.stringify({ jobs: california.jobs, rejected: california.rejected })}`);
   assert.equal(wrongCountry.jobs.length, 0);
   assert.equal(stale.jobs.length, 0);
   assert.equal(insecure.jobs.length, 0);

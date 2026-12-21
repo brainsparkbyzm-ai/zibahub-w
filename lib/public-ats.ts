@@ -36,6 +36,10 @@ function rec(value: unknown): R | null {
 function txt(value: unknown, max = 20_000): string {
   return typeof value === "string" ? value.replace(/\u0000/g, "").trim().slice(0, max) : "";
 }
+function idText(value: unknown, max = 160): string {
+  if (typeof value === "number" && Number.isSafeInteger(value) && value > 0) return String(value).slice(0, max);
+  return txt(value, max);
+}
 function httpsUrl(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 2048) return null;
   try {
@@ -139,14 +143,14 @@ function extract(config: PublicAtsBoard, row: R) {
   let postedAt: Date | null = null, jobType = "", workplaceType = "", remote = false, salaryText: string | null = null, listed = true;
   if (config.provider === "greenhouse") {
     const jobLocation = rec(row.location);
-    id = txt(row.id, 160); title = txt(row.title, 160); description = cleanDescription(row.content);
+    id = idText(row.id, 160); title = txt(row.title, 160); description = cleanDescription(row.content);
     location = txt(jobLocation?.name, 200); sourceUrl = httpsUrl(row.absolute_url) || ""; applyUrl = sourceUrl;
     postedAt = dateValue(row.first_published || row.updated_at); jobType = txt(row.type, 80);
     workplaceType = txt(row.workplace_type, 80); remote = row.is_remote === true;
     if (row.internal_job_id === null) listed = false;
   } else if (config.provider === "lever") {
     const categories = rec(row.categories), urls = rec(row.urls), salary = rec(row.salaryRange);
-    id = txt(row.id, 160); title = txt(row.text, 160); description = cleanDescription(row.descriptionPlain || row.description);
+    id = idText(row.id, 160); title = txt(row.text, 160); description = cleanDescription(row.descriptionPlain || row.description);
     location = txt(categories?.location, 200); explicitCountry = txt(row.country, 8);
     sourceUrl = httpsUrl(urls?.show || row.hostedUrl) || ""; applyUrl = httpsUrl(urls?.apply || row.applyUrl) || "";
     postedAt = dateValue(row.createdAt); jobType = txt(categories?.commitment, 80);
@@ -159,7 +163,7 @@ function extract(config: PublicAtsBoard, row: R) {
     if (channels.length && !channels.includes("public")) listed = false;
   } else {
     const address = rec(rec(row.address)?.postalAddress);
-    id = txt(row.id || row.jobId || row.jobUrl, 160); title = txt(row.title, 160);
+    id = idText(row.id || row.jobId || row.jobUrl, 160); title = txt(row.title, 160);
     description = cleanDescription(row.descriptionPlain || row.descriptionHtml);
     location = txt(row.location, 200) || [txt(address?.addressLocality, 100), txt(address?.addressRegion, 100), txt(address?.addressCountry, 100)].filter(Boolean).join(", ");
     explicitCountry = txt(address?.addressCountry, 80);
