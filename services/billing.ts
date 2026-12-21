@@ -194,6 +194,62 @@ export async function requestCoursePromotion(userId: string, courseId: string) {
   });
 }
 
+export async function requestSponsoredGuestPost(userId: string, guestPostId: string) {
+  await requireVerifiedEmployer(userId);
+  const company = await db.company.findUnique({ where: { ownerId: userId } });
+  if (!company || company.status !== "PUBLISHED") {
+    throw new AppError(403, "company_not_published", "Publish your company profile before purchasing sponsored editorial placement.");
+  }
+  const post = await db.guestPost.findFirst({
+    where: {
+      id: guestPostId,
+      submitterId: userId,
+      sponsored: true,
+      status: { in: ["SUBMITTED", "UNDER_REVIEW"] },
+    },
+    select: { id: true, title: true, sponsoredPaidAt: true },
+  });
+  if (!post) throw new AppError(404, "guest_post_not_found", "Choose your own sponsored article submission awaiting editorial review.");
+  if (post.sponsoredPaidAt) throw new AppError(409, "guest_post_already_paid", "This sponsored article has already been paid.");
+
+  const stripe = getStripe();
+  if (!stripe || !paymentsConfigured()) {
+    throw new AppError(503, "payments_not_configured", "Live sponsored placement checkout is not active yet. No charge has been taken.");
+  }
+
+  const outstanding = await db.payment.findFirst({
+    where: {
+      userId,
+      purpose: "sponsored_guest_post",
+      referenceId: post.id,
+      status: { in: ["PENDING", "REQUIRES_ACTION"] },
+      stripeSessionId: { not: null },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+  if (outstanding?.stripeSessionId) {
+    const existingSession = await stripe.checkout.sessions.retrieve(outstanding.stripeSessionId);
+    if (existingSession.status === "open" && existingSession.url) {
+      return { configured: true as const, url: existingSession.url, paymentId: outstanding.id };
+    }
+    await db.payment.updateMany({
+      where: { id: outstanding.id, status: { in: ["PENDING", "REQUIRES_ACTION"] } },
+      data: { status: "CANCELED" },
+    });
+  }
+
+  const pricing = getEmployerMarketPricing(company.country);
+  return startPayment({
+    userId,
+    amount: pricing.SPONSORED_PLACEMENT,
+    currency: pricing.currency,
+    purpose: "sponsored_guest_post",
+    referenceId: post.id,
+    productName: `ZibaHub Sponsored Article Review — ${post.title}`,
+    metadata: { purchaseType: "sponsored_guest_post", guestPostId: post.id, companyId: company.id },
+  });
+}
+
 export async function requestRecruiterSubscription(userId: string) {
   await requireVerifiedEmployer(userId);
   const user = await db.user.findUnique({
