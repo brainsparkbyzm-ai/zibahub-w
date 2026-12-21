@@ -228,5 +228,10 @@ export async function POST(request: Request) {
     referenceId: expectedReference,
     ...(tier ? { tier } : {}),
   });
-  return Response.json({ ok: true, published: isCompanyListing || isCompanyPromotion || isCoursePromotion || isSponsoredGuestPost || isJobUpgrade });
+  return Response.json({
+    ok: true,
+    paymentConfirmed: true,
+    entitlementApplied: true,
+    editorialReviewRequired: isSponsoredGuestPost,
+  });
 }
