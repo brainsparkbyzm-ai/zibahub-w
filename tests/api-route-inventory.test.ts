@@ -4,6 +4,9 @@ import { join, relative, sep } from "node:path";
 import test from "node:test";
 
 const EXPECTED_API_ROUTES = [
+  "admin/employer-leads/[id]/draft/route.ts",
+  "admin/employer-leads/[id]/route.ts",
+  "admin/employer-leads/route.ts",
   "admin/job-feed-clients/route.ts",
   "admin/job-syndication/route.ts",
   "admin/route.ts",
@@ -18,6 +21,8 @@ const EXPECTED_API_ROUTES = [
   "auth/reset/route.ts",
   "auth/verify/route.ts",
   "billing/checkout/route.ts",
+  "billing/subscription/checkout/route.ts",
+  "billing/subscription/portal/route.ts",
   "cron/alerts/route.ts",
   "cron/cleanup/route.ts",
   "cron/jooble/route.ts",
@@ -92,12 +97,17 @@ test("employer company and job edits enforce per-account write limits", () => {
 
 // Employer document handlers require an authenticated employer/admin and enforce company ownership.
 const REQUIRED_ROUTE_GUARDS: Record<string, RegExp> = {
+  "admin/employer-leads/[id]/draft/route.ts": /requireRole\(\["ADMIN"\]\)/,
+  "admin/employer-leads/[id]/route.ts": /requireRole\(\["ADMIN"\]\)/,
+  "admin/employer-leads/route.ts": /requireRole\(\["ADMIN"\]\)/,
   "admin/job-feed-clients/route.ts": /requireRole\(\["ADMIN"\]\)/,
   "admin/job-syndication/route.ts": /requireRole\(\["ADMIN"\]\)/,
   "admin/route.ts": /requireRole\(\["ADMIN"\]\)/,
   "admin/system-check/route.ts": /requireRole\(\["ADMIN"\]\)/,
   "alerts/route.ts": /requireUser\(\)/,
   "billing/checkout/route.ts": /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/,
+  "billing/subscription/checkout/route.ts": /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/,
+  "billing/subscription/portal/route.ts": /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/,
   "cron/alerts/route.ts": /requireCronAuthorization\(request\)/,
   "cron/cleanup/route.ts": /requireCronAuthorization\(request\)/,
   "cron/jooble/route.ts": /requireCronAuthorization\(request\)/,
@@ -170,4 +180,23 @@ test("public and token-based routes retain their explicit abuse or signature con
       assert.match(source, control, `${route} is missing expected public-route control ${control}`);
     }
   }
+});
+
+
+test("employer acquisition and recruiter billing routes retain validation, suppression and abuse controls", () => {
+  const apiDirectory = join(process.cwd(), "app", "api");
+  const addLead = readFileSync(join(apiDirectory, "admin", "employer-leads", "route.ts"), "utf8");
+  const updateLead = readFileSync(join(apiDirectory, "admin", "employer-leads", "[id]", "route.ts"), "utf8");
+  const draftLead = readFileSync(join(apiDirectory, "admin", "employer-leads", "[id]", "draft", "route.ts"), "utf8");
+  const recruiterCheckout = readFileSync(join(apiDirectory, "billing", "subscription", "checkout", "route.ts"), "utf8");
+  const recruiterPortal = readFileSync(join(apiDirectory, "billing", "subscription", "portal", "route.ts"), "utf8");
+
+  assert.match(addLead, /rateLimit\(/);
+  assert.match(addLead, /leadSchema\.safeParse/);
+  assert.match(addLead, /https:/);
+  assert.match(updateLead, /rateLimit\(/);
+  assert.match(updateLead, /optOut/);
+  assert.match(draftLead, /buildEmployerOutreachDraft/);
+  assert.match(recruiterCheckout, /rateLimit\(/);
+  assert.match(recruiterPortal, /rateLimit\(/);
 });
