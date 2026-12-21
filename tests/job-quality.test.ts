@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isLikelyServiceRequestTitle, normalizeEmployerName } from "../lib/job-quality";
+import { hasMinimumImportedJobDescription, isLikelyServiceRequestTitle, normalizeEmployerName } from "../lib/job-quality";
 
 test("filters consumer trade-service requests accidentally returned by job search feeds", () => {
   assert.equal(isLikelyServiceRequestTitle("Looking for an electrician to replace a faulty light switch"), true);
@@ -19,4 +19,12 @@ test("rejects placeholder employer labels but preserves real organisations", () 
   assert.equal(normalizeEmployerName("Unknown employer"), null);
   assert.equal(normalizeEmployerName(""), null);
   assert.equal(normalizeEmployerName("  Randstad  "), "Randstad");
+});
+
+test("rejects empty and thin provider snippets but accepts useful vacancy summaries", () => {
+  assert.equal(hasMinimumImportedJobDescription(""), false);
+  assert.equal(hasMinimumImportedJobDescription("Electrician wanted."), false);
+  assert.equal(hasMinimumImportedJobDescription("x".repeat(79)), false);
+  assert.equal(hasMinimumImportedJobDescription("x".repeat(80)), true);
+  assert.equal(hasMinimumImportedJobDescription("  " + "x".repeat(80) + "  "), true);
 });
