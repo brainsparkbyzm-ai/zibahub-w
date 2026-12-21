@@ -57,6 +57,28 @@ export default function PricingPage() {
           <Link className="btn btn-ghost" href="/sign-up?role=EMPLOYER">Choose Premium</Link>
         </article>
         <article className="card">
+          <h2>Featured employer profile</h2>
+          <p className="page-title">From US$49</p>
+          <p>Sponsored placement at the top of the employer directory for 30 days.</p>
+          <ul>
+            <li>Clear Sponsored label for candidates</li>
+            <li>Prominent employer directory placement</li>
+            <li>30-day placement with automatic expiry</li>
+          </ul>
+          <Link className="btn btn-ghost" href="/sign-up?role=EMPLOYER">Feature your profile</Link>
+        </article>
+        <article className="card">
+          <h2>Training course promotion</h2>
+          <p className="page-title">From US$39</p>
+          <p>Promote an approved company-owned training course to relevant trade candidates for 30 days.</p>
+          <ul>
+            <li>Only published, reviewed courses</li>
+            <li>Visible Sponsored training label</li>
+            <li>Automatic expiry</li>
+          </ul>
+          <Link className="btn btn-ghost" href="/sign-up?role=EMPLOYER">Promote a course</Link>
+        </article>
+        <article className="card">
           <h2>Recruiter membership</h2>
           <p className="page-title">From US$79 / month</p>
           <p>For repeat hiring teams that want a predictable monthly promotion allowance.</p>
@@ -74,7 +96,7 @@ export default function PricingPage() {
         <p>Prices are shown in each market's local currency. They are introductory pilot rates and are deliberately below the established job-board examples we reviewed; ZibaHub does not promise a set number of applicants or hires.</p>
         <div style={{ overflowX: "auto" }}>
           <table>
-            <thead><tr><th>Market</th><th>Company listing</th><th>Featured</th><th>Premium</th><th>Recruiter / month</th></tr></thead>
+            <thead><tr><th>Market</th><th>Company listing</th><th>Featured job</th><th>Premium job</th><th>Profile / 30 days</th><th>Course / 30 days</th><th>Recruiter / month</th></tr></thead>
             <tbody>
               {markets.map((market) => (
                 <tr key={market.country}>
@@ -82,6 +104,8 @@ export default function PricingPage() {
                   <td>{money(market.COMPANY, market.currency)}</td>
                   <td>{money(market.FEATURED, market.currency)}</td>
                   <td>{money(market.PREMIUM, market.currency)}</td>
+                  <td>{money(market.SPONSORED_PLACEMENT, market.currency)}</td>
+                  <td>{money(market.TRAINING_PROMOTION, market.currency)}</td>
                   <td>{money(market.RECRUITER_MONTHLY, market.currency)}</td>
                 </tr>
               ))}
