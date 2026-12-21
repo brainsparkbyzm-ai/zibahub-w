@@ -77,7 +77,7 @@ test("accepts listed Ashby postings and rejects unlisted postings", () => {
 
 test("rejects wrong-country, stale, incomplete and insecure postings", () => {
   const good = {
-    id: "job-1", title: "Electrician", createdAt: Date.parse("2026-12-20T10:00:00Z"),
+    id: "job-1", text: "Electrician", createdAt: Date.parse("2026-12-20T10:00:00Z"),
     categories: { location: "Los Angeles, CA" }, country: "US",
     descriptionPlain: "Install and maintain commercial electrical systems, troubleshoot equipment and complete safe inspections. Follow approved plans and local electrical codes.",
     urls: { show: "https://jobs.lever.co/sample/job-1", apply: "https://jobs.lever.co/sample/job-1/apply" },
