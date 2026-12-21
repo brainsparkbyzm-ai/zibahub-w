@@ -86,3 +86,46 @@ Report per market: provider requests, records fetched, records validated, new re
 - At least 1,000 genuine eligible jobs per market and 10,000 overall: must be reached through real provider availability and employer submissions, not guaranteed by code.
 - Training-provider and sponsored-placement inventory requires real contracted providers/customers. Do not publish placeholder sponsors or affiliate links without a valid partner approval/link.
 - Authenticated mobile/browser QA, live payment rehearsal, and deployment approval.
+
+
+### Public employer career-board feeds
+
+ZibaHub supports an optional importer for employer-owned Greenhouse, Lever and Ashby job boards. Each board is configured manually; no credentials are needed for the public read endpoints. Official technical references:
+- Greenhouse Job Board API: https://docs.greenhouse.io/job-board
+- Lever public postings API: https://github.com/lever/postings-api
+- Ashby public job postings API: https://developers.ashbyhq.com/docs/public-job-posting-api
+
+**Public API visibility is not blanket permission to republish third-party jobs.** Add a board only after obtaining written permission or another applicable syndication licence from that employer / rights holder. Each configured board must include an HTTPS `rightsReference` document URL. This field records the permission evidence location; the owner must review that it actually authorizes syndication and keep it current.
+
+Set the Vercel Production environment variable `PUBLIC_ATS_JOB_BOARDS` to a JSON array. Example format (the values below are placeholders, not configured employers):
+
+```json
+[
+  {
+    "provider": "greenhouse",
+    "board": "employer-board-token",
+    "company": "Employer Legal Name",
+    "country": "Canada",
+    "rightsReference": "https://employer.example/partner-authorization"
+  },
+  {
+    "provider": "lever",
+    "board": "employer-site-name",
+    "company": "Employer Legal Name",
+    "country": "United Kingdom",
+    "region": "eu",
+    "rightsReference": "https://employer.example/partner-authorization"
+  },
+  {
+    "provider": "ashby",
+    "board": "employer-jobs-page",
+    "company": "Employer Legal Name",
+    "country": "Australia",
+    "rightsReference": "https://employer.example/partner-authorization"
+  }
+]
+```
+
+The cron at `/api/cron/public-ats` runs daily at 17:30 UTC (22:30 Pakistan time). It uses the same 32-byte `CRON_SECRET` authorization requirement as other scheduled imports. GET runs the scheduled import; POST defaults to dry-run. Use `?dryRun=true` for a non-mutating scheduled-run preview. The importer caps each run at 40 boards and 1,500 matched listings, validates country, listed status, posting freshness (45 days), complete job description and HTTPS employer application URLs, and deduplicates by source URL and job fingerprint. It only retains explicit trade/industry-title matches.
+
+This adds a provider option, not guaranteed inventory. The owner must curate authorised board slugs and written permission references. No employer board is active until the environment variable is populated with verified consent.

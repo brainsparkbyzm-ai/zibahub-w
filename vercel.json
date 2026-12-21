@@ -60,6 +60,10 @@
     {
       "path": "/api/cron/jobiba",
       "schedule": "0 23 * * *"
+    },
+    {
+      "path": "/api/cron/public-ats",
+      "schedule": "30 17 * * *"
     }
   ]
 }
