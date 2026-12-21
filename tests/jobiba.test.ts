@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { JOBIBA_MARKETS, mapJobibaJob, matchJobibaTrade, safeJobibaJobUrl } from "../lib/jobiba";
+import { isJobibaFeedApproved, JOBIBA_MARKETS, mapJobibaJob, matchJobibaTrade, safeJobibaJobUrl } from "../lib/jobiba";
 
 const now = new Date("2026-12-21T12:00:00.000Z");
 const validJob = {
@@ -62,4 +62,12 @@ test("Jobiba trade classifier only accepts an unambiguous skilled-trade title", 
   assert.equal(matchJobibaTrade("Industrial Maintenance Technician"), "industrial-maintenance");
   assert.equal(matchJobibaTrade("Project Manager - Electrical"), null);
   assert.equal(matchJobibaTrade("Electrician / Plumber"), null);
+});
+
+
+test("Jobiba feed access stays disabled unless the owner has explicit written approval", () => {
+  assert.equal(isJobibaFeedApproved(undefined), false);
+  assert.equal(isJobibaFeedApproved("false"), false);
+  assert.equal(isJobibaFeedApproved("TRUE"), false);
+  assert.equal(isJobibaFeedApproved("true"), true);
 });
