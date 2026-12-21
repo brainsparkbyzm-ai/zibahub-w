@@ -2,6 +2,7 @@ import { getCurrentUser } from "@/lib/session";
 import { db } from "@/lib/db";
 import { ApiForm } from "@/components/forms/ApiForm";
 import { EmployerDocuments } from "@/components/workspaces/EmployerDocuments";
+import { employerMarketCountries } from "@/lib/employer-pricing";
 
 export default async function CompanyProfilePage() {
   const user = await getCurrentUser();
@@ -14,7 +15,7 @@ export default async function CompanyProfilePage() {
         <label>Name<input name="name" required defaultValue={company?.name || ""} /></label>
         <label>Website<input name="website" defaultValue={company?.website || ""} /></label>
         <label>Description<textarea name="description" defaultValue={company?.description || ""} /></label>
-        <label>Country<input name="country" defaultValue={company?.country || ""} /></label>
+        <label>Hiring market<select name="country" required defaultValue={company?.country || "United States"}>{employerMarketCountries.map((country) => <option key={country}>{country}</option>)}</select></label>
         <label>Region<input name="region" defaultValue={company?.region || ""} /></label>
         <label>City<input name="city" defaultValue={company?.city || ""} /></label>
         <label>Size<input name="size" defaultValue={company?.size || ""} /></label>
