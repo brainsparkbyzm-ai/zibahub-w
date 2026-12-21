@@ -33,11 +33,13 @@ const CATEGORY_FACETS = [
 const MAX_SOURCE_RESPONSE_BYTES = 4 * 1024 * 1024;
 const MAX_EMPLOYER_PAGE_BYTES = 256 * 1024;
 const MAX_SOURCE_PAGES_PER_RUN = COUNTRIES.length * (CATEGORY_FACETS.length + 1) * 2;
-const MAX_MATCHED_JOBS_PER_RUN = 420;
-const MAX_MATCHES_PER_FACET = 15;
-const MAX_MATCHES_PER_MARKET = 60;
-const MAX_DETAIL_CONCURRENCY = 16;
-const MAX_IMPORT_CONCURRENCY = 8;
+// Nine scheduled page-offset batches run daily. Each batch can collect up to
+// 250 useful roles per core market while preserving the source's hourly cache.
+const MAX_MATCHED_JOBS_PER_RUN = 1_750;
+const MAX_MATCHES_PER_FACET = 40;
+const MAX_MATCHES_PER_MARKET = 250;
+const MAX_DETAIL_CONCURRENCY = 20;
+const MAX_IMPORT_CONCURRENCY = 12;
 const RUN_BUDGET_MS = 52_000;
 
 const TRADE_RULES: Record<string, RegExp> = {
