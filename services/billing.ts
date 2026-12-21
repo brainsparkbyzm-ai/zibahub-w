@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { audit } from "@/lib/audit";
-import { getJobPricing, getStripe } from "@/lib/payments";
+import { getStripe } from "@/lib/payments";
 import { brand } from "@/config/brand";
 import { getEmployerMarketPricing } from "@/lib/employer-pricing";
 
@@ -51,7 +51,7 @@ async function startPayment(input: {
         },
       }],
       metadata: { paymentId: payment.id, ...input.metadata },
-    });
+    }, { idempotencyKey: `zibahub-payment-${payment.id}` });
     if (!session.url) throw new AppError(502, "checkout_unavailable", "The payment provider did not return a checkout URL.");
     await db.payment.update({
       where: { id: payment.id },
@@ -92,6 +92,49 @@ export async function requestJobUpgrade(userId: string, jobId: string, tier: "FE
     where: { id: jobId, company: { ownerId: userId, status: "PUBLISHED" }, status: "ACTIVE" },
   });
   if (!job) throw new AppError(404, "not_found", "Choose one of your published jobs to promote.");
+  if (job.tier === tier || job.tier === "PREMIUM") {
+    throw new AppError(409, "job_already_promoted", "This vacancy already has the selected or a higher promotion tier.");
+  }
+
+  // Recruiter subscribers receive five Featured upgrades in each paid billing month.
+  if (tier === "FEATURED") {
+    const now = new Date();
+    const subscription = await db.subscription.findFirst({
+      where: {
+        userId,
+        plan: "RECRUITER_MONTHLY",
+        status: { in: ["active", "trialing"] },
+        currentPeriodEnd: { gt: now },
+        usedFeaturedPosts: { lt: 5 },
+      },
+      orderBy: { currentPeriodEnd: "desc" },
+    });
+    if (subscription) {
+      const applied = await db.$transaction(async (tx) => {
+        const credit = await tx.subscription.updateMany({
+          where: {
+            id: subscription.id,
+            status: { in: ["active", "trialing"] },
+            currentPeriodEnd: { gt: now },
+            usedFeaturedPosts: subscription.usedFeaturedPosts,
+          },
+          data: { usedFeaturedPosts: { increment: 1 } },
+        });
+        if (credit.count !== 1) return false;
+        const promoted = await tx.job.updateMany({
+          where: { id: job.id, companyId: job.companyId, status: "ACTIVE", tier: "FREE" },
+          data: { tier: "FEATURED" },
+        });
+        if (promoted.count !== 1) throw new AppError(409, "job_already_promoted", "This vacancy was promoted by another request. No credit was used.");
+        return true;
+      });
+      if (applied) {
+        await audit(userId, "billing.recruiter_credit_used", "Job", job.id, { subscriptionId: subscription.id, tier: "FEATURED" });
+        return { configured: true as const, creditApplied: true as const, url: null, paymentId: null };
+      }
+    }
+  }
+
   const pricing = getEmployerMarketPricing(job.country);
   return startPayment({
     userId,
@@ -102,6 +145,128 @@ export async function requestJobUpgrade(userId: string, jobId: string, tier: "FE
     productName: `ZibaHub ${tier} job promotion`,
     metadata: { purchaseType: "job_upgrade", jobId: job.id, tier },
   });
+}
+
+export async function requestRecruiterSubscription(userId: string) {
+  await requireVerifiedEmployer(userId);
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    select: { email: true },
+  });
+  const company = await db.company.findUnique({ where: { ownerId: userId } });
+  if (!company) throw new AppError(400, "company_required", "Complete your company profile before subscribing.");
+  if (company.status !== "PUBLISHED") {
+    throw new AppError(403, "company_not_published", "Publish your company listing before starting a recruiter membership.");
+  }
+
+  const stripe = getStripe();
+  if (!stripe || !process.env.STRIPE_WEBHOOK_SECRET) {
+    throw new AppError(503, "payments_not_configured", "Secure online payments are not configured yet. No subscription has been started.");
+  }
+
+  const now = new Date();
+  const active = await db.subscription.findFirst({
+    where: { userId, plan: "RECRUITER_MONTHLY", status: { in: ["active", "trialing"] }, currentPeriodEnd: { gt: now } },
+  });
+  if (active) throw new AppError(409, "subscription_active", "Your recruiter membership is already active. Manage it from the billing portal.");
+
+  const pricing = getEmployerMarketPricing(company.country);
+  let local = await db.subscription.findFirst({
+    where: {
+      userId,
+      plan: "RECRUITER_MONTHLY",
+      status: { in: ["incomplete", "pending"] },
+      createdAt: { gt: new Date(now.getTime() - 30 * 60 * 1000) },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+
+  if (local?.stripeSessionId) {
+    const existingSession = await stripe.checkout.sessions.retrieve(local.stripeSessionId);
+    if (existingSession.status === "open" && existingSession.url) {
+      return { configured: true as const, url: existingSession.url, subscriptionId: local.id };
+    }
+    await db.subscription.update({ where: { id: local.id }, data: { status: "canceled" } });
+    local = null;
+  }
+
+  if (!local) {
+    local = await db.subscription.create({
+      data: {
+        userId,
+        plan: "RECRUITER_MONTHLY",
+        status: "incomplete",
+        includedFeaturedPosts: 5,
+        usedFeaturedPosts: 0,
+      },
+    });
+  }
+
+  try {
+    const session = await stripe.checkout.sessions.create({
+      mode: "subscription",
+      customer_email: user?.email,
+      success_url: `${brand.url}/employer/billing?subscription=success`,
+      cancel_url: `${brand.url}/employer/billing?subscription=cancelled`,
+      allow_promotion_codes: true,
+      line_items: [{
+        quantity: 1,
+        price_data: {
+          currency: pricing.currency.toLowerCase(),
+          unit_amount: pricing.RECRUITER_MONTHLY,
+          recurring: { interval: "month" },
+          product_data: { name: "ZibaHub Recruiter Membership" },
+        },
+      }],
+      metadata: {
+        purchaseType: "recruiter_subscription",
+        subscriptionId: local.id,
+        userId,
+        plan: "RECRUITER_MONTHLY",
+      },
+      subscription_data: {
+        metadata: {
+          subscriptionId: local.id,
+          userId,
+          plan: "RECRUITER_MONTHLY",
+        },
+      },
+    }, { idempotencyKey: `zibahub-recruiter-subscription-${local.id}` });
+
+    if (!session.url) throw new AppError(502, "checkout_unavailable", "Stripe did not return a subscription checkout URL.");
+    await db.subscription.update({
+      where: { id: local.id },
+      data: { stripeSessionId: session.id, status: "incomplete" },
+    });
+    await audit(userId, "billing.recruiter_checkout_created", "Subscription", local.id, { currency: pricing.currency, amount: pricing.RECRUITER_MONTHLY });
+    return { configured: true as const, url: session.url, subscriptionId: local.id };
+  } catch (error) {
+    // Keep the same local identity so a retry can reuse the same Stripe idempotency key.
+    throw error;
+  }
+}
+
+export async function createRecruiterPortalSession(userId: string) {
+  await requireVerifiedEmployer(userId);
+  const stripe = getStripe();
+  if (!stripe) throw new AppError(503, "payments_not_configured", "Stripe billing is not configured.");
+  const subscription = await db.subscription.findFirst({
+    where: {
+      userId,
+      plan: "RECRUITER_MONTHLY",
+      status: { in: ["active", "trialing", "past_due", "unpaid"] },
+      stripeCustomerId: { not: null },
+    },
+    orderBy: { updatedAt: "desc" },
+  });
+  if (!subscription?.stripeCustomerId) {
+    throw new AppError(404, "subscription_not_found", "No recruiter billing account is available to manage yet.");
+  }
+  const session = await stripe.billingPortal.sessions.create({
+    customer: subscription.stripeCustomerId,
+    return_url: `${brand.url}/employer/billing`,
+  });
+  return { url: session.url };
 }
 
 export async function markPayment(actorId: string, paymentId: string, status: "SUCCEEDED" | "CANCELED" | "FAILED") {
