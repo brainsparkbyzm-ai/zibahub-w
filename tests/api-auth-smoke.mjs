@@ -188,6 +188,7 @@ try {
   const companyUpdate = await post("/api/employer/company", {
     name: "CI Owner A Updated Company",
     website: "https://owner-a.example.test",
+    country: "Canada",
     ownerId: ownerB.user.id,
     status: "REJECTED",
   }, ownerA.token);
