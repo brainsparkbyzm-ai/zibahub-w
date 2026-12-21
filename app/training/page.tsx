@@ -30,7 +30,7 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
       </form>
       {!result.ok ? <DatabaseNotice /> : (
         <>
-          {result.data[0].length === 0 ? <EmptyState title="No courses published" body="Providers and admins add courses. Affiliate URLs stay empty until configured." /> : <div className="grid-3">{result.data[0].map((course) => <article key={course.id} className="card"><h3><Link href={`/training/${course.slug}`}>{course.title}</Link></h3><p>{course.provider?.name || "Provider"} · {course.delivery} · {course.priceCents != null ? money(course.priceCents, course.currency) : "Price not listed"} {course.isSeed ? <SampleBadge /> : null}</p></article>)}</div>}
+          {result.data[0].length === 0 ? <EmptyState title="No courses published" body="Providers and admins add courses. Affiliate URLs stay empty until configured." /> : <div className="grid-3">{result.data[0].map((course) => <article key={course.id} className="card"><h3><Link href={`/training/${course.slug}`}>{course.title}</Link></h3><p>{course.company?.name || course.provider?.name || "Provider"} · {course.delivery} · {course.priceCents != null ? money(course.priceCents, course.currency) : "Price not listed"} {course.isSeed ? <SampleBadge /> : null}</p>{course.featuredUntil && course.featuredUntil > new Date() ? <p className="badge">Sponsored training placement</p> : null}</article>)}</div>}
           <h2>Certifications</h2>
           {result.data[1].length === 0 ? (
             <EmptyState title="No certifications listed" body="Published trade certifications and licensing bodies will appear here." />
