@@ -7,7 +7,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata = pageMeta({ title: "Skilled Trades Employers & Hiring Companies | ZibaHub", description: "Find companies hiring skilled tradespeople. Explore employer profiles, vacancies and locations, or list your business on ZibaHub.", path: "/employers" });
 
 export default async function EmployersPage() {
-  const result = await load(() => db.company.findMany({ where: { status: "PUBLISHED" }, include: { _count: { select: { jobs: true } } }, orderBy: { name: "asc" } }));
+  const result = await load(() => db.company.findMany({ where: { status: "PUBLISHED" }, include: { _count: { select: { jobs: true } } }, orderBy: [{ featuredUntil: { sort: "desc", nulls: "last" } }, { name: "asc" }] }));
   return (
     <div className="shell page zh-directory-page zh-page-employers">
       <header className="jobs-hero">
@@ -20,7 +20,7 @@ export default async function EmployersPage() {
         </div>
       </header>
       {!result.ok ? <DatabaseNotice /> : result.data.length === 0 ? <EmptyState title="No published employers" body="Company profiles appear after an admin publishes them." href="/sign-up" action="Create an employer account" /> : (
-        <div className="grid-3">{result.data.map((company) => <article key={company.id} className="card"><h2><Link href={`/employers/${company.slug}`}>{company.name}</Link></h2><p>{[company.city, company.country].filter(Boolean).join(", ")} · {company._count.jobs} jobs {company.isSeed ? <SampleBadge /> : null}</p></article>)}</div>
+        <div className="grid-3">{result.data.map((company) => <article key={company.id} className="card"><h2><Link href={`/employers/${company.slug}`}>{company.name}</Link></h2><p>{[company.city, company.country].filter(Boolean).join(", ")} · {company._count.jobs} jobs {company.isSeed ? <SampleBadge /> : null}</p>{company.featuredUntil && company.featuredUntil > new Date() ? <p className="badge">Sponsored employer profile</p> : null}</article>)}</div>
       )}
     </div>
   );

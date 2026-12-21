@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     path: `/jobs/${slug}`,
   });
 
-  return isIndexableJob(job)
+  return isIndexableJob(job) && job.source !== "JOBIBA"
     ? metadata
     : { ...metadata, robots: { index: false, follow: true } };
 }
@@ -99,7 +99,7 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
   const relatedResult = tradeSlug ? await load(() => listRelatedJobs(tradeSlug, job.slug)) : null;
   const relatedJobs = relatedResult?.ok ? relatedResult.data : [];
   await recordJobView(job.id).catch(() => undefined);
-  const schema = job.isSeed || !isJobPostingSchemaEligible(job) ? null : {
+  const schema = job.isSeed || job.source === "JOBIBA" || !isJobPostingSchemaEligible(job) ? null : {
     "@context": "https://schema.org",
     "@type": "JobPosting",
     title: job.title,
@@ -146,6 +146,7 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
       <p className="meta">
         {job.isSeed ? <SampleBadge /> : null}
         {job.company ? <Link href={`/employers/${job.company.slug}`}>{employerName}</Link> : <span>{employerName}</span>}
+        {job.source === "JOBIBA" && job.applicationTarget ? <a href={job.applicationTarget} target="_blank" rel="nofollow noopener noreferrer">Source: Jobiba.com</a> : null}
         <span>{[job.city, job.region, job.country].filter(Boolean).join(", ")}</span>
         <span>{titleCaseEnum(job.locationType)}</span>
         <span>{titleCaseEnum(job.employmentType)}</span>

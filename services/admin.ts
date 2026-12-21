@@ -68,6 +68,10 @@ export async function setGuestStatus(actorId: string, id: string, status: GuestP
     const current = await tx.guestPost.findUnique({ where: { id } });
     if (!current) throw new AppError(404, "guest_post_not_found", "Guest post not found.");
 
+    if ((status === "APPROVED" || status === "PUBLISHED") && current.sponsored && !current.sponsoredPaidAt) {
+      throw new AppError(402, "sponsored_payment_required", "Sponsored guest posts must be paid before editorial approval or publication.");
+    }
+
     if (current.status === "PUBLISHED" && status !== "PUBLISHED") {
       throw new AppError(409, "guest_post_already_published", "Published submissions cannot be reverted here. Update the published article instead.");
     }

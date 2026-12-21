@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { findAggregatedJobDuplicates } from "@/lib/job-feed-reconciliation";
 
-const AGGREGATED_SOURCES = ["JOOBLE", "YUBHUB"] as const;
+const AGGREGATED_SOURCES = ["JOOBLE", "YUBHUB", "JOBIBA"] as const;
 const UPDATE_BATCH_SIZE = 250;
 
 /**

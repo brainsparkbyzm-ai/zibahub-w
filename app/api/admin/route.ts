@@ -112,6 +112,16 @@ export async function POST(request: Request) {
     }
     if (entity === "guest") {
       if (!guestStatuses.includes(status as GuestPostStatus)) throw new AppError(400, "bad_status", "Unsupported guest-post status.");
+      if (status === "APPROVED" || status === "PUBLISHED") {
+        const guestPost = await db.guestPost.findUnique({
+          where: { id },
+          select: { sponsored: true, sponsoredPaidAt: true },
+        });
+        if (!guestPost) throw new AppError(404, "not_found", "Guest submission not found.");
+        if (guestPost.sponsored && !guestPost.sponsoredPaidAt) {
+          throw new AppError(402, "sponsored_payment_required", "This sponsored submission must be paid before editorial approval or publication.");
+        }
+      }
       await setGuestStatus(actor.id, id, status as GuestPostStatus);
       return ok(request, { message: status === "PUBLISHED" ? "Published as a labeled article." : "Submission updated." });
     }

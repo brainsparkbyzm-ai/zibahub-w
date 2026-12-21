@@ -35,7 +35,12 @@ export async function listCourses(query: Record<string, string | undefined>) {
   if (query.trade) where.trade = { slug: query.trade };
   if (query.country) where.country = query.country;
   if (query.delivery) where.delivery = query.delivery;
-  return db.course.findMany({ where, include: { provider: true, trade: true }, orderBy: { title: "asc" }, take: 60 });
+  return db.course.findMany({
+    where,
+    include: { provider: true, trade: true, company: true },
+    orderBy: [{ featuredUntil: { sort: "desc", nulls: "last" } }, { title: "asc" }],
+    take: 60,
+  });
 }
 
 export async function listGuides(category?: string) {
@@ -166,8 +171,8 @@ export async function homeData() {
     }),
     db.course.findMany({
       where: { status: "PUBLISHED", isSeed: false },
-      include: { provider: true, trade: true },
-      orderBy: { updatedAt: "desc" },
+      include: { provider: true, trade: true, company: true },
+      orderBy: [{ featuredUntil: { sort: "desc", nulls: "last" } }, { updatedAt: "desc" }],
       take: 4,
     }),
     db.guide.findMany({
@@ -238,9 +243,14 @@ export async function metrics() {
     db.job.aggregate({ _sum: { viewCount: true } }),
     db.affiliateClick.count(),
     db.guestPost.count(),
-    db.payment.aggregate({ _sum: { amountCents: true }, where: { status: "SUCCEEDED" } }),
+    db.payment.groupBy({
+      by: ["currency"],
+      where: { status: "SUCCEEDED" },
+      _sum: { amountCents: true },
+      _count: { id: true },
+    }),
     db.report.count({ where: { status: "OPEN" } }),
-    db.subscription.count({ where: { status: "active" } }),
+    db.subscription.count({ where: { status: { in: ["active", "trialing"] }, currentPeriodEnd: { gt: new Date() } } }),
   ]);
   return {
     users,
@@ -250,7 +260,11 @@ export async function metrics() {
     views: views._sum.viewCount || 0,
     clicks,
     posts,
-    revenueCents: payments._sum.amountCents || 0,
+    revenueByCurrency: payments.map((payment) => ({
+      currency: payment.currency,
+      amountCents: payment._sum.amountCents || 0,
+      payments: payment._count.id,
+    })),
     reports,
     subscriptions,
   };

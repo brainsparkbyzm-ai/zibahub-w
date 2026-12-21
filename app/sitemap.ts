@@ -66,6 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
         select: {
           slug: true,
+          source: true,
           updatedAt: true,
           description: true,
           country: true,
@@ -133,7 +134,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...staticRoutes,
       ...countryLandingRoutes,
       ...(hasPublishedArticleHub(articles.length) ? [{ url: `${brand.url}/articles` }] : []),
-      ...jobs.filter(isIndexableJob).map((row) => ({
+      ...jobs.filter((row) => row.source !== "JOBIBA" && isIndexableJob(row)).map((row) => ({
         url: `${brand.url}/jobs/${row.slug}`,
         lastModified: row.updatedAt > JOB_INDEXABILITY_POLICY_UPDATED_AT
           ? row.updatedAt

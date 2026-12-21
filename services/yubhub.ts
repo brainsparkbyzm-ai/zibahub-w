@@ -8,6 +8,9 @@ import { sourceUrlIdentity } from "@/lib/source-url-identity";
 import { matchYubHubSectorTitle } from "@/lib/yubhub-sector";
 import { isLikelyServiceRequestTitle, normalizeEmployerName } from "@/lib/job-quality";
 import { selectYubHubPage } from "@/lib/yubhub-page";
+import { selectRotatingSourceTasks } from "@/lib/rotating-source-tasks";
+import { rateLimit } from "@/lib/rate-limit";
+import { AppError } from "@/lib/errors";
 
 const COUNTRIES = [
   { country: "Canada", code: "CA", slug: "canada", currency: "CAD" },
@@ -32,12 +35,18 @@ const CATEGORY_FACETS = [
 
 const MAX_SOURCE_RESPONSE_BYTES = 4 * 1024 * 1024;
 const MAX_EMPLOYER_PAGE_BYTES = 256 * 1024;
-const MAX_SOURCE_PAGES_PER_RUN = COUNTRIES.length * (CATEGORY_FACETS.length + 1) * 2;
-const MAX_MATCHED_JOBS_PER_RUN = 420;
-const MAX_MATCHES_PER_FACET = 15;
-const MAX_MATCHES_PER_MARKET = 60;
-const MAX_DETAIL_CONCURRENCY = 16;
-const MAX_IMPORT_CONCURRENCY = 8;
+// YubHub documents 30 API requests/minute. Share 24/minute across all
+// overlapping cron runs and reserve at most 18 list pages + 6 detail lookups.
+const MAX_YUBHUB_REQUESTS_PER_MINUTE = 24;
+const MAX_SOURCE_PAGES_PER_RUN = 18;
+const MAX_SOURCE_TASKS_PER_RUN = 15;
+const MAX_DETAIL_FETCHES_PER_RUN = 6;
+// Nine offset batches plus the daily base run rotate through all core markets.
+const MAX_MATCHED_JOBS_PER_RUN = 1_750;
+const MAX_MATCHES_PER_FACET = 60;
+const MAX_MATCHES_PER_MARKET = 250;
+const MAX_DETAIL_CONCURRENCY = 6;
+const MAX_IMPORT_CONCURRENCY = 12;
 const RUN_BUDGET_MS = 52_000;
 
 const TRADE_RULES: Record<string, RegExp> = {
@@ -302,6 +311,16 @@ async function mapConcurrent<T, R>(
   return results;
 }
 
+async function reserveYubHubRequest(): Promise<boolean> {
+  try {
+    await rateLimit("provider:yubhub:public-api", MAX_YUBHUB_REQUESTS_PER_MINUTE, 60_000);
+    return true;
+  } catch (error) {
+    if (error instanceof AppError && error.status === 429) return false;
+    throw error;
+  }
+}
+
 async function fetchYubHubJobDetail(
   id: string,
   deadline: number,
@@ -309,6 +328,7 @@ async function fetchYubHubJobDetail(
   const remaining = deadline - Date.now();
   if (remaining <= 50) return null;
   try {
+    if (!await reserveYubHubRequest()) return null;
     const url = new URL(`https://api.yubhub.co/stats/job/${encodeURIComponent(id)}`);
     const response = await fetch(url, {
       headers: {
@@ -415,13 +435,14 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
     }
   }
 
-  const tasks: SourceTask[] = COUNTRIES.flatMap((market) => [
-    // Start with the full-country facet; category facets add relevant
-    // trades and sectors beyond the 100 newest country-level records.
-    { market, facet: "country" as const },
-    ...CATEGORY_FACETS.map((facet) => ({ market, facet })),
-  ]);
-  const sourceResults = await mapConcurrent(tasks, 8, async (task) => {
+  const facets: Facet[] = ["country", ...CATEGORY_FACETS];
+  const tasks: SourceTask[] = facets.flatMap((facet) =>
+    COUNTRIES.map((market) => ({ market, facet }))
+  );
+  // Scheduled batches rotate across all seven markets and facets rather than
+  // repeatedly exhausting the request budget on the first country in the array.
+  const scheduledTasks = selectRotatingSourceTasks(tasks, pageOffset, MAX_SOURCE_TASKS_PER_RUN);
+  const sourceResults = await mapConcurrent(scheduledTasks, 6, async (task) => {
     if (Date.now() >= deadline - 500) {
       budgetReached = true;
       return { task, jobs: [] as YubHubJob[] };
@@ -434,6 +455,10 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
       if (task.facet !== "country") url.searchParams.set("country", task.market.code);
       url.searchParams.set("page", "1");
       url.searchParams.set("perPage", "100");
+      if (!await reserveYubHubRequest()) {
+        budgetReached = true;
+        return { task, jobs: [] as YubHubJob[] };
+      }
       const response = await fetch(url, {
         headers: {
           Accept: "application/json",
@@ -465,6 +490,11 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
         return { task, jobs: pageOneJobs, page, totalPages };
       }
       if (sourcePages >= MAX_SOURCE_PAGES_PER_RUN) {
+        budgetReached = true;
+        fetched += pageOneJobs.length;
+        return { task, jobs: pageOneJobs, page: 1, totalPages };
+      }
+      if (!await reserveYubHubRequest()) {
         budgetReached = true;
         fetched += pageOneJobs.length;
         return { task, jobs: pageOneJobs, page: 1, totalPages };
@@ -546,6 +576,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
     }
   }
 
+  let detailFetchReservations = 0;
   const detailed = await mapConcurrent(candidates, MAX_DETAIL_CONCURRENCY, async (candidate) => {
     const summaryDescription = typeof candidate.item.description === "string"
       ? cleanText(candidate.item.description.slice(0, 20000))
@@ -560,6 +591,11 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
       return { candidate, detail: candidate.item as YubHubJobDetail };
     }
 
+    if (detailFetchReservations >= MAX_DETAIL_FETCHES_PER_RUN) {
+      detailFailures++;
+      return { candidate, detail: null };
+    }
+    detailFetchReservations++;
     detailFetches++;
     const id = typeof candidate.item.id === "string" ? candidate.item.id : "";
     const fetchedDetail = id ? await fetchYubHubJobDetail(id, deadline) : null;

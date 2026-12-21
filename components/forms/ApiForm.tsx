@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode, type FormEvent } from "react";
 
-export function ApiForm({ action, children, submitLabel }: { action: string; children: ReactNode; submitLabel: string }) {
+export function ApiForm({ action, children, submitLabel, method = "POST" }: { action: string; children?: ReactNode; submitLabel: string; method?: "POST" | "PATCH" }) {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -17,7 +17,7 @@ export function ApiForm({ action, children, submitLabel }: { action: string; chi
     try {
       const body = Object.fromEntries(new FormData(event.currentTarget).entries());
       const response = await fetch(action, {
-        method: "POST",
+        method,
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
       });

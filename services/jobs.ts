@@ -30,7 +30,7 @@ export async function listJobs(query: Record<string, string | undefined>) {
   if (defaultScope) filters.push(defaultScope);
   const originScope = jobOriginScope(query.origin);
   if (originScope) filters.push(originScope);
-  if (query.source && ["JOOBLE", "YUBHUB", "USAJOBS", "PARTNER"].includes(query.source)) {
+  if (query.source && ["JOOBLE", "YUBHUB", "USAJOBS", "JOBIBA", "PARTNER"].includes(query.source)) {
     filters.push({ source: query.source });
   }
   if (query.country) filters.push({ country: query.country });

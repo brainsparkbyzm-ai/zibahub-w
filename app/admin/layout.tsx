@@ -9,6 +9,7 @@ const groups = [
       { href: "/admin", label: "Dashboard", exact: true },
       { href: "/admin/users", label: "Users" },
       { href: "/admin/employers", label: "Employers" },
+      { href: "/admin/employer-leads", label: "Employer leads" },
       { href: "/admin/jobs", label: "Jobs" },
       { href: "/admin/applications", label: "Applications" },
       { href: "/admin/moderation", label: "Moderation" },

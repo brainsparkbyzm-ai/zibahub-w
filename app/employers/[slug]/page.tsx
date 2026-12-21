@@ -38,6 +38,7 @@ export default async function EmployerPage({ params }: { params: Promise<{ slug:
     <div className="shell page zh-detail-page zh-employer-detail">
       <h1 className="page-title">{company.name}</h1>
       <p>{[company.city, company.region, company.country].filter(Boolean).join(", ")} {company.isSeed ? <SampleBadge /> : null}</p>
+      {company.featuredUntil && company.featuredUntil > new Date() ? <p className="badge">Sponsored employer placement · Featured through {company.featuredUntil.toLocaleDateString("en-US")}</p> : null}
       {company.isSeed ? <div className="notice">Sample employer. Not a verified company.</div> : null}
       <div className="card">
         <p>{company.description}</p>

@@ -207,11 +207,12 @@ model Company {
   region      String?
   city        String?
   size        String?
-  status      ContentStatus @default(PENDING)
-  isSeed      Boolean       @default(false)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  jobs        Job[]
+  status        ContentStatus @default(PENDING)
+  isSeed        Boolean       @default(false)
+  featuredUntil DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  jobs          Job[]
   documents   EmployerDocument[]
   apprenticeships Apprenticeship[]
   courses     Course[]
@@ -418,6 +419,7 @@ model Course {
   affiliateUrl  String?
   status        ContentStatus     @default(PENDING)
   isSeed        Boolean           @default(false)
+  featuredUntil DateTime?
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
 
@@ -493,8 +495,9 @@ model GuestPost {
   category      String
   website       String?
   requestedDate DateTime?
-  sponsored     Boolean         @default(true)
-  status        GuestPostStatus @default(SUBMITTED)
+  sponsored       Boolean         @default(true)
+  sponsoredPaidAt DateTime?
+  status          GuestPostStatus @default(SUBMITTED)
   submitterId   String?
   submitter     User?           @relation(fields: [submitterId], references: [id])
   reviewNote    String?
@@ -590,17 +593,25 @@ model Payment {
 }
 
 model Subscription {
-  id               String    @id @default(cuid())
-  userId           String
-  user             User      @relation(fields: [userId], references: [id])
-  plan             String
-  status           String
-  currentPeriodEnd DateTime?
-  stripeSubId      String?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  id                    String    @id @default(cuid())
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id])
+  plan                  String
+  status                String
+  currentPeriodStart    DateTime?
+  currentPeriodEnd      DateTime?
+  stripeSubId           String?   @unique
+  stripeCustomerId      String?
+  stripeSessionId       String?   @unique
+  amountCents           Int?
+  currency              String?
+  includedFeaturedPosts Int       @default(0)
+  usedFeaturedPosts     Int       @default(0)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   @@index([userId])
+  @@index([userId, status])
 }
 
 model Notification {
@@ -718,3 +729,29 @@ model JobFeedApiClient {
   @@index([status, expiresAt])
 }
 
+
+
+model EmployerLead {
+  id                 String    @id @default(cuid())
+  companyName        String
+  country            String
+  website            String
+  tradeFocus         String
+  publicContact      String?
+  sourceUrl          String
+  hiringEvidenceUrl  String
+  status             String    @default("RESEARCHED")
+  notes              String?
+  nextActionAt       DateTime?
+  lastContactedAt    DateTime?
+  optOut             Boolean   @default(false)
+  suppressedAt       DateTime?
+  sourceCheckedAt    DateTime  @default(now())
+  createdById        String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([country, status])
+  @@index([optOut, status])
+  @@index([nextActionAt])
+}

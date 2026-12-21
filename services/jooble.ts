@@ -22,10 +22,11 @@ const TRADES = [
 
 const MAX_SOURCE_RESPONSE_BYTES = 2 * 1024 * 1024;
 const MAX_JOBS_PER_PAGE = 50;
-// Reserve a fair daily import allowance for each configured country. Jooble's
-// free country key permits up to 100 requests/day; 14 searches × 7 pages = 98.
-const MAX_CANDIDATES_PER_MARKET = 100;
-const MAX_CANDIDATES_PER_RUN = 1_100;
+// Each country key is limited to 100 requests/day. Fourteen trade/industry
+// searches × seven pages = 98 calls per key; at 50 results/page the validated
+// candidate ceiling is raised to 500 per configured market without extra calls.
+const MAX_CANDIDATES_PER_MARKET = 500;
+const MAX_CANDIDATES_PER_RUN = 1_500;
 const RUN_BUDGET_MS = 240_000;
 
 const INDUSTRIES = [

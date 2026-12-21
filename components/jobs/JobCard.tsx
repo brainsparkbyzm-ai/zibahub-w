@@ -16,6 +16,7 @@ export type JobCardData = {
   locationType: string;
   tier: string;
   source?: string | null;
+  applicationTarget?: string | null;
   isSeed: boolean;
   postedAt: Date;
   company?: { name: string; isSeed?: boolean } | null;
@@ -27,6 +28,7 @@ export function JobCard({ job }: { job: JobCardData }) {
   const isPremium = job.tier === "PREMIUM";
   const isFeatured = job.tier === "FEATURED";
   const locationText = [job.city, job.region, job.country].filter(Boolean).join(", ");
+  const jobibaUrl = job.source === "JOBIBA" ? job.applicationTarget || null : null;
 
   return (
     <article className={"card card-interactive job-row " + (isPremium ? "job-row-premium" : isFeatured ? "job-row-featured" : "")}>
@@ -47,6 +49,8 @@ export function JobCard({ job }: { job: JobCardData }) {
             <span className="zh-job-trade-tag">Source: Jooble</span>
           ) : job.source === "USAJOBS" ? (
             <span className="zh-job-trade-tag">Source: USAJOBS</span>
+          ) : job.source === "JOBIBA" && jobibaUrl ? (
+            <a href={jobibaUrl} target="_blank" rel="nofollow noopener noreferrer" className="zh-job-trade-tag">Source: Jobiba.com</a>
           ) : job.source === "PARTNER" ? (
             <span className="zh-job-trade-tag">Source: Partner feed</span>
           ) : job.source ? (
@@ -60,7 +64,9 @@ export function JobCard({ job }: { job: JobCardData }) {
 
         <div>
           <h3 style={{ fontSize: 22, margin: "2px 0 6px", fontWeight: 600, letterSpacing: "-0.03em" }}>
-            <Link href={"/jobs/" + job.slug} prefetch={false} style={{ color: "var(--zh-ink)" }} className="job-title-link">{job.title}</Link>
+            {jobibaUrl
+              ? <a href={jobibaUrl} target="_blank" rel="nofollow noopener noreferrer" style={{ color: "var(--zh-ink)" }} className="job-title-link">{job.title}</a>
+              : <Link href={"/jobs/" + job.slug} prefetch={false} style={{ color: "var(--zh-ink)" }} className="job-title-link">{job.title}</Link>}
           </h3>
           <div className="zh-job-card-meta">
             <span className="zh-job-company">
@@ -87,10 +93,17 @@ export function JobCard({ job }: { job: JobCardData }) {
           <span>Compensation</span>
           <strong className="salary-tag">{salaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryType)}</strong>
         </div>
-        <Link className="btn btn-amber" href={"/jobs/" + job.slug} prefetch={false}>
-          View Role
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
-        </Link>
+        {jobibaUrl ? (
+          <a className="btn btn-amber" href={jobibaUrl} target="_blank" rel="nofollow noopener noreferrer">
+            View on Jobiba
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
+          </a>
+        ) : (
+          <Link className="btn btn-amber" href={"/jobs/" + job.slug} prefetch={false}>
+            View Role
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
+          </Link>
+        )}
       </div>
     </article>
   );

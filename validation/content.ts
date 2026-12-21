@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { jobPostingCountries } from "@/config/geo";
+import { employerMarketCountries } from "@/lib/employer-pricing";
 
 function isSafeWebUrl(value: string, allowHttp = true) {
   try {
@@ -96,7 +97,7 @@ export const companySchema = z.object({
   name: z.string().trim().min(2).max(120),
   website: z.string().url().optional().or(z.literal("")).refine((value) => !value || isSafeWebUrl(value), "Website links must use HTTP or HTTPS."),
   description: z.string().max(4000).optional(),
-  country: z.string().max(40).optional(),
+  country: z.enum(employerMarketCountries),
   region: z.string().max(80).optional(),
   city: z.string().max(80).optional(),
   size: z.string().max(40).optional(),
