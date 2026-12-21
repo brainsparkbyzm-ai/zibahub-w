@@ -62,12 +62,18 @@ export default async function EmployerLeadsPage() {
                   ) : <p className="notice">Outreach is suppressed for this company.</p>}
                   {lead.notes ? <p>{lead.notes}</p> : null}
                   {lead.nextActionAt ? <p className="muted">Next action: {lead.nextActionAt.toLocaleDateString("en-US")}</p> : null}
-                  <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-                    <form action="/api/admin/employer-leads/${lead.id}" method="post">
-                      <input type="hidden" name="_method" value="PATCH" />
-                    </form>
-                    <p className="muted">Lead ID: {lead.id}</p>
-                  </div>
+                  {!lead.optOut ? (
+                    <ApiForm action={`/api/admin/employer-leads/${lead.id}`} method="PATCH" submitLabel="Update pipeline">
+                      <label>Stage<select name="status" defaultValue={lead.status}>
+                        {["RESEARCHED","QUALIFIED","DRAFT_READY","CONTACTED","REPLIED","DEMO","TRIAL","PAID","RENEWAL","LOST","SUPPRESSED"].map((status) => <option key={status}>{status}</option>)}
+                      </select></label>
+                      <label>Next action date<input name="nextActionAt" type="datetime-local" defaultValue={lead.nextActionAt ? new Date(lead.nextActionAt.getTime() - lead.nextActionAt.getTimezoneOffset() * 60000).toISOString().slice(0,16) : ""} /></label>
+                      <label>Notes<textarea name="notes" rows={2} defaultValue={lead.notes || ""} /></label>
+                      <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input name="contacted" type="checkbox" value="true" /> Mark contacted now</label>
+                      <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input name="optOut" type="checkbox" value="true" /> Suppress future outreach (opt-out)</label>
+                    </ApiForm>
+                  ) : <p className="muted">Suppressed on {lead.suppressedAt?.toLocaleDateString("en-US") || "recorded date"}. No outreach draft can be generated.</p>}
+                  <p className="muted">Lead ID: {lead.id}</p>
                 </article>
               );
             })}
