@@ -3,7 +3,7 @@ import { AppError } from "@/lib/errors";
 import { audit } from "@/lib/audit";
 import { getStripe, paymentsConfigured } from "@/lib/payments";
 import { brand } from "@/config/brand";
-import { getEmployerMarketPricing } from "@/lib/employer-pricing";
+import { getEmployerMarketPricing, isSupportedEmployerMarket } from "@/lib/employer-pricing";
 
 async function requireVerifiedEmployer(userId: string) {
   const user = await db.user.findUnique({ where: { id: userId }, select: { role: true, emailVerifiedAt: true } });
@@ -68,10 +68,17 @@ async function startPayment(input: {
   }
 }
 
+function requireSupportedBillingMarket(country: string | null | undefined, product: string) {
+  if (!isSupportedEmployerMarket(country)) {
+    throw new AppError(400, "billing_market_required", `Choose a supported country for this ${product} before checkout.`);
+  }
+}
+
 export async function requestCompanyListing(userId: string) {
   await requireVerifiedEmployer(userId);
   const company = await db.company.findUnique({ where: { ownerId: userId } });
   if (!company) throw new AppError(400, "company_required", "Complete your company profile before checkout.");
+  requireSupportedBillingMarket(company.country, "company listing");
   if (company.status === "PUBLISHED") throw new AppError(409, "company_already_listed", "Your company listing is already active.");
   if (company.status === "REJECTED" || company.status === "ARCHIVED") throw new AppError(403, "company_inactive", "This company profile cannot be listed. Contact support.");
   const pricing = getEmployerMarketPricing(company.country);
@@ -92,6 +99,7 @@ export async function requestJobUpgrade(userId: string, jobId: string, tier: "FE
     where: { id: jobId, company: { ownerId: userId, status: "PUBLISHED" }, status: "ACTIVE" },
   });
   if (!job) throw new AppError(404, "not_found", "Choose one of your published jobs to promote.");
+  requireSupportedBillingMarket(job.country, "job promotion");
   if (job.tier === tier || job.tier === "PREMIUM") {
     throw new AppError(409, "job_already_promoted", "This vacancy already has the selected or a higher promotion tier.");
   }
@@ -153,6 +161,7 @@ export async function requestCompanyPromotion(userId: string) {
   if (!company || company.status !== "PUBLISHED") {
     throw new AppError(403, "company_not_published", "Publish and verify your company profile before promoting it.");
   }
+  requireSupportedBillingMarket(company.country, "employer profile promotion");
   if (company.featuredUntil && company.featuredUntil > new Date()) {
     throw new AppError(409, "company_already_featured", "Your company profile already has an active Featured placement.");
   }
@@ -179,6 +188,7 @@ export async function requestCoursePromotion(userId: string, courseId: string) {
     include: { company: { select: { country: true } } },
   });
   if (!course) throw new AppError(404, "course_not_found", "Choose one of your own published training courses.");
+  requireSupportedBillingMarket(course.country || course.company?.country, "training promotion");
   if (course.featuredUntil && course.featuredUntil > new Date()) {
     throw new AppError(409, "course_already_featured", "This course already has an active Featured placement.");
   }
@@ -261,6 +271,7 @@ export async function requestRecruiterSubscription(userId: string) {
   if (company.status !== "PUBLISHED") {
     throw new AppError(403, "company_not_published", "Publish your company listing before starting a recruiter membership.");
   }
+  requireSupportedBillingMarket(company.country, "recruiter membership");
 
   const stripe = getStripe();
   if (!stripe || !paymentsConfigured()) {
