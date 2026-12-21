@@ -43,7 +43,7 @@ const MAX_SOURCE_TASKS_PER_RUN = 15;
 const MAX_DETAIL_FETCHES_PER_RUN = 6;
 // Nine offset batches plus the daily base run rotate through all core markets.
 const MAX_MATCHED_JOBS_PER_RUN = 1_750;
-const MAX_MATCHES_PER_FACET = 40;
+const MAX_MATCHES_PER_FACET = 60;
 const MAX_MATCHES_PER_MARKET = 250;
 const MAX_DETAIL_CONCURRENCY = 6;
 const MAX_IMPORT_CONCURRENCY = 12;
