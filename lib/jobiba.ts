@@ -13,6 +13,10 @@ export const JOBIBA_MARKETS = [
 
 export type JobibaMarket = (typeof JOBIBA_MARKETS)[number];
 
+export function isJobibaFeedApproved(value: string | undefined = process.env.JOBIBA_FEED_APPROVED): boolean {
+  return value === "true";
+}
+
 export type JobibaJob = {
   id?: unknown;
   title?: unknown;
