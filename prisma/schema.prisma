@@ -590,17 +590,23 @@ model Payment {
 }
 
 model Subscription {
-  id               String    @id @default(cuid())
-  userId           String
-  user             User      @relation(fields: [userId], references: [id])
-  plan             String
-  status           String
-  currentPeriodEnd DateTime?
-  stripeSubId      String?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  id                    String    @id @default(cuid())
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id])
+  plan                  String
+  status                String
+  currentPeriodStart    DateTime?
+  currentPeriodEnd      DateTime?
+  stripeSubId           String?   @unique
+  stripeCustomerId      String?
+  stripeSessionId       String?   @unique
+  includedFeaturedPosts Int       @default(0)
+  usedFeaturedPosts     Int       @default(0)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   @@index([userId])
+  @@index([userId, status])
 }
 
 model Notification {
@@ -718,3 +724,29 @@ model JobFeedApiClient {
   @@index([status, expiresAt])
 }
 
+
+
+model EmployerLead {
+  id                 String    @id @default(cuid())
+  companyName        String
+  country            String
+  website            String
+  tradeFocus         String
+  publicContact      String?
+  sourceUrl          String
+  hiringEvidenceUrl  String
+  status             String    @default("RESEARCHED")
+  notes              String?
+  nextActionAt       DateTime?
+  lastContactedAt    DateTime?
+  optOut             Boolean   @default(false)
+  suppressedAt       DateTime?
+  sourceCheckedAt    DateTime  @default(now())
+  createdById        String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([country, status])
+  @@index([optOut, status])
+  @@index([nextActionAt])
+}
