@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/session";
 import { db } from "@/lib/db";
 import { ApiForm } from "@/components/forms/ApiForm";
-import { countries } from "@/config/geo";
+import { employerMarketCountries } from "@/lib/employer-pricing";
 import { money, titleCaseEnum } from "@/lib/format";
 import { EmptyState } from "@/components/ui/States";
 
@@ -29,7 +29,7 @@ export default async function EmployerTrainingPage() {
           <ApiForm action="/api/employer/courses" submitLabel="Submit course for review">
             <label>Course title<input name="title" required minLength={4} maxLength={160} /></label>
             <label>Description<textarea name="description" required minLength={80} maxLength={10000} rows={6} /></label>
-            <label>Country<select name="country" required defaultValue={company.country || "United States"}>{countries.map((country) => <option key={country}>{country}</option>)}</select></label>
+            <label>Country<select name="country" required defaultValue={company.country || "United States"}>{employerMarketCountries.map((country) => <option key={country}>{country}</option>)}</select></label>
             <label>City (optional)<input name="city" maxLength={100} defaultValue={company.city || ""} /></label>
             <label>Trade<select name="tradeId" defaultValue=""><option value="">All / not specified</option>{trades.map((trade) => <option key={trade.id} value={trade.id}>{trade.name}</option>)}</select></label>
             <label>Delivery<select name="delivery" required defaultValue="Online"><option>Online</option><option>In person</option><option>Hybrid</option></select></label>
