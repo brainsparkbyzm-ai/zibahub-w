@@ -10,9 +10,12 @@ const statuses = ["RESEARCHED", "QUALIFIED", "DRAFT_READY", "CONTACTED", "REPLIE
 const updateSchema = z.object({
   status: z.enum(statuses).optional(),
   notes: z.string().max(2000).optional(),
-  nextActionAt: z.string().datetime().nullable().optional(),
-  contacted: z.boolean().optional(),
-  optOut: z.boolean().optional(),
+  nextActionAt: z.preprocess(
+    (value) => value === "" ? null : value,
+    z.string().refine((value) => Number.isFinite(Date.parse(value)), "Enter a valid next action date.").nullable().optional(),
+  ),
+  contacted: z.coerce.boolean().optional(),
+  optOut: z.coerce.boolean().optional(),
 });
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
@@ -26,8 +29,14 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     const existing = await db.employerLead.findUnique({ where: { id } });
     if (!existing) throw new AppError(404, "not_found", "Employer lead not found.");
 
-    const optOut = parsed.data.optOut ?? existing.optOut;
-    const status = optOut ? "SUPPRESSED" : parsed.data.status;
+    const stageRequestsSuppression = parsed.data.status === "SUPPRESSED";
+    const explicitlyChangesStage = parsed.data.status !== undefined;
+    const optOut = stageRequestsSuppression || parsed.data.optOut === true
+      ? true
+      : parsed.data.optOut === false || (explicitlyChangesStage && existing.optOut)
+        ? false
+        : existing.optOut;
+    const status = optOut ? "SUPPRESSED" : (parsed.data.status === "SUPPRESSED" ? "RESEARCHED" : parsed.data.status);
     const lead = await db.employerLead.update({
       where: { id },
       data: {
