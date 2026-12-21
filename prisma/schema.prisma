@@ -495,8 +495,9 @@ model GuestPost {
   category      String
   website       String?
   requestedDate DateTime?
-  sponsored     Boolean         @default(true)
-  status        GuestPostStatus @default(SUBMITTED)
+  sponsored       Boolean         @default(true)
+  sponsoredPaidAt DateTime?
+  status          GuestPostStatus @default(SUBMITTED)
   submitterId   String?
   submitter     User?           @relation(fields: [submitterId], references: [id])
   reviewNote    String?
