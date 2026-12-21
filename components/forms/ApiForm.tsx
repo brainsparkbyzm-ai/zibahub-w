@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode, type FormEvent } from "react";
 
-export function ApiForm({ action, children, submitLabel, method = "POST" }: { action: string; children: ReactNode; submitLabel: string; method?: "POST" | "PATCH" }) {
+export function ApiForm({ action, children, submitLabel, method = "POST" }: { action: string; children?: ReactNode; submitLabel: string; method?: "POST" | "PATCH" }) {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
