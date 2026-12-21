@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     path: `/jobs/${slug}`,
   });
 
-  return isIndexableJob(job)
+  return isIndexableJob(job) && job.source !== "JOBIBA"
     ? metadata
     : { ...metadata, robots: { index: false, follow: true } };
 }
@@ -146,6 +146,7 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
       <p className="meta">
         {job.isSeed ? <SampleBadge /> : null}
         {job.company ? <Link href={`/employers/${job.company.slug}`}>{employerName}</Link> : <span>{employerName}</span>}
+        {job.source === "JOBIBA" && job.applicationTarget ? <a href={job.applicationTarget} target="_blank" rel="nofollow noopener noreferrer">Source: Jobiba.com</a> : null}
         <span>{[job.city, job.region, job.country].filter(Boolean).join(", ")}</span>
         <span>{titleCaseEnum(job.locationType)}</span>
         <span>{titleCaseEnum(job.employmentType)}</span>
