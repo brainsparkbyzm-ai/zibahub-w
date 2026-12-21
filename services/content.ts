@@ -35,7 +35,12 @@ export async function listCourses(query: Record<string, string | undefined>) {
   if (query.trade) where.trade = { slug: query.trade };
   if (query.country) where.country = query.country;
   if (query.delivery) where.delivery = query.delivery;
-  return db.course.findMany({ where, include: { provider: true, trade: true }, orderBy: { title: "asc" }, take: 60 });
+  return db.course.findMany({
+    where,
+    include: { provider: true, trade: true, company: true },
+    orderBy: [{ featuredUntil: { sort: "desc", nulls: "last" } }, { title: "asc" }],
+    take: 60,
+  });
 }
 
 export async function listGuides(category?: string) {
@@ -166,8 +171,8 @@ export async function homeData() {
     }),
     db.course.findMany({
       where: { status: "PUBLISHED", isSeed: false },
-      include: { provider: true, trade: true },
-      orderBy: { updatedAt: "desc" },
+      include: { provider: true, trade: true, company: true },
+      orderBy: [{ featuredUntil: { sort: "desc", nulls: "last" } }, { updatedAt: "desc" }],
       take: 4,
     }),
     db.guide.findMany({
