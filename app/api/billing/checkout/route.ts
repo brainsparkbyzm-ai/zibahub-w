@@ -16,6 +16,9 @@ export async function POST(request: Request) {
         ? await requestJobUpgrade(user.id, typeof body.jobId === "string" ? body.jobId.trim() : "", product)
         : null;
     if (!result) throw new AppError(400, "invalid_product", "Choose a company listing, Featured or Premium option.");
+    if ("creditApplied" in result && result.creditApplied) {
+      return Response.json({ ok: true, message: "One recruiter membership Featured credit was applied to this job." });
+    }
     return Response.json({ ok: true, redirect: result.url, message: "Secure checkout created. Publishing happens automatically after Stripe confirms payment." });
   } catch (error) { return fail(error); }
 }
