@@ -107,15 +107,24 @@ export async function POST(request: Request) {
   const purchaseType = session.metadata?.purchaseType;
   const companyId = session.metadata?.companyId;
   const jobId = session.metadata?.jobId;
+  const courseId = session.metadata?.courseId;
   const tier = session.metadata?.tier;
   const isCompanyListing = purchaseType === "company_listing" && Boolean(companyId);
+  const isCompanyPromotion = purchaseType === "company_featured" && Boolean(companyId);
+  const isCoursePromotion = purchaseType === "course_featured" && Boolean(companyId) && Boolean(courseId);
   const isJobUpgrade = purchaseType === "job_upgrade" && Boolean(jobId) && (tier === "FEATURED" || tier === "PREMIUM");
-  if (!paymentId || (!isCompanyListing && !isJobUpgrade)) return Response.json({ ok: true, ignored: true });
+  if (!paymentId || (!isCompanyListing && !isCompanyPromotion && !isCoursePromotion && !isJobUpgrade)) return Response.json({ ok: true, ignored: true });
 
   const payment = await db.payment.findUnique({ where: { id: paymentId } });
   if (!payment) return Response.json({ ok: false, error: { message: "Payment record not found." } }, { status: 503 });
-  const expectedPurpose = isCompanyListing ? "company_listing" : `job_${tier!.toLowerCase()}`;
-  const expectedReference = isCompanyListing ? companyId : jobId;
+  const expectedPurpose = isCompanyListing
+    ? "company_listing"
+    : isCompanyPromotion
+      ? "company_featured"
+      : isCoursePromotion
+        ? "course_featured"
+        : `job_${tier!.toLowerCase()}`;
+  const expectedReference = isCompanyListing || isCompanyPromotion ? companyId : isCoursePromotion ? courseId : jobId;
   if (!payment.stripeSessionId) return Response.json({ ok: false, error: { message: "Checkout session is still being recorded." } }, { status: 503 });
   if (
     payment.stripeSessionId !== session.id ||
@@ -150,6 +159,35 @@ export async function POST(request: Request) {
         where: { companyId: companyId!, status: "PENDING" },
         data: { status: "ACTIVE", postedAt: new Date() },
       });
+    } else if (isCompanyPromotion) {
+      const company = await tx.company.findFirst({
+        where: { id: companyId!, ownerId: payment.userId, status: "PUBLISHED" },
+        select: { featuredUntil: true },
+      });
+      if (!company) throw new Error("Paid Featured Employer Profile could not be linked to the paying employer.");
+      const now = new Date();
+      const currentEnd = company.featuredUntil && company.featuredUntil > now ? company.featuredUntil : now;
+      await tx.company.update({
+        where: { id: companyId! },
+        data: { featuredUntil: new Date(currentEnd.getTime() + 30 * 24 * 60 * 60 * 1000) },
+      });
+    } else if (isCoursePromotion) {
+      const course = await tx.course.findFirst({
+        where: {
+          id: courseId!,
+          companyId: companyId!,
+          status: "PUBLISHED",
+          company: { ownerId: payment.userId, status: "PUBLISHED" },
+        },
+        select: { featuredUntil: true },
+      });
+      if (!course) throw new Error("Paid training promotion could not be linked to the paying employer.");
+      const now = new Date();
+      const currentEnd = course.featuredUntil && course.featuredUntil > now ? course.featuredUntil : now;
+      await tx.course.update({
+        where: { id: courseId! },
+        data: { featuredUntil: new Date(currentEnd.getTime() + 30 * 24 * 60 * 60 * 1000) },
+      });
     } else {
       const updatedJob = await tx.job.updateMany({
         where: { id: jobId!, status: "ACTIVE", company: { ownerId: payment.userId, status: "PUBLISHED" } },
@@ -171,5 +209,5 @@ export async function POST(request: Request) {
     referenceId: expectedReference,
     ...(tier ? { tier } : {}),
   });
-  return Response.json({ ok: true, published: isCompanyListing || isJobUpgrade });
+  return Response.json({ ok: true, published: isCompanyListing || isCompanyPromotion || isCoursePromotion || isJobUpgrade });
 }
