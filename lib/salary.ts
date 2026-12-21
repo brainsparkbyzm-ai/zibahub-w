@@ -49,6 +49,12 @@ export function parseImportedSalary(value: string | null | undefined, fallbackCu
     return { salaryMin: null, salaryMax: null, salaryCurrency: currency, salaryType: "UNSPECIFIED" };
   }
 
+  // Never show numeric pay when the source does not state its period.
+  // For example, "$30,000" could be hourly, monthly or annual depending on context.
+  if (salaryType === "UNSPECIFIED") {
+    return { salaryMin: null, salaryMax: null, salaryCurrency: currency, salaryType };
+  }
+
   return {
     salaryMin: Math.round(Math.min(...normalized) * 100),
     salaryMax: Math.round(Math.max(...normalized) * 100),
