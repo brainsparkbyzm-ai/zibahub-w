@@ -5,7 +5,7 @@ import { sourceUrlIdentity } from "@/lib/source-url-identity";
 import { uniqueSlug } from "@/lib/format";
 import { rateLimit } from "@/lib/rate-limit";
 import { AppError } from "@/lib/errors";
-import { JOBIBA_MARKETS, mapJobibaJob, type JobibaJob, type JobibaMappedJob, type JobibaMarket } from "@/lib/jobiba";
+import { isJobibaFeedApproved, JOBIBA_MARKETS, mapJobibaJob, type JobibaJob, type JobibaMappedJob, type JobibaMarket } from "@/lib/jobiba";
 
 const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
 const MAX_PAGES_PER_MARKET = 15;
@@ -157,7 +157,7 @@ async function saveJob(candidate: Candidate, tradeId: string | null) {
 
 export async function importJobibaJobs(options: { dryRun?: boolean } = {}) {
   const dryRun = options.dryRun ?? false;
-  if (process.env.JOBIBA_FEED_APPROVED !== "true") {
+  if (!isJobibaFeedApproved()) {
     return {
       enabled: false,
       dryRun,
