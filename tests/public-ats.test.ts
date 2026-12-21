@@ -33,7 +33,7 @@ test("parses fresh Greenhouse jobs with secure employer application destination"
   const result = parsePublicAtsResponse(board, { jobs: [{
     id: 101, internal_job_id: 101, title: "Electrician Apprentice", updated_at: "2026-12-20T10:00:00Z",
     absolute_url: "https://boards.greenhouse.io/sample-electric/jobs/101",
-    location: { name: "Toronto, ON" }, content: "&amp;lt;p&amp;gt;Join our electrical team supporting commercial projects and complete safe inspections.&amp;lt;/p&amp;gt;",
+    location: { name: "Toronto, ON" }, content: "&amp;lt;p&amp;gt;Join our electrical team supporting commercial and industrial projects. Install, inspect and maintain electrical systems, diagnose equipment faults, complete planned preventative maintenance and follow workplace safety standards and applicable electrical codes.&amp;lt;/p&amp;gt;",
   }] }, now);
   assert.equal(result.fetched, 1);
   assert.equal(result.rejected, 0);
