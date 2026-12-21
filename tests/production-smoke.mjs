@@ -9,6 +9,8 @@ const publicPages = [
   "/jobs",
   "/jobs-in-canada",
   "/jobs-in-usa",
+  "/jobs-in-australia",
+  "/jobs-in-new-zealand",
   "/jobs-in-uk",
   "/jobs-in-germany",
   "/jobs-in-france",
@@ -94,6 +96,15 @@ assert.equal(jobs.status, 200, "jobs API should return HTTP 200");
 const jobsBody = await jobs.json();
 assert.equal(jobsBody.ok, true, "jobs API should return ok=true");
 assert.ok(Array.isArray(jobsBody.data?.jobs), "jobs API should return a jobs array");
+
+for (const country of ["United States", "United Kingdom", "Canada", "Germany", "France", "Australia", "New Zealand"]) {
+  if (country === "Canada") continue; // The Canadian response is already validated above.
+  const marketResponse = await get(`/api/jobs?country=${encodeURIComponent(country)}`);
+  assert.equal(marketResponse.status, 200, `jobs API should accept the ${country} market`);
+  const marketBody = await marketResponse.json();
+  assert.equal(marketBody.ok, true, `jobs API should return ok=true for ${country}`);
+  assert.ok(Array.isArray(marketBody.data?.jobs), `jobs API should return a jobs array for ${country}`);
+}
 
 const prisma = new PrismaClient();
 const sectorFixtureSlugs = [
