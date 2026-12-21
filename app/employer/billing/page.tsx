@@ -11,6 +11,7 @@ export default async function BillingPage() {
   const user = await getCurrentUser();
   const company = user ? await db.company.findUnique({ where: { ownerId: user.id } }) : null;
   const jobs = user ? await db.job.findMany({ where: { company: { ownerId: user.id }, status: "ACTIVE" }, orderBy: { postedAt: "desc" } }) : [];
+  const courses = company ? await db.course.findMany({ where: { companyId: company.id, status: "PUBLISHED" }, orderBy: { title: "asc" } }) : [];
   const payments = user ? await db.payment.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" } }) : [];
   const subscriptions = user ? await db.subscription.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 5 }) : [];
   const subscription = subscriptions.find((item) => item.plan === "RECRUITER_MONTHLY") || null;
@@ -61,6 +62,49 @@ export default async function BillingPage() {
       ) : (
         <div className="notice" style={{ marginTop: 16 }}>Complete your <Link href="/employer/profile">company profile</Link> before checkout.</div>
       )}
+
+      {company?.status === "PUBLISHED" ? (
+        <section className="card" style={{ display: "grid", gap: 10, marginBottom: 16 }}>
+          <h2>Featured employer profile</h2>
+          <p>Sponsored placement at the top of the employer directory for 30 days. The label remains visible to candidates.</p>
+          <p><strong>{money(pricing.SPONSORED_PLACEMENT, pricing.currency)} · 30 days</strong> for {pricing.country}.</p>
+          {company.featuredUntil && company.featuredUntil > new Date() ? (
+            <p className="badge">Sponsored profile active through {company.featuredUntil.toLocaleDateString("en-US")}</p>
+          ) : ready ? (
+            <ApiForm action="/api/billing/checkout" submitLabel="Feature my company for 30 days">
+              <input type="hidden" name="product" value="COMPANY_FEATURED" />
+            </ApiForm>
+          ) : <p className="muted">Checkout opens after Stripe onboarding.</p>}
+        </section>
+      ) : null}
+
+      <section className="card" style={{ display: "grid", gap: 10, marginBottom: 16 }}>
+        <h2>Promote training courses</h2>
+        <p>Published courses from your company can receive a clearly labelled Sponsored training placement for 30 days. New courses must pass editorial moderation first.</p>
+        {courses.length === 0 ? (
+          <p>No published training courses yet. <Link href="/employer/training">Submit a course for review</Link>.</p>
+        ) : (
+          <div className="list">
+            {courses.map((course) => {
+              const coursePricing = getEmployerMarketPricing(course.country || company?.country);
+              return (
+                <article key={course.id} className="card" style={{ display: "grid", gap: 8 }}>
+                  <strong>{course.title}</strong>
+                  <p className="muted">{course.country || company?.country || "United States"} · {money(coursePricing.TRAINING_PROMOTION, coursePricing.currency)} · 30 days</p>
+                  {course.featuredUntil && course.featuredUntil > new Date() ? (
+                    <p className="badge">Sponsored placement active through {course.featuredUntil.toLocaleDateString("en-US")}</p>
+                  ) : ready ? (
+                    <ApiForm action="/api/billing/checkout" submitLabel="Promote this course">
+                      <input type="hidden" name="product" value="TRAINING" />
+                      <input type="hidden" name="courseId" value={course.id} />
+                    </ApiForm>
+                  ) : <p className="muted">Checkout opens after Stripe onboarding.</p>}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       <section className="card" style={{ display: "grid", gap: 10, marginBottom: 16 }}>
         <h2>Recruiter membership</h2>
