@@ -4,14 +4,14 @@ import { AppError } from "@/lib/errors";
 import { fail, ok, readBody } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 import { getEmployerMarketPricing } from "@/lib/employer-pricing";
-import { jobPostingCountries } from "@/config/geo";
+import { employerMarketCountries } from "@/lib/employer-pricing";
 import { uniqueSlug } from "@/lib/format";
 import { z } from "zod";
 
 const courseSchema = z.object({
   title: z.string().trim().min(4).max(160),
   description: z.string().trim().min(80).max(10000),
-  country: z.enum(jobPostingCountries),
+  country: z.enum(employerMarketCountries),
   city: z.string().trim().max(100).optional(),
   delivery: z.enum(["Online", "In person", "Hybrid"]),
   duration: z.string().trim().max(100).optional(),
