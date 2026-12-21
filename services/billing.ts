@@ -317,6 +317,8 @@ export async function requestRecruiterSubscription(userId: string) {
         userId,
         plan: "RECRUITER_MONTHLY",
         status: "incomplete",
+        amountCents: pricing.RECRUITER_MONTHLY,
+        currency: pricing.currency,
         includedFeaturedPosts: 5,
         usedFeaturedPosts: 0,
       },
