@@ -243,9 +243,14 @@ export async function metrics() {
     db.job.aggregate({ _sum: { viewCount: true } }),
     db.affiliateClick.count(),
     db.guestPost.count(),
-    db.payment.aggregate({ _sum: { amountCents: true }, where: { status: "SUCCEEDED" } }),
+    db.payment.groupBy({
+      by: ["currency"],
+      where: { status: "SUCCEEDED" },
+      _sum: { amountCents: true },
+      _count: { id: true },
+    }),
     db.report.count({ where: { status: "OPEN" } }),
-    db.subscription.count({ where: { status: "active" } }),
+    db.subscription.count({ where: { status: { in: ["active", "trialing"] }, currentPeriodEnd: { gt: new Date() } } }),
   ]);
   return {
     users,
@@ -255,7 +260,11 @@ export async function metrics() {
     views: views._sum.viewCount || 0,
     clicks,
     posts,
-    revenueCents: payments._sum.amountCents || 0,
+    revenueByCurrency: payments.map((payment) => ({
+      currency: payment.currency,
+      amountCents: payment._sum.amountCents || 0,
+      payments: payment._count.id,
+    })),
     reports,
     subscriptions,
   };
