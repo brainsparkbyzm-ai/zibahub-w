@@ -25,7 +25,7 @@ export function parseYubHubPublicCountryFeed(payload:unknown,market:YubHubPublic
  for(const raw of rows){
   const row=record(raw),identifier=record(row?.identifier),employer=record(row?.hiringOrganization),location=record(first(row?.jobLocation)),address=record(location?.address),salary=record(row?.baseSalary),sv=record(salary?.value);
   const id=text(identifier?.value,160),title=text(row?.title,160),company=text(employer?.name,180),url=https(row?.url),apply=https(row?.["x-apply-url"]),description=text(row?.description,20000),posted=text(row?.datePosted,80),postedMs=posted?new Date(posted).getTime():Number.NaN;
-  if(row?.["@type"]!=="JobPosting"||!id||!title||!company||!url||!apply||url!==apply||row?.directApply!==true||!description||description.replace(/<[^>]*>/g," ").trim().length<120||!posted||Number.isNaN(postedMs)||postedMs>now.getTime()+86400000||!sameCountry(address?.addressCountry,market)){rejected++;continue}
+  if(row?.["@type"]!=="JobPosting"||!id||!title||!company||!url||!apply||url!==apply||row?.directApply!==true||!description||description.replace(/<[^>]*>/g," ").trim().length<120||!posted||Number.isNaN(postedMs)||postedMs>now.getTime()+86400000||!sameCountry(address?.addressCountry,market)){rejected++;continue;}
   const city=text(address?.addressLocality,120),region=text(address?.addressRegion,120),req=strings(row?.["x-skills-required"]),pref=strings(row?.["x-skills-preferred"]),listed=typeof row?.skills==="string"?row.skills.split(",").map(x=>x.trim()).filter(Boolean):strings(row?.skills);
   const skills=[...req,...pref,...listed].map(x=>x.slice(0,120)).filter((x,i,a)=>a.indexOf(x)===i).slice(0,40);
   jobs.push({
