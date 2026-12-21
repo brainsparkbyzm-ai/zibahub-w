@@ -603,6 +603,8 @@ model Subscription {
   stripeSubId           String?   @unique
   stripeCustomerId      String?
   stripeSessionId       String?   @unique
+  amountCents           Int?
+  currency              String?
   includedFeaturedPosts Int       @default(0)
   usedFeaturedPosts     Int       @default(0)
   createdAt             DateTime  @default(now())
