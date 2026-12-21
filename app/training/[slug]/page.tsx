@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 export default async function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const course = await db.course.findFirst({ where: { slug, status: "PUBLISHED" }, include: { provider: true, trade: true } });
+  const course = await db.course.findFirst({ where: { slug, status: "PUBLISHED" }, include: { provider: true, trade: true, company: true } });
   if (!course) notFound();
   return (
     <div className="shell page zh-detail-page zh-course-detail">
