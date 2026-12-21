@@ -66,7 +66,7 @@ export default async function EmployerLeadsPage() {
                       <label>Stage<select name="status" defaultValue={lead.optOut ? "RESEARCHED" : lead.status}>
                         {["RESEARCHED","QUALIFIED","DRAFT_READY","CONTACTED","REPLIED","DEMO","TRIAL","PAID","RENEWAL","LOST","SUPPRESSED"].map((status) => <option key={status}>{status}</option>)}
                       </select></label>
-                      <label>Next action date<input name="nextActionAt" type="datetime-local" defaultValue={lead.nextActionAt ? new Date(lead.nextActionAt.getTime() - lead.nextActionAt.getTimezoneOffset() * 60000).toISOString().slice(0,16) : ""} /></label>
+                      <label>Next action date<input name="nextActionAt" type="date" defaultValue={lead.nextActionAt ? lead.nextActionAt.toISOString().slice(0,10) : ""} /></label>
                       <label>Notes<textarea name="notes" rows={2} defaultValue={lead.notes || ""} /></label>
                       <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input name="contacted" type="checkbox" value="true" /> Mark contacted now</label>
                       {!lead.optOut ? <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input name="optOut" type="checkbox" value="true" /> Suppress future outreach (opt-out)</label> : <p className="muted">Suppressed on {lead.suppressedAt?.toLocaleDateString("en-US") || "recorded date"}. Change the stage and save to re-activate only after a valid request.</p>}
