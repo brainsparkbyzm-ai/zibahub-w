@@ -180,17 +180,26 @@ export function parsePublicAtsResponse(config: PublicAtsBoard, payload: unknown,
   const rows = rowsFor(config, payload);
   const jobs: PublicAtsJob[] = [];
   let rejected = 0;
-  for (const raw of rows.slice(0, MAX_POSTINGS_PER_BOARD)) {
+  const rejectionReasons: string[] = [];
+  for (const [index, raw] of rows.slice(0, MAX_POSTINGS_PER_BOARD).entries()) {
     const row = rec(raw);
-    if (!row) { rejected++; continue; }
+    if (!row) { rejected++; rejectionReasons.push(`row ${index + 1}: invalid object`); continue; }
     const item = extract(config, row);
-    if (!item) { rejected++; continue; }
+    if (!item) { rejected++; rejectionReasons.push(`row ${index + 1}: missing required ATS field`); continue; }
     const age = now.getTime() - item.postedAt.getTime();
     const remote = item.remote || workplace(item.workplaceType, item.remote) === "REMOTE" || /remote/i.test(item.location);
     const countryOk = explicitCountryMatches(item.explicitCountry, config.country) && locationCountryMatches(item.location, config.country);
-    if (!item.listed || !countryOk || age < -86_400_000 || age > MAX_JOB_AGE_DAYS * 86_400_000 ||
-        (!remote && !item.location.trim()) || item.description.length < MIN_DESCRIPTION_CHARS) {
-      rejected++; continue;
+    const reasons = [
+      !item.listed ? "not publicly listed" : null,
+      !countryOk ? "country mismatch" : null,
+      age < -86_400_000 || age > MAX_JOB_AGE_DAYS * 86_400_000 ? "posting outside freshness window" : null,
+      !remote && !item.location.trim() ? "missing location" : null,
+      item.description.length < MIN_DESCRIPTION_CHARS ? "description too short" : null,
+    ].filter((reason): reason is string => Boolean(reason));
+    if (reasons.length) {
+      rejected++;
+      rejectionReasons.push(`row ${index + 1}: ${reasons.join(", ")}`);
+      continue;
     }
     const parts = item.location.split(",").map((part) => part.trim()).filter(Boolean);
     while (parts.length && COUNTRIES[config.country].aliases.includes(parts[parts.length - 1].toLowerCase())) parts.pop();
@@ -206,6 +215,6 @@ export function parsePublicAtsResponse(config: PublicAtsBoard, payload: unknown,
     });
   }
   if (rows.length > MAX_POSTINGS_PER_BOARD) rejected += rows.length - MAX_POSTINGS_PER_BOARD;
-  return { jobs, fetched: rows.length, rejected, errors: [] };
+  return { jobs, fetched: rows.length, rejected, errors: rejectionReasons.slice(0, 10) };
 }
 export function publicAtsCurrency(country: PublicAtsCountry): string { return COUNTRIES[country].currency; }
