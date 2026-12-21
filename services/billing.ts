@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { audit } from "@/lib/audit";
-import { getStripe } from "@/lib/payments";
+import { getStripe, paymentsConfigured } from "@/lib/payments";
 import { brand } from "@/config/brand";
 import { getEmployerMarketPricing } from "@/lib/employer-pricing";
 
@@ -21,7 +21,7 @@ async function startPayment(input: {
   metadata: Record<string, string>;
 }) {
   const stripe = getStripe();
-  if (!stripe || !process.env.STRIPE_WEBHOOK_SECRET) {
+  if (!stripe || !paymentsConfigured()) {
     throw new AppError(503, "payments_not_configured", "Secure online payments are not configured yet. No payment has been taken.");
   }
   if (!Number.isSafeInteger(input.amount) || input.amount <= 0 || !/^[A-Z]{3}$/.test(input.currency)) {
@@ -236,7 +236,7 @@ export async function requestRecruiterSubscription(userId: string) {
     if (!session.url) throw new AppError(502, "checkout_unavailable", "Stripe did not return a subscription checkout URL.");
     await db.subscription.update({
       where: { id: local.id },
-      data: { stripeSessionId: session.id, status: "incomplete" },
+      data: { stripeSessionId: session.id },
     });
     await audit(userId, "billing.recruiter_checkout_created", "Subscription", local.id, { currency: pricing.currency, amount: pricing.RECRUITER_MONTHLY });
     return { configured: true as const, url: session.url, subscriptionId: local.id };
