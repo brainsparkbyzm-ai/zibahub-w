@@ -160,7 +160,7 @@ export async function requestRecruiterSubscription(userId: string) {
   }
 
   const stripe = getStripe();
-  if (!stripe || !process.env.STRIPE_WEBHOOK_SECRET) {
+  if (!stripe || !paymentsConfigured()) {
     throw new AppError(503, "payments_not_configured", "Secure online payments are not configured yet. No subscription has been started.");
   }
 
@@ -249,7 +249,7 @@ export async function requestRecruiterSubscription(userId: string) {
 export async function createRecruiterPortalSession(userId: string) {
   await requireVerifiedEmployer(userId);
   const stripe = getStripe();
-  if (!stripe) throw new AppError(503, "payments_not_configured", "Stripe billing is not configured.");
+  if (!stripe || !paymentsConfigured()) throw new AppError(503, "payments_not_configured", "Stripe billing is not activated yet.");
   const subscription = await db.subscription.findFirst({
     where: {
       userId,
