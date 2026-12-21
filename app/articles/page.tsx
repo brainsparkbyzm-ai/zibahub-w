@@ -4,11 +4,20 @@ import { load } from "@/lib/safe";
 import { formatDate } from "@/lib/format";
 import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
+import { hasPublishedArticleHub } from "@/lib/site-indexability";
 
-export const metadata = pageMeta({ title: "Skilled Trades Articles & Career Insights",
+export async function generateMetadata() {
+  const metadata = pageMeta({ title: "Skilled Trades Articles & Career Insights",
   description: "Read original skilled-trade career and employer insights, researched for apprentices, technicians and hiring teams. Sponsored stories are labelled.",
   path: "/articles",
 });
+  const publishedCount = await db.article.count({
+    where: { status: "PUBLISHED", isSeed: false },
+  }).catch(() => 0);
+  return hasPublishedArticleHub(publishedCount)
+    ? metadata
+    : { ...metadata, robots: { index: false, follow: true } };
+}
 
 export default async function ArticlesPage() {
   const result = await load(() => db.article.findMany({
