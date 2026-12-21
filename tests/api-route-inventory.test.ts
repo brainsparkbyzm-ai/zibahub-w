@@ -147,7 +147,7 @@ const PUBLIC_ROUTE_CONTROLS: Record<string, RegExp[]> = {
   "auth/logout/route.ts": [/readBody\(request\)/, /logoutUser\(/],
   "auth/register/route.ts": [/registerUser\(/],
   "auth/reset/route.ts": [/rateLimit\(/, /resetPassword\(/],
-  "guest-posts/route.ts": [/rateLimit\(/, /guestPostSchema\.safeParse/],
+  "guest-posts/route.ts": [/rateLimit\(/, /guestPostSchema\.safeParse/, /requestSponsoredGuestPost\(/, /paymentsConfigured\(\)/],
   "health/route.ts": [/SELECT 1/, /Cache-Control/],
   "jobs/[slug]/report/route.ts": [/rateLimit\(/, /reportSchema\.safeParse/],
   "jobs/route.ts": [/rateLimit\(/, /FILTER_KEYS/],
@@ -213,4 +213,11 @@ test("employer course submission requires verification, moderation, and abuse pr
   assert.match(route, /courseSchema\.safeParse/);
   assert.match(route, /status:\s*"PENDING"/);
   assert.match(route, /protocol\s*!==\s*"https:"/);
+});
+
+
+test("unpaid sponsored guest posts cannot be approved or published through the admin API", () => {
+  const adminRoute = readFileSync(join(process.cwd(), "app", "api", "admin", "route.ts"), "utf8");
+  assert.match(adminRoute, /sponsored_payment_required/);
+  assert.match(adminRoute, /guestPost\.sponsoredPaidAt/);
 });
