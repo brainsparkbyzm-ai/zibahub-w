@@ -43,10 +43,18 @@ const COUNTRY_ALIASES: Record<string, string> = {
   NZ: "New Zealand",
 };
 
-export function getEmployerMarketPricing(country?: string | null): EmployerMarketPricing {
+export function resolveEmployerMarket(country?: string | null): string | null {
   const raw = typeof country === "string" ? country.trim() : "";
   const normalized = COUNTRY_ALIASES[raw.toUpperCase()] || raw;
-  const market = Object.keys(MARKET_PRICES).find((name) => name.toLowerCase() === normalized.toLowerCase()) || "";
-  const selected = MARKET_PRICES[market] || MARKET_PRICES["United States"];
+  return Object.keys(MARKET_PRICES).find((name) => name.toLowerCase() === normalized.toLowerCase()) || null;
+}
+
+export function isSupportedEmployerMarket(country?: string | null): boolean {
+  return resolveEmployerMarket(country) !== null;
+}
+
+export function getEmployerMarketPricing(country?: string | null): EmployerMarketPricing {
+  const market = resolveEmployerMarket(country);
+  const selected = MARKET_PRICES[market || "United States"];
   return { country: market || "United States", ...selected };
 }
