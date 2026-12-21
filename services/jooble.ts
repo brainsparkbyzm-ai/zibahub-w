@@ -5,7 +5,7 @@ import { uniqueSlug } from "@/lib/format";
 import { readBoundedJson } from "@/lib/bounded-response";
 import { parseImportedSalary } from "@/lib/salary";
 import { jobFingerprint } from "@/lib/job-fingerprint";
-import { isLikelyServiceRequestTitle, normalizeEmployerName } from "@/lib/job-quality";
+import { hasMinimumImportedJobDescription, isLikelyServiceRequestTitle, normalizeEmployerName } from "@/lib/job-quality";
 
 const TRADES = [
   { slug: "electrician", keyword: "electrician" },
@@ -284,7 +284,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
         }
 
         const description = cleanText(typeof item.snippet === "string" ? item.snippet.slice(0, 12000) : "");
-        if (!description) {
+        if (!hasMinimumImportedJobDescription(description)) {
           skipped++;
           continue;
         }

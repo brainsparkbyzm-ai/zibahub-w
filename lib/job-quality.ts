@@ -23,3 +23,10 @@ export function normalizeEmployerName(value: unknown): string | null {
   }
   return normalized;
 }
+
+/** A provider snippet must contain enough detail to be useful to candidates. */
+export const MIN_IMPORTED_JOB_DESCRIPTION_CHARS = 80;
+
+export function hasMinimumImportedJobDescription(value: string): boolean {
+  return value.trim().length >= MIN_IMPORTED_JOB_DESCRIPTION_CHARS;
+}
