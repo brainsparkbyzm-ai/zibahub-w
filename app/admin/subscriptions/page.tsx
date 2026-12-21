@@ -1,6 +1,5 @@
 import { db } from "@/lib/db";
 import { money, titleCaseEnum } from "@/lib/format";
-import { getEmployerMarketPricing } from "@/lib/employer-pricing";
 
 export default async function AdminSubscriptionsPage() {
   const subscriptions = await db.subscription.findMany({
@@ -18,9 +17,10 @@ export default async function AdminSubscriptionsPage() {
   });
   const mrrTotals = new Map<string, number>();
   for (const subscription of active.filter((item) => item.plan === "RECRUITER_MONTHLY")) {
-    const currencyPrice = getEmployerMarketPricing(subscription.user.company?.country);
-    mrrTotals.set(currencyPrice.currency, (mrrTotals.get(currencyPrice.currency) || 0) + currencyPrice.RECRUITER_MONTHLY);
+    if (subscription.amountCents == null || !subscription.currency) continue;
+    mrrTotals.set(subscription.currency, (mrrTotals.get(subscription.currency) || 0) + subscription.amountCents);
   }
+  const activeWithoutPriceSnapshot = active.filter((item) => item.plan === "RECRUITER_MONTHLY" && (item.amountCents == null || !item.currency)).length;
 
   return (
     <div>
@@ -35,13 +35,14 @@ export default async function AdminSubscriptionsPage() {
       <h2 style={{ marginTop: 24 }}>Active monthly recruiter run-rate</h2>
       <p className="muted">Indicative subscription MRR based on current local plan prices, excluding failed or inactive subscriptions and before tax/refunds.</p>
       <div className="list">
-        {mrrTotals.size === 0 ? <p>No active paid recruiter memberships.</p> : [...mrrTotals.entries()].sort(([a],[b]) => a.localeCompare(b)).map(([currency, amount]) => (
+        {mrrTotals.size === 0 ? <p>No active paid recruiter memberships with a confirmed price snapshot.</p> : [...mrrTotals.entries()].sort(([a],[b]) => a.localeCompare(b)).map(([currency, amount]) => (
           <article key={currency} className="card">
             <strong>{money(amount, currency)} / month</strong>
             <span className="muted"> · Active recruiter membership run-rate · {currency}</span>
           </article>
         ))}
       </div>
+      {activeWithoutPriceSnapshot > 0 ? <p className="notice">{activeWithoutPriceSnapshot} active legacy subscription(s) do not have a saved price snapshot and are excluded from the run-rate total.</p> : null}
 
       <h2 style={{ marginTop: 24 }}>Successful payments by product and currency</h2>
       <div className="list">
