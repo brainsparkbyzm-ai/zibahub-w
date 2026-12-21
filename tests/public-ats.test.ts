@@ -22,10 +22,11 @@ test("rejects unapproved or invalid board configuration", () => {
   const result = parsePublicAtsBoardConfig(JSON.stringify([
     { provider: "unknown", board: "x", company: "Example Ltd", country: "Canada", rightsReference },
     { provider: "greenhouse", board: "sample", company: "Example Ltd", country: "Canada" },
+    { provider: "greenhouse", board: "other", company: "Example Ltd", country: "Canada", rightsReference, region: "eu" },
     { provider: "ashby", board: "sample", company: "Example Ltd", country: "Pakistan", rightsReference },
   ]));
   assert.equal(result.boards.length, 0);
-  assert.equal(result.errors.length, 3);
+  assert.equal(result.errors.length, 4);
 });
 
 test("parses fresh Greenhouse jobs with secure employer application destination", () => {
@@ -41,6 +42,16 @@ test("parses fresh Greenhouse jobs with secure employer application destination"
   assert.equal(result.jobs[0].region, "ON");
   assert.equal(result.jobs[0].employmentType, "APPRENTICESHIP");
   assert.equal(result.jobs[0].applyUrl, result.jobs[0].sourceUrl);
+});
+
+test("rejects Greenhouse prospect posts that are not genuine vacancies", () => {
+  const result = parsePublicAtsResponse(board, { jobs: [{
+    id: 102, internal_job_id: null, title: "General Application", updated_at: "2026-12-20T10:00:00Z",
+    absolute_url: "https://boards.greenhouse.io/sample-electric/jobs/102",
+    location: { name: "Toronto, ON" }, content: description,
+  }] }, now);
+  assert.equal(result.jobs.length, 0);
+  assert.equal(result.rejected, 1);
 });
 
 test("parses public Lever postings and uses the direct application URL", () => {

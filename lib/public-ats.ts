@@ -118,7 +118,7 @@ export function parsePublicAtsBoardConfig(value: string | undefined): ParsedPubl
       errors.push(`Board ${index + 1}: provider must be greenhouse, lever or ashby.`); continue;
     }
     if (!/^[a-z0-9][a-z0-9_.-]{0,99}$/i.test(board) || company.length < 2 || !COUNTRY_NAMES.includes(country) ||
-        !rightsReference || (region !== undefined && region !== "global" && region !== "eu")) {
+        !rightsReference || (region !== undefined && (provider !== "lever" || (region !== "global" && region !== "eu")))) {
       errors.push(`Board ${index + 1}: board, company, supported country and HTTPS rightsReference are required.`); continue;
     }
     const key = `${provider}:${board.toLowerCase()}:${country}`;

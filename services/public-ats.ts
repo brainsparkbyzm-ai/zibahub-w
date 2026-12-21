@@ -12,7 +12,7 @@ import { AppError } from "@/lib/errors";
 import { parsePublicAtsBoardConfig, parsePublicAtsResponse, publicAtsCurrency, type PublicAtsBoard, type PublicAtsJob } from "@/lib/public-ats";
 
 const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
-const MAX_BOARDS_PER_RUN = 40;
+const MAX_BOARDS_PER_RUN = 20;
 const MAX_IMPORTS_PER_RUN = 1_500;
 const RUN_BUDGET_MS = 240_000;
 const FETCH_CONCURRENCY = 4;

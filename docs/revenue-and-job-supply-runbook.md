@@ -126,6 +126,6 @@ Set the Vercel Production environment variable `PUBLIC_ATS_JOB_BOARDS` to a JSON
 ]
 ```
 
-The cron at `/api/cron/public-ats` runs daily at 17:30 UTC (22:30 Pakistan time). It uses the same 32-byte `CRON_SECRET` authorization requirement as other scheduled imports. GET runs the scheduled import; POST defaults to dry-run. Use `?dryRun=true` for a non-mutating scheduled-run preview. The importer caps each run at 40 boards and 1,500 matched listings, validates country, listed status, posting freshness (45 days), complete job description and HTTPS employer application URLs, and deduplicates by source URL and job fingerprint. It only retains explicit trade/industry-title matches.
+The cron at `/api/cron/public-ats` runs daily at 17:30 UTC (22:30 Pakistan time). It uses the same 32-byte `CRON_SECRET` authorization requirement as other scheduled imports. GET runs the scheduled import; POST defaults to dry-run. Use `?dryRun=true` for a non-mutating scheduled-run preview. The importer caps each run at 20 boards and 1,500 matched listings, validates country, listed status, posting freshness (45 days), complete job description and HTTPS employer application URLs, and deduplicates by source URL and job fingerprint. It only retains explicit trade/industry-title matches.
 
 This adds a provider option, not guaranteed inventory. The owner must curate authorised board slugs and written permission references. No employer board is active until the environment variable is populated with verified consent.
