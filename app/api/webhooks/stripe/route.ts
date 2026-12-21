@@ -12,7 +12,8 @@ async function syncRecruiterSubscription(
 ) {
   // Always retrieve the owning Stripe subscription so duplicate or late events
   // cannot overwrite the latest billing state with stale event payload data.
-  const remote = await stripe.subscriptions.retrieve(stripeSubscriptionId);
+  const retrieved = await stripe.subscriptions.retrieve(stripeSubscriptionId);
+  const remote = retrieved.data;
   const localId = localSubscriptionId || remote.metadata.subscriptionId;
   if (!localId || remote.metadata.plan !== "RECRUITER_MONTHLY") return false;
 
