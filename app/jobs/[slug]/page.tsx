@@ -99,7 +99,7 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
   const relatedResult = tradeSlug ? await load(() => listRelatedJobs(tradeSlug, job.slug)) : null;
   const relatedJobs = relatedResult?.ok ? relatedResult.data : [];
   await recordJobView(job.id).catch(() => undefined);
-  const schema = job.isSeed || !isJobPostingSchemaEligible(job) ? null : {
+  const schema = job.isSeed || job.source === "JOBIBA" || !isJobPostingSchemaEligible(job) ? null : {
     "@context": "https://schema.org",
     "@type": "JobPosting",
     title: job.title,
