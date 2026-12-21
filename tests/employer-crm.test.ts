@@ -23,6 +23,8 @@ test("builds a contextual, human-review draft from verified public evidence", ()
   assert.match(draft.body, /Electrical installation/);
   assert.match(draft.body, /https:\/\/northside\.example\/careers\/electrician/);
   assert.match(draft.body, /no obligation/i);
+  assert.match(draft.body, /postal address/i);
+  assert.match(draft.body, /No thanks/i);
   assert.doesNotMatch(draft.body, /guaranteed applicants|guaranteed hires/i);
 });
 
