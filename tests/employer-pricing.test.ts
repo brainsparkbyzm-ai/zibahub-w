@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { employerMarketCountries, getEmployerMarketPricing } from "../lib/employer-pricing";
+import { companySchema } from "../validation/content";
 
 test("country-specific employer prices cover all seven primary markets", () => {
   assert.deepEqual(employerMarketCountries, [
@@ -49,4 +50,16 @@ test("ISO country aliases select the correct local currency", () => {
 test("unknown and missing country values use the documented US fallback", () => {
   assert.equal(getEmployerMarketPricing("Japan").currency, "USD");
   assert.equal(getEmployerMarketPricing(null).country, "United States");
+});
+
+
+test("employer company profiles require an explicit supported core market", () => {
+  const base = {
+    name: "Northline Electrical Ltd",
+    website: "https://northline.example",
+  };
+  assert.equal(companySchema.safeParse({ ...base, country: "Canada" }).success, true);
+  assert.equal(companySchema.safeParse({ ...base, country: "New Zealand" }).success, true);
+  assert.equal(companySchema.safeParse({ ...base, country: "Japan" }).success, false);
+  assert.equal(companySchema.safeParse(base).success, false);
 });
