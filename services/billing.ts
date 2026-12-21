@@ -300,7 +300,13 @@ export async function requestRecruiterSubscription(userId: string) {
     if (existingSession.status === "open" && existingSession.url) {
       return { configured: true as const, url: existingSession.url, subscriptionId: local.id };
     }
-    await db.subscription.update({ where: { id: local.id }, data: { status: "canceled" } });
+    if (existingSession.status === "complete") {
+      throw new AppError(409, "subscription_confirmation_pending", "Stripe has completed checkout. Your membership is awaiting webhook confirmation; refresh this page before starting another subscription.");
+    }
+    if (existingSession.status !== "expired") {
+      throw new AppError(409, "subscription_session_state", "Your previous checkout session is being reconciled. Please refresh billing before retrying.");
+    }
+    await db.subscription.update({ where: { id: local.id }, data: { status: "incomplete_expired" } });
     local = null;
   }
 
