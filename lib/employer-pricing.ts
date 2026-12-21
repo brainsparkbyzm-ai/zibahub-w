@@ -21,7 +21,15 @@ const MARKET_PRICES: Record<string, Omit<EmployerMarketPricing, "country">> = {
   "New Zealand": { currency: "NZD", COMPANY: 6500, FEATURED: 9500, PREMIUM: 13900, RECRUITER_MONTHLY: 12900, TRAINING_PROMOTION: 6500, SPONSORED_PLACEMENT: 8500 },
 };
 
-export const employerMarketCountries = Object.keys(MARKET_PRICES);
+export const employerMarketCountries = [
+  "United States",
+  "Canada",
+  "United Kingdom",
+  "Germany",
+  "France",
+  "Australia",
+  "New Zealand",
+] as const;
 
 const COUNTRY_ALIASES: Record<string, string> = {
   US: "United States",
