@@ -237,7 +237,7 @@ export async function importJobibaJobs(options: { dryRun?: boolean } = {}) {
             continue;
           }
           marketValidIds.add(mapped.externalId);
-          if (candidates.length >= MAX_IMPORT_PER_MARKET || candidates.length - marketCandidateStart >= MAX_IMPORT_PER_MARKET) {
+          if (candidates.length - marketCandidateStart >= MAX_IMPORT_PER_MARKET) {
             skipped++;
             continue;
           }
