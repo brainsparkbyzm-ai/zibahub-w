@@ -210,6 +210,7 @@ export async function requestSponsoredGuestPost(userId: string, guestPostId: str
   if (!company || company.status !== "PUBLISHED") {
     throw new AppError(403, "company_not_published", "Publish your company profile before purchasing sponsored editorial placement.");
   }
+  requireSupportedBillingMarket(company.country, "sponsored editorial placement");
   const post = await db.guestPost.findFirst({
     where: {
       id: guestPostId,
