@@ -109,12 +109,14 @@ export async function POST(request: Request) {
   const companyId = session.metadata?.companyId;
   const jobId = session.metadata?.jobId;
   const courseId = session.metadata?.courseId;
+  const guestPostId = session.metadata?.guestPostId;
   const tier = session.metadata?.tier;
   const isCompanyListing = purchaseType === "company_listing" && Boolean(companyId);
   const isCompanyPromotion = purchaseType === "company_featured" && Boolean(companyId);
   const isCoursePromotion = purchaseType === "course_featured" && Boolean(companyId) && Boolean(courseId);
+  const isSponsoredGuestPost = purchaseType === "sponsored_guest_post" && Boolean(companyId) && Boolean(guestPostId);
   const isJobUpgrade = purchaseType === "job_upgrade" && Boolean(jobId) && (tier === "FEATURED" || tier === "PREMIUM");
-  if (!paymentId || (!isCompanyListing && !isCompanyPromotion && !isCoursePromotion && !isJobUpgrade)) return Response.json({ ok: true, ignored: true });
+  if (!paymentId || (!isCompanyListing && !isCompanyPromotion && !isCoursePromotion && !isSponsoredGuestPost && !isJobUpgrade)) return Response.json({ ok: true, ignored: true });
 
   const payment = await db.payment.findUnique({ where: { id: paymentId } });
   if (!payment) return Response.json({ ok: false, error: { message: "Payment record not found." } }, { status: 503 });
@@ -124,8 +126,16 @@ export async function POST(request: Request) {
       ? "company_featured"
       : isCoursePromotion
         ? "course_featured"
-        : `job_${tier!.toLowerCase()}`;
-  const expectedReference = isCompanyListing || isCompanyPromotion ? companyId : isCoursePromotion ? courseId : jobId;
+        : isSponsoredGuestPost
+          ? "sponsored_guest_post"
+          : `job_${tier!.toLowerCase()}`;
+  const expectedReference = isCompanyListing || isCompanyPromotion
+    ? companyId
+    : isCoursePromotion
+      ? courseId
+      : isSponsoredGuestPost
+        ? guestPostId
+        : jobId;
   if (!payment.stripeSessionId) return Response.json({ ok: false, error: { message: "Checkout session is still being recorded." } }, { status: 503 });
   if (
     payment.stripeSessionId !== session.id ||
@@ -185,6 +195,18 @@ export async function POST(request: Request) {
         where: { id: courseId! },
         data: { featuredUntil: extendPlacementWindow(course.featuredUntil) },
       });
+    } else if (isSponsoredGuestPost) {
+      const updatedPost = await tx.guestPost.updateMany({
+        where: {
+          id: guestPostId!,
+          submitterId: payment.userId,
+          sponsored: true,
+          sponsoredPaidAt: null,
+          status: { in: ["SUBMITTED", "UNDER_REVIEW"] },
+        },
+        data: { sponsoredPaidAt: new Date() },
+      });
+      if (updatedPost.count !== 1) throw new Error("Paid sponsored guest post could not be linked to the submitting employer.");
     } else {
       const updatedJob = await tx.job.updateMany({
         where: { id: jobId!, status: "ACTIVE", company: { ownerId: payment.userId, status: "PUBLISHED" } },
@@ -206,5 +228,5 @@ export async function POST(request: Request) {
     referenceId: expectedReference,
     ...(tier ? { tier } : {}),
   });
-  return Response.json({ ok: true, published: isCompanyListing || isCompanyPromotion || isCoursePromotion || isJobUpgrade });
+  return Response.json({ ok: true, published: isCompanyListing || isCompanyPromotion || isCoursePromotion || isSponsoredGuestPost || isJobUpgrade });
 }
