@@ -3,6 +3,7 @@ import { AppError } from "@/lib/errors";
 import { audit } from "@/lib/audit";
 import { getJobPricing, getStripe } from "@/lib/payments";
 import { brand } from "@/config/brand";
+import { getEmployerMarketPricing } from "@/lib/employer-pricing";
 
 async function requireVerifiedEmployer(userId: string) {
   const user = await db.user.findUnique({ where: { id: userId }, select: { role: true, emailVerifiedAt: true } });
@@ -73,11 +74,11 @@ export async function requestCompanyListing(userId: string) {
   if (!company) throw new AppError(400, "company_required", "Complete your company profile before checkout.");
   if (company.status === "PUBLISHED") throw new AppError(409, "company_already_listed", "Your company listing is already active.");
   if (company.status === "REJECTED" || company.status === "ARCHIVED") throw new AppError(403, "company_inactive", "This company profile cannot be listed. Contact support.");
-  const pricing = await getJobPricing();
+  const pricing = getEmployerMarketPricing(company.country);
   return startPayment({
     userId,
     amount: pricing.COMPANY,
-    currency: pricing.currency.trim().toUpperCase(),
+    currency: pricing.currency,
     purpose: "company_listing",
     referenceId: company.id,
     productName: "ZibaHub company listing",
@@ -91,11 +92,11 @@ export async function requestJobUpgrade(userId: string, jobId: string, tier: "FE
     where: { id: jobId, company: { ownerId: userId, status: "PUBLISHED" }, status: "ACTIVE" },
   });
   if (!job) throw new AppError(404, "not_found", "Choose one of your published jobs to promote.");
-  const pricing = await getJobPricing();
+  const pricing = getEmployerMarketPricing(job.country);
   return startPayment({
     userId,
     amount: pricing[tier],
-    currency: pricing.currency.trim().toUpperCase(),
+    currency: pricing.currency,
     purpose: `job_${tier.toLowerCase()}`,
     referenceId: job.id,
     productName: `ZibaHub ${tier} job promotion`,
