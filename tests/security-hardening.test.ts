@@ -158,7 +158,7 @@ test("public write schemas strip client-controlled privilege and ownership field
 
   const company = companySchema.parse({
     name: "Example Company",
-    country: "Canada",
+    country: "United States",
     ownerId: "another-owner",
     status: "PUBLISHED",
     isSeed: true,
