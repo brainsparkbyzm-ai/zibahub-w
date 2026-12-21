@@ -36,7 +36,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       : parsed.data.optOut === false || (explicitlyChangesStage && existing.optOut)
         ? false
         : existing.optOut;
-    const status = optOut ? "SUPPRESSED" : (parsed.data.status === "SUPPRESSED" ? "RESEARCHED" : parsed.data.status);
+    const reactivating = existing.optOut && !optOut;
+    const status = optOut ? "SUPPRESSED" : (reactivating && !parsed.data.status ? "RESEARCHED" : (parsed.data.status === "SUPPRESSED" ? "RESEARCHED" : parsed.data.status));
     const lead = await db.employerLead.update({
       where: { id },
       data: {
