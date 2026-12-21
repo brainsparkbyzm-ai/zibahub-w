@@ -12,6 +12,7 @@ export async function reconcileAggregatedJobFeed(now = new Date()) {
   const stale = await db.job.updateMany({
     where: {
       source: { in: [...AGGREGATED_SOURCES] },
+      companyId: null,
       isSeed: false,
       status: "ACTIVE",
       expiresAt: { lte: now },
@@ -22,6 +23,7 @@ export async function reconcileAggregatedJobFeed(now = new Date()) {
   const ambiguousSalary = await db.job.updateMany({
     where: {
       source: { in: [...AGGREGATED_SOURCES] },
+      companyId: null,
       isSeed: false,
       status: "ACTIVE",
       salaryType: "UNSPECIFIED",
@@ -36,6 +38,7 @@ export async function reconcileAggregatedJobFeed(now = new Date()) {
   const activeJobs = await db.job.findMany({
     where: {
       source: { in: [...AGGREGATED_SOURCES] },
+      companyId: null,
       isSeed: false,
       status: "ACTIVE",
       OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
@@ -73,6 +76,7 @@ export async function reconcileAggregatedJobFeed(now = new Date()) {
       where: {
         id: { in: ids },
         source: { in: [...AGGREGATED_SOURCES] },
+        companyId: null,
         isSeed: false,
         status: "ACTIVE",
         // Recheck relationships at write time to protect candidate activity
