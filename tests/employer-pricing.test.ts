@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { employerMarketCountries, getEmployerMarketPricing } from "../lib/employer-pricing";
+import { employerMarketCountries, getEmployerMarketPricing, isSupportedEmployerMarket } from "../lib/employer-pricing";
 import { companySchema } from "../validation/content";
 
 test("country-specific employer prices cover all seven primary markets", () => {
@@ -62,4 +62,16 @@ test("employer company profiles require an explicit supported core market", () =
   assert.equal(companySchema.safeParse({ ...base, country: "New Zealand" }).success, true);
   assert.equal(companySchema.safeParse({ ...base, country: "Japan" }).success, false);
   assert.equal(companySchema.safeParse(base).success, false);
+});
+
+
+test("only the seven priced markets can initiate paid checkout", () => {
+  for (const country of employerMarketCountries) {
+    assert.equal(isSupportedEmployerMarket(country), true);
+  }
+  assert.equal(isSupportedEmployerMarket("US"), true);
+  assert.equal(isSupportedEmployerMarket("UK"), true);
+  assert.equal(isSupportedEmployerMarket(null), false);
+  assert.equal(isSupportedEmployerMarket("Ireland"), false);
+  assert.equal(isSupportedEmployerMarket("Japan"), false);
 });
