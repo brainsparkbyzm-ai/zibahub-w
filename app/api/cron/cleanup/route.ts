@@ -8,7 +8,7 @@ export async function GET(request: Request) {
 
     const now = new Date();
     const tokenRetentionCutoff = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-    const [rateBuckets, sessions, resetTokens, verificationTokens, expiredJobs, expiredCompanyPlacements, expiredCoursePlacements] = await Promise.all([
+    const [expiredJobs, expiredCompanyPlacements, expiredCoursePlacements, rateBuckets, sessions, resetTokens, verificationTokens] = await Promise.all([
       db.job.updateMany({
         where: {
           status: "ACTIVE",
