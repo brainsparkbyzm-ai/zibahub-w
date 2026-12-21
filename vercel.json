@@ -56,6 +56,10 @@
     {
       "path": "/api/cron/yubhub/batch-9",
       "schedule": "0 19 * * *"
+    },
+    {
+      "path": "/api/cron/jobiba",
+      "schedule": "0 23 * * *"
     }
   ]
 }
