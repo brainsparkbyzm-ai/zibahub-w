@@ -362,13 +362,13 @@ export default async function AdminSection({ params }: { params: Promise<{ secti
             {posts.map((row) => (
               <article key={row.id} className="card">
                 <strong>{row.title}</strong>
-                <p>{row.companyName} | {titleCaseEnum(row.status)} | {row.sponsored ? "Sponsored" : "Editorial"}</p>
+                <p>{row.companyName} | {titleCaseEnum(row.status)} | {row.sponsored ? (row.sponsoredPaidAt ? `Sponsored · paid ${formatDate(row.sponsoredPaidAt)}` : "Sponsored · UNPAID — do not publish") : "Editorial"}</p>
                 <p>Contact: {row.contactName} | <a href={`mailto:${row.contactEmail}`}>{row.contactEmail}</a></p>
                 {row.website ? <p>Website: <a href={row.website} target="_blank" rel="noreferrer">{row.website}</a></p> : null}
                 <p>Requested date: {formatDate(row.requestedDate)}</p>
                 {row.reviewNote ? <p>Review note: {row.reviewNote}</p> : null}
                 <p>{row.content.slice(0, 240)}</p>
-                <AdminActions id={row.id} entity="guest" statuses={["SUBMITTED", "UNDER_REVIEW", "APPROVED", "REJECTED", "PUBLISHED"]} />
+                <AdminActions id={row.id} entity="guest" statuses={row.sponsored && !row.sponsoredPaidAt ? ["SUBMITTED", "UNDER_REVIEW", "REJECTED"] : ["SUBMITTED", "UNDER_REVIEW", "APPROVED", "REJECTED", "PUBLISHED"]} />
               </article>
             ))}
           </div>
