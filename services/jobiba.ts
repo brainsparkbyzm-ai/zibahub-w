@@ -8,8 +8,8 @@ import { JOBIBA_MARKETS, mapJobibaJob, type JobibaJob, type JobibaMappedJob, typ
 
 const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
 const MAX_PAGES_PER_MARKET = 15;
-const MAX_IMPORT_PER_MARKET = 5_000;
-const MAX_IMPORT_PER_RUN = 20_000;
+const MAX_IMPORT_PER_MARKET = 2_500;
+const MAX_IMPORT_PER_RUN = 17_500;
 const MAX_IMPORT_CONCURRENCY = 8;
 const RUN_BUDGET_MS = 240_000;
 const MIN_FEED_INTERVAL_MS = 60 * 60 * 1000;
