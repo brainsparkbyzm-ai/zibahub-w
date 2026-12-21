@@ -169,7 +169,7 @@ test("public write schemas strip client-controlled privilege and ownership field
 
   assert.equal(profileSchema.safeParse({ name: "Candidate", resumeUrl: "ftp://files.example.test/resume.pdf" }).success, false);
   assert.equal(profileSchema.safeParse({ name: "Candidate", resumeUrl: "https://files.example.test/resume.pdf" }).success, true);
-  assert.equal(companySchema.safeParse({ name: "Example Company", country: "Canada", website: "ftp://company.example.test" }).success, false);
+  assert.equal(companySchema.safeParse({ name: "Example Company", country: "United States", website: "ftp://company.example.test" }).success, false);
   assert.equal(companySchema.safeParse({ name: "Example Company", country: "Canada", website: "https://company.example.test" }).success, true);
 
   const guestPost = {
