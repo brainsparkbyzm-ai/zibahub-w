@@ -37,5 +37,11 @@ export function getStripe() {
 }
 
 export function paymentsConfigured() {
-  return Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET);
+  // The connected live Stripe account is not considered charge-ready until the
+  // account owner finishes Stripe onboarding and explicitly enables this gate.
+  return Boolean(
+    process.env.STRIPE_SECRET_KEY &&
+    process.env.STRIPE_WEBHOOK_SECRET &&
+    process.env.STRIPE_LIVE_CHARGES_ENABLED === "true"
+  );
 }
