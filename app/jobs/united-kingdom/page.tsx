@@ -1,1 +1,1 @@
-export { default, metadata } from "../../jobs-in-uk/page";
+export { default, generateMetadata } from "../../jobs-in-uk/page";
