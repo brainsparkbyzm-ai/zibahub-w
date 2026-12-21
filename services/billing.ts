@@ -182,7 +182,7 @@ export async function requestCoursePromotion(userId: string, courseId: string) {
   if (course.featuredUntil && course.featuredUntil > new Date()) {
     throw new AppError(409, "course_already_featured", "This course already has an active Featured placement.");
   }
-  const pricing = getEmployerMarketPricing(course.company.country || course.country);
+  const pricing = getEmployerMarketPricing(course.company?.country || course.country);
   return startPayment({
     userId,
     amount: pricing.TRAINING_PROMOTION,
