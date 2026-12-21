@@ -1,82 +1,102 @@
 import Link from "next/link";
-import { defaultPricing, getJobPricing } from "@/lib/payments";
 import { money } from "@/lib/format";
 import { pageMeta } from "@/lib/seo";
+import { employerMarketCountries, getEmployerMarketPricing } from "@/lib/employer-pricing";
 
 export const metadata = pageMeta({
-  title: "Employer Company Listing & Featured Job Pricing",
-  description: "Pay once to list your company, post standard skilled-trade jobs for free, and optionally promote jobs as Featured or Premium on ZibaHub.",
+  title: "Affordable Employer Pricing for Skilled-Trades Hiring",
+  description: "Compare ZibaHub's country-specific employer listing, job promotion and recruiter membership prices across seven skilled-trades markets.",
   path: "/pricing",
 });
 
-export default async function PricingPage() {
-  const pricing = await getJobPricing().catch(() => defaultPricing);
+export default function PricingPage() {
+  const markets = employerMarketCountries.map((country) => getEmployerMarketPricing(country));
+
   return (
     <div className="shell page">
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <p className="kicker jobs-kicker">ZibaHub · Employer plans</p>
-          <h1 className="page-title">Simple pricing for skilled-trade hiring</h1>
-          <p className="jobs-intro">One company listing fee. Standard jobs are free for listed companies. Pay only when you want extra visibility for a vacancy.</p>
+          <h1 className="page-title">Straightforward pricing for skilled-trades hiring</h1>
+          <p className="jobs-intro">Start with one company listing, promote individual vacancies when needed, or choose a monthly recruiter package. Candidate job search stays free.</p>
         </div>
       </header>
-      <section className="pricing-grid" aria-label="Employer listing options">
+
+      <section className="pricing-grid" aria-label="Employer pricing options">
         <article className="card">
           <h2>Company listing</h2>
-          <p className="page-title">{money(pricing.COMPANY, pricing.currency)}</p>
-          <p>One-time company page activation. Your company and pending standard jobs publish automatically after Stripe confirms payment.</p>
+          <p className="page-title">From US$39</p>
+          <p>One-time company activation. Publish your verified company profile and post standard jobs without a per-job fee.</p>
           <ul>
-            <li>Public company profile</li>
-            <li>Unlimited standard job posts under the active company listing</li>
-            <li>Private certificates, licences, insurance and registration uploads</li>
+            <li>Public employer profile</li>
+            <li>Standard job posts included</li>
+            <li>Private company document uploads</li>
           </ul>
           <Link className="btn btn-amber" href="/sign-up?role=EMPLOYER">List your company</Link>
         </article>
         <article className="card">
-          <h2>Standard job posts</h2>
-          <p className="page-title">{money(pricing.FREE, pricing.currency)}</p>
-          <p>Standard job listings are included once your company listing is active.</p>
+          <h2>Featured job</h2>
+          <p className="page-title">From US$59</p>
+          <p>One-time promotion for a selected active vacancy.</p>
           <ul>
-            <li>Post vacancies without a per-job fee</li>
-            <li>Include salary, role details and application route</li>
-            <li>Attach job-specific certificates and documents privately</li>
+            <li>Featured placement in job results</li>
+            <li>One selected vacancy</li>
+            <li>No recurring charge</li>
           </ul>
-          <Link className="btn btn-ghost" href="/sign-up?role=EMPLOYER">Create employer account</Link>
+          <Link className="btn btn-ghost" href="/sign-up?role=EMPLOYER">Promote a job</Link>
         </article>
         <article className="card">
-          <h2>Featured</h2>
-          <p className="page-title">{money(pricing.FEATURED, pricing.currency)}</p>
-          <p>One-time upgrade for an active vacancy to increase its search visibility.</p>
+          <h2>Premium job</h2>
+          <p className="page-title">From US$89</p>
+          <p>Highest one-time job placement tier available on ZibaHub.</p>
           <ul>
-            <li>Applied to a selected job</li>
-            <li>One-time checkout, not recurring</li>
-            <li>Moves above standard listings</li>
+            <li>Premium placement above Featured jobs</li>
+            <li>One selected vacancy</li>
+            <li>No recurring charge</li>
           </ul>
-          <Link className="btn btn-ghost" href="/sign-up?role=EMPLOYER">Feature a job</Link>
+          <Link className="btn btn-ghost" href="/sign-up?role=EMPLOYER">Choose Premium</Link>
         </article>
         <article className="card">
-          <h2>Premium</h2>
-          <p className="page-title">{money(pricing.PREMIUM, pricing.currency)}</p>
-          <p>Top-tier one-time promotion for employers who want stronger visibility.</p>
+          <h2>Recruiter membership</h2>
+          <p className="page-title">From US$79 / month</p>
+          <p>For repeat hiring teams that want a predictable monthly promotion allowance.</p>
           <ul>
-            <li>Applied to a selected job</li>
-            <li>One-time checkout, not recurring</li>
-            <li>Highest placement tier in job results</li>
+            <li>5 Featured job upgrades each billing month</li>
+            <li>Use credits on your own active vacancies</li>
+            <li>Manage or cancel through Stripe billing portal</li>
           </ul>
-          <Link className="btn btn-amber" href="/sign-up?role=EMPLOYER">Choose Premium</Link>
+          <Link className="btn btn-amber" href="/sign-up?role=EMPLOYER">Join as a recruiter</Link>
         </article>
       </section>
+
       <section className="prose">
-        <h2>How it works</h2>
+        <h2>Country-specific launch pricing</h2>
+        <p>Prices are shown in each market's local currency. They are introductory pilot rates and are deliberately below the established job-board examples we reviewed; ZibaHub does not promise a set number of applicants or hires.</p>
+        <div style={{ overflowX: "auto" }}>
+          <table>
+            <thead><tr><th>Market</th><th>Company listing</th><th>Featured</th><th>Premium</th><th>Recruiter / month</th></tr></thead>
+            <tbody>
+              {markets.map((market) => (
+                <tr key={market.country}>
+                  <th scope="row">{market.country}</th>
+                  <td>{money(market.COMPANY, market.currency)}</td>
+                  <td>{money(market.FEATURED, market.currency)}</td>
+                  <td>{money(market.PREMIUM, market.currency)}</td>
+                  <td>{money(market.RECRUITER_MONTHLY, market.currency)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <h2>How payment works</h2>
         <ol>
-          <li>Create an employer account and verify the email address.</li>
-          <li>Complete the company profile and upload optional business documents.</li>
-          <li>Pay the company listing fee through secure Stripe checkout.</li>
-          <li>Stripe confirms the payment; the company page and its valid pending jobs publish automatically.</li>
-          <li>Post standard jobs for free, then choose Featured or Premium for individual vacancies when extra reach is useful.</li>
+          <li>Create an employer account and verify your email address.</li>
+          <li>Complete your company profile and select the country where the vacancy is based.</li>
+          <li>Review the local-currency price before continuing to Stripe Checkout.</li>
+          <li>Your company listing, job upgrade or recruiter credits activate only after Stripe confirms payment through a verified webhook.</li>
         </ol>
-        <p>Prices are loaded from ZibaHub&apos;s current admin settings and may change. The amount and currency shown at checkout are the amounts submitted for payment, and all payments are confirmed by Stripe webhooks before access or visibility is granted.</p>
-        <p><Link href="/post-job">Start posting</Link> · <Link href="/for-employers">Employer information</Link> · <Link href="/employer/billing" prefetch={false}>Existing employer? Manage billing</Link></p>
+        <p>Taxes, where applicable, are shown by the payment provider if enabled for the account and transaction. Prices may change during the pilot; the final checkout amount is the amount you authorize.</p>
+        <p><Link href="/post-job">Start posting</Link> · <Link href="/for-employers">Employer information</Link> · <Link href="/employer/billing" prefetch={false}>Manage billing</Link></p>
       </section>
     </div>
   );
