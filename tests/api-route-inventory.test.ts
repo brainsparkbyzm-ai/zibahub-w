@@ -221,3 +221,10 @@ test("unpaid sponsored guest posts cannot be approved or published through the a
   assert.match(adminRoute, /sponsored_payment_required/);
   assert.match(adminRoute, /guestPost\.sponsoredPaidAt/);
 });
+
+
+test("unpaid sponsored guest posts cannot be approved or published via the admin endpoint", () => {
+  const adminRoute = readFileSync(join(process.cwd(), "app", "api", "admin", "route.ts"), "utf8");
+  assert.match(adminRoute, /sponsored_payment_required/);
+  assert.match(adminRoute, /guestPost\.sponsoredPaidAt/);
+});
