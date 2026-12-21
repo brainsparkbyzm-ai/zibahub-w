@@ -20,6 +20,7 @@ export default async function ToolsPage({ searchParams }: { searchParams: Promis
           <p className="jobs-intro">Browse equipment categories used across HVAC, electrical, plumbing, welding, construction and mechanic roles. Product details may include a brand, price indication and trade category; check the manufacturer's specifications and workplace requirements before buying.</p>
           <p className="jobs-intro">Use this directory as a comparison starting point, not a substitute for task-specific safety guidance or employer-issued equipment standards. Affiliate destinations are only available when an administrator has configured a valid link.</p>
           <p className="jobs-intro">Some merchant links may earn ZibaHub a commission if you buy through them, at no extra cost to you. See our <Link href="/affiliate-disclosure">affiliate disclosure</Link>.</p>
+          <p className="jobs-intro"><strong>As an Amazon Associate I earn from qualifying purchases.</strong></p>
         </div>
       </header>
       <div className="chips">{productCategories.map((item) => <Link className="chip" key={item} href={`/tools?category=${encodeURIComponent(item)}`}>{item}</Link>)}</div>
