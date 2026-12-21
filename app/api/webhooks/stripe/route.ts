@@ -12,8 +12,7 @@ async function syncRecruiterSubscription(
 ) {
   // Always retrieve the owning Stripe subscription so duplicate or late events
   // cannot overwrite the latest billing state with stale event payload data.
-  const retrieved = await stripe.subscriptions.retrieve(stripeSubscriptionId);
-  const remote = retrieved.data;
+  const remote = await stripe.subscriptions.retrieve(stripeSubscriptionId);
   const localId = localSubscriptionId || remote.metadata.subscriptionId;
   if (!localId || remote.metadata.plan !== "RECRUITER_MONTHLY") return false;
 
@@ -23,8 +22,13 @@ async function syncRecruiterSubscription(
   if (checkoutSessionId && existing.stripeSessionId && existing.stripeSessionId !== checkoutSessionId) return false;
 
   const customerId = typeof remote.customer === "string" ? remote.customer : remote.customer.id;
-  const currentPeriodStart = remote.current_period_start ? new Date(remote.current_period_start * 1000) : null;
-  const currentPeriodEnd = remote.current_period_end ? new Date(remote.current_period_end * 1000) : null;
+  const primaryItem = remote.items.data[0];
+  const currentPeriodStart = primaryItem?.current_period_start
+    ? new Date(primaryItem.current_period_start * 1000)
+    : null;
+  const currentPeriodEnd = primaryItem?.current_period_end
+    ? new Date(primaryItem.current_period_end * 1000)
+    : null;
   const newBillingPeriod = Boolean(
     existing.currentPeriodStart &&
     currentPeriodStart &&
