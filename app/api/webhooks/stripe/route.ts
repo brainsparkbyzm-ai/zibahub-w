@@ -4,6 +4,48 @@ import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { readTextBody } from "@/lib/http";
 
+async function syncRecruiterSubscription(
+  stripe: Stripe,
+  stripeSubscriptionId: string,
+  localSubscriptionId?: string,
+  checkoutSessionId?: string,
+) {
+  // Always retrieve the owning Stripe subscription so duplicate or late events
+  // cannot overwrite the latest billing state with stale event payload data.
+  const remote = await stripe.subscriptions.retrieve(stripeSubscriptionId);
+  const localId = localSubscriptionId || remote.metadata.subscriptionId;
+  if (!localId || remote.metadata.plan !== "RECRUITER_MONTHLY") return false;
+
+  const existing = await db.subscription.findUnique({ where: { id: localId } });
+  if (!existing || existing.plan !== "RECRUITER_MONTHLY" || existing.userId !== remote.metadata.userId) return false;
+  if (existing.stripeSubId && existing.stripeSubId !== remote.id) return false;
+  if (checkoutSessionId && existing.stripeSessionId && existing.stripeSessionId !== checkoutSessionId) return false;
+
+  const customerId = typeof remote.customer === "string" ? remote.customer : remote.customer.id;
+  const currentPeriodStart = remote.current_period_start ? new Date(remote.current_period_start * 1000) : null;
+  const currentPeriodEnd = remote.current_period_end ? new Date(remote.current_period_end * 1000) : null;
+  const newBillingPeriod = Boolean(
+    existing.currentPeriodStart &&
+    currentPeriodStart &&
+    existing.currentPeriodStart.getTime() !== currentPeriodStart.getTime()
+  );
+
+  await db.subscription.update({
+    where: { id: existing.id },
+    data: {
+      stripeSubId: remote.id,
+      stripeCustomerId: customerId,
+      stripeSessionId: checkoutSessionId || existing.stripeSessionId,
+      status: remote.status,
+      currentPeriodStart,
+      currentPeriodEnd,
+      includedFeaturedPosts: 5,
+      ...(newBillingPeriod ? { usedFeaturedPosts: 0 } : {}),
+    },
+  });
+  return true;
+}
+
 export async function POST(request: Request) {
   const stripe = getStripe();
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -17,11 +59,43 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ ok: false, error: { message: "Invalid webhook signature." } }, { status: 400 });
   }
+  if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
+    const subscription = event.data.object as Stripe.Subscription;
+    const synced = await syncRecruiterSubscription(stripe, subscription.id);
+    if (!synced) return Response.json({ ok: false, error: { message: "Subscription record is not ready for synchronization." } }, { status: 503 });
+    return Response.json({ ok: true, subscription: true });
+  }
+
+  if (event.type === "checkout.session.expired") {
+    const expired = event.data.object as Stripe.Checkout.Session;
+    if (expired.mode === "subscription" && expired.metadata?.subscriptionId) {
+      await db.subscription.updateMany({
+        where: { id: expired.metadata.subscriptionId, stripeSessionId: expired.id, status: "incomplete" },
+        data: { status: "incomplete_expired" },
+      });
+    }
+    return Response.json({ ok: true, expired: true });
+  }
+
   if (event.type !== "checkout.session.completed" && event.type !== "checkout.session.async_payment_succeeded") {
     return Response.json({ ok: true, ignored: true });
   }
 
   const session = event.data.object as Stripe.Checkout.Session;
+  if (session.mode === "subscription") {
+    const subscriptionId = typeof session.subscription === "string"
+      ? session.subscription
+      : session.subscription?.id;
+    const localSubscriptionId = session.metadata?.subscriptionId;
+    if (!subscriptionId || !localSubscriptionId) {
+      return Response.json({ ok: false, error: { message: "Subscription checkout is missing its local reference." } }, { status: 503 });
+    }
+    const synced = await syncRecruiterSubscription(stripe, subscriptionId, localSubscriptionId, session.id);
+    if (!synced) return Response.json({ ok: false, error: { message: "Subscription could not be linked to the paying employer." } }, { status: 503 });
+    await audit(null, "billing.recruiter_subscription_synced", "Subscription", localSubscriptionId, { stripeSubscriptionId: subscriptionId });
+    return Response.json({ ok: true, subscription: true });
+  }
+
   if (session.payment_status !== "paid") return Response.json({ ok: true, pending: true });
 
   const paymentId = session.metadata?.paymentId;
