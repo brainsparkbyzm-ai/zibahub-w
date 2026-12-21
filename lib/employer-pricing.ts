@@ -23,8 +23,22 @@ const MARKET_PRICES: Record<string, Omit<EmployerMarketPricing, "country">> = {
 
 export const employerMarketCountries = Object.keys(MARKET_PRICES);
 
+const COUNTRY_ALIASES: Record<string, string> = {
+  US: "United States",
+  USA: "United States",
+  CA: "Canada",
+  UK: "United Kingdom",
+  GB: "United Kingdom",
+  DE: "Germany",
+  FR: "France",
+  AU: "Australia",
+  NZ: "New Zealand",
+};
+
 export function getEmployerMarketPricing(country?: string | null): EmployerMarketPricing {
-  const normalized = typeof country === "string" ? country.trim() : "";
-  const selected = MARKET_PRICES[normalized] || MARKET_PRICES["United States"];
-  return { country: MARKET_PRICES[normalized] ? normalized : "United States", ...selected };
+  const raw = typeof country === "string" ? country.trim() : "";
+  const normalized = COUNTRY_ALIASES[raw.toUpperCase()] || raw;
+  const market = Object.keys(MARKET_PRICES).find((name) => name.toLowerCase() === normalized.toLowerCase()) || "";
+  const selected = MARKET_PRICES[market] || MARKET_PRICES["United States"];
+  return { country: market || "United States", ...selected };
 }
