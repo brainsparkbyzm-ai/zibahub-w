@@ -36,6 +36,16 @@ test("all launch prices use local currencies and positive integer minor units", 
   }
 });
 
+test("ISO country aliases select the correct local currency", () => {
+  assert.equal(getEmployerMarketPricing("US").currency, "USD");
+  assert.equal(getEmployerMarketPricing("UK").currency, "GBP");
+  assert.equal(getEmployerMarketPricing("CA").currency, "CAD");
+  assert.equal(getEmployerMarketPricing("AU").currency, "AUD");
+  assert.equal(getEmployerMarketPricing("NZ").currency, "NZD");
+  assert.equal(getEmployerMarketPricing("DE").currency, "EUR");
+  assert.equal(getEmployerMarketPricing("FR").currency, "EUR");
+});
+
 test("unknown and missing country values use the documented US fallback", () => {
   assert.equal(getEmployerMarketPricing("Japan").currency, "USD");
   assert.equal(getEmployerMarketPricing(null).country, "United States");
