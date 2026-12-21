@@ -33,7 +33,7 @@ test("parses fresh Greenhouse jobs with secure employer application destination"
   const result = parsePublicAtsResponse(board, { jobs: [{
     id: 101, internal_job_id: 101, title: "Electrician Apprentice", updated_at: "2026-12-20T10:00:00Z",
     absolute_url: "https://boards.greenhouse.io/sample-electric/jobs/101",
-    location: { name: "Toronto, ON" }, content: description,
+    location: { name: "Toronto, ON" }, content: "&amp;lt;p&amp;gt;Join our electrical team supporting commercial projects and complete safe inspections.&amp;lt;/p&amp;gt;",
   }] }, now);
   assert.equal(result.fetched, 1);
   assert.equal(result.rejected, 0);
@@ -42,6 +42,8 @@ test("parses fresh Greenhouse jobs with secure employer application destination"
   assert.equal(result.jobs[0].region, "ON");
   assert.equal(result.jobs[0].employmentType, "APPRENTICESHIP");
   assert.equal(result.jobs[0].applyUrl, result.jobs[0].sourceUrl);
+  assert.equal(result.jobs[0].description.includes("<p>"), false);
+  assert.match(result.jobs[0].description, /Join our electrical team/);
 });
 
 test("rejects Greenhouse prospect posts that are not genuine vacancies", () => {
@@ -77,11 +79,13 @@ test("accepts listed Ashby postings and rejects unlisted postings", () => {
     jobUrl: "https://jobs.ashbyhq.com/sample-build/job-1",
     applyUrl: "https://jobs.ashbyhq.com/sample-build/job-1/application",
     workplaceType: "Remote", address: { postalAddress: { addressCountry: "Canada" } },
+    compensation: { scrapeableCompensationSalarySummary: "CAD 80,000 - CAD 95,000 per year" },
   };
   const included = parsePublicAtsResponse(ashbyBoard, { jobs: [base] }, now);
   const excluded = parsePublicAtsResponse(ashbyBoard, { jobs: [{ ...base, isListed: false }] }, now);
   assert.equal(included.jobs.length, 1);
   assert.equal(included.jobs[0].locationType, "REMOTE");
+  assert.match(included.jobs[0].salaryText || "", /80,000/);
   assert.equal(excluded.jobs.length, 0);
   assert.equal(excluded.rejected, 1);
 });

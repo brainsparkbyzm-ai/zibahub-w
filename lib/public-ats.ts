@@ -48,15 +48,36 @@ function httpsUrl(value: unknown): string | null {
     return url.toString();
   } catch { return null; }
 }
+function decodeDescriptionEntities(value: string): string {
+  return value
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#x([0-9a-f]+);/gi, (_match, code: string) => {
+      const point = Number.parseInt(code, 16);
+      return Number.isFinite(point) && point <= 0x10ffff ? String.fromCodePoint(point) : " ";
+    })
+    .replace(/&#(\d+);/g, (_match, code: string) => {
+      const point = Number(code);
+      return Number.isFinite(point) && point <= 0x10ffff ? String.fromCodePoint(point) : " ";
+    });
+}
+
 function cleanDescription(value: unknown): string {
   if (typeof value !== "string") return "";
-  return value.slice(0, MAX_DESCRIPTION_CHARS * 2)
+  let decoded = value.slice(0, MAX_DESCRIPTION_CHARS * 2);
+  // Greenhouse may encode its already-escaped job-board HTML a second time.
+  decoded = decodeDescriptionEntities(decodeDescriptionEntities(decoded));
+  return decoded
     .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, " ")
     .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, " ")
-    .replace(/<[^>]*>/g, " ").replace(/&nbsp;|&#160;/gi, " ")
-    .replace(/&amp;/gi, "&").replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
-    .replace(/&lt;/gi, "<").replace(/&gt;/gi, ">")
-    .replace(/\s+/g, " ").trim().slice(0, MAX_DESCRIPTION_CHARS);
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, MAX_DESCRIPTION_CHARS);
 }
 function explicitCountryMatches(value: string, expected: PublicAtsCountry): boolean {
   const normalized = value.trim().toLowerCase().replace(/[._-]+/g, " ");
@@ -170,7 +191,13 @@ function extract(config: PublicAtsBoard, row: R) {
     sourceUrl = httpsUrl(row.jobUrl) || ""; applyUrl = httpsUrl(row.applyUrl) || "";
     postedAt = dateValue(row.publishedAt); jobType = txt(row.employmentType, 80);
     workplaceType = txt(row.workplaceType, 80); remote = row.isRemote === true; listed = row.isListed === true;
-    salaryText = txt(row.compensationSummary, 300) || null;
+    const compensation = rec(row.compensation);
+    salaryText = txt(
+      compensation?.scrapeableCompensationSalarySummary ||
+      compensation?.compensationTierSummary ||
+      row.compensationSummary,
+      300,
+    ) || null;
   }
   if (!id || !title || !description || !location || !sourceUrl || !applyUrl || !postedAt) return null;
   return { id, title, description, location, explicitCountry, sourceUrl, applyUrl, postedAt, jobType, workplaceType, remote, salaryText, listed };
