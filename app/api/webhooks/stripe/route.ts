@@ -30,6 +30,8 @@ async function syncRecruiterSubscription(
   const currentPeriodEnd = primaryItem?.current_period_end
     ? new Date(primaryItem.current_period_end * 1000)
     : null;
+  const subscribedAmount = primaryItem?.price?.unit_amount ?? existing.amountCents;
+  const subscribedCurrency = primaryItem?.price?.currency?.toUpperCase() || existing.currency;
   const newBillingPeriod = Boolean(
     existing.currentPeriodStart &&
     currentPeriodStart &&
@@ -45,6 +47,8 @@ async function syncRecruiterSubscription(
       status: remote.status,
       currentPeriodStart,
       currentPeriodEnd,
+      amountCents: subscribedAmount,
+      currency: subscribedCurrency,
       includedFeaturedPosts: 5,
       ...(newBillingPeriod ? { usedFeaturedPosts: 0 } : {}),
     },
