@@ -59,7 +59,7 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ ok: false, error: { message: "Invalid webhook signature." } }, { status: 400 });
   }
-  if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
+  if (event.type === "customer.subscription.created" || event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
     const subscription = event.data.object as Stripe.Subscription;
     const synced = await syncRecruiterSubscription(stripe, subscription.id);
     if (!synced) return Response.json({ ok: false, error: { message: "Subscription record is not ready for synchronization." } }, { status: 503 });
