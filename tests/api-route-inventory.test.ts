@@ -44,6 +44,7 @@ const EXPECTED_API_ROUTES = [
   "employer/documents/route.ts",
   "employer/jobs/[id]/route.ts",
   "employer/jobs/[id]/status/route.ts",
+  "employer/courses/route.ts",
   "employer/jobs/route.ts",
   "guest-posts/route.ts",
   "health/route.ts",
@@ -108,6 +109,7 @@ const REQUIRED_ROUTE_GUARDS: Record<string, RegExp> = {
   "billing/checkout/route.ts": /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/,
   "billing/subscription/checkout/route.ts": /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/,
   "billing/subscription/portal/route.ts": /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/,
+  "employer/courses/route.ts": /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/,
   "cron/alerts/route.ts": /requireCronAuthorization\(request\)/,
   "cron/cleanup/route.ts": /requireCronAuthorization\(request\)/,
   "cron/jooble/route.ts": /requireCronAuthorization\(request\)/,
@@ -199,4 +201,16 @@ test("employer acquisition and recruiter billing routes retain validation, suppr
   assert.match(draftLead, /buildEmployerOutreachDraft/);
   assert.match(recruiterCheckout, /rateLimit\(/);
   assert.match(recruiterPortal, /rateLimit\(/);
+});
+
+
+test("employer course submission requires verification, moderation, and abuse protection", () => {
+  const apiDirectory = join(process.cwd(), "app", "api");
+  const route = readFileSync(join(apiDirectory, "employer", "courses", "route.ts"), "utf8");
+  assert.match(route, /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/);
+  assert.match(route, /emailVerifiedAt/);
+  assert.match(route, /rateLimit\(/);
+  assert.match(route, /courseSchema\.safeParse/);
+  assert.match(route, /status:\s*"PENDING"/);
+  assert.match(route, /protocol\s*!==\s*"https:"/);
 });
