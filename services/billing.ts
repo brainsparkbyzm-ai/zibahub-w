@@ -147,6 +147,53 @@ export async function requestJobUpgrade(userId: string, jobId: string, tier: "FE
   });
 }
 
+export async function requestCompanyPromotion(userId: string) {
+  await requireVerifiedEmployer(userId);
+  const company = await db.company.findUnique({ where: { ownerId: userId } });
+  if (!company || company.status !== "PUBLISHED") {
+    throw new AppError(403, "company_not_published", "Publish and verify your company profile before promoting it.");
+  }
+  if (company.featuredUntil && company.featuredUntil > new Date()) {
+    throw new AppError(409, "company_already_featured", "Your company profile already has an active Featured placement.");
+  }
+  const pricing = getEmployerMarketPricing(company.country);
+  return startPayment({
+    userId,
+    amount: pricing.SPONSORED_PLACEMENT,
+    currency: pricing.currency,
+    purpose: "company_featured",
+    referenceId: company.id,
+    productName: "ZibaHub Featured Employer Profile — 30 days",
+    metadata: { purchaseType: "company_featured", companyId: company.id },
+  });
+}
+
+export async function requestCoursePromotion(userId: string, courseId: string) {
+  await requireVerifiedEmployer(userId);
+  const course = await db.course.findFirst({
+    where: {
+      id: courseId,
+      status: "PUBLISHED",
+      company: { ownerId: userId, status: "PUBLISHED" },
+    },
+    include: { company: { select: { country: true } } },
+  });
+  if (!course) throw new AppError(404, "course_not_found", "Choose one of your own published training courses.");
+  if (course.featuredUntil && course.featuredUntil > new Date()) {
+    throw new AppError(409, "course_already_featured", "This course already has an active Featured placement.");
+  }
+  const pricing = getEmployerMarketPricing(course.company.country || course.country);
+  return startPayment({
+    userId,
+    amount: pricing.TRAINING_PROMOTION,
+    currency: pricing.currency,
+    purpose: "course_featured",
+    referenceId: course.id,
+    productName: `ZibaHub Featured Training Course — ${course.title} — 30 days`,
+    metadata: { purchaseType: "course_featured", courseId: course.id, companyId: course.companyId || "" },
+  });
+}
+
 export async function requestRecruiterSubscription(userId: string) {
   await requireVerifiedEmployer(userId);
   const user = await db.user.findUnique({
