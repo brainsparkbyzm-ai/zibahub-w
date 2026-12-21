@@ -8,7 +8,7 @@ export async function GET(request: Request) {
 
     const now = new Date();
     const tokenRetentionCutoff = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-    const [rateBuckets, sessions, resetTokens, verificationTokens, expiredJobs] = await Promise.all([
+    const [rateBuckets, sessions, resetTokens, verificationTokens, expiredJobs, expiredCompanyPlacements, expiredCoursePlacements] = await Promise.all([
       db.job.updateMany({
         where: {
           status: "ACTIVE",
@@ -16,6 +16,14 @@ export async function GET(request: Request) {
           expiresAt: { lte: now },
         },
         data: { status: "EXPIRED" },
+      }),
+      db.company.updateMany({
+        where: { featuredUntil: { lte: now } },
+        data: { featuredUntil: null },
+      }),
+      db.course.updateMany({
+        where: { featuredUntil: { lte: now } },
+        data: { featuredUntil: null },
       }),
       db.rateBucket.deleteMany({
         where: { windowStart: { lt: new Date(now.getTime() - 24 * 60 * 60 * 1000) } },
@@ -43,6 +51,8 @@ export async function GET(request: Request) {
       ok: true,
       deleted: {
         expiredJobs: expiredJobs.count,
+        expiredCompanyPlacements: expiredCompanyPlacements.count,
+        expiredCoursePlacements: expiredCoursePlacements.count,
         rateLimitBuckets: rateBuckets.count,
         expiredSessions: sessions.count,
         oldPasswordResetTokens: resetTokens.count,
