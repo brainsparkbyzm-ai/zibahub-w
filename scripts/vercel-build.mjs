@@ -18,13 +18,20 @@ const isVercelProduction =
   process.env.VERCEL === "1" && process.env.VERCEL_ENV === "production";
 
 if (isVercelProduction) {
-  // Prisma schema changes require an unpooled Neon owner connection.
-  // Keep DATABASE_URL pooled for normal serverless application traffic.
-  const migrationDatabaseUrl = process.env.DIRECT_URL?.trim();
+  // Prefer the unpooled Neon owner URL for schema changes. Keep DATABASE_URL
+  // pooled for normal serverless application traffic. The pooled fallback lets
+  // no-op migration checks pass after an already-recovered release; if new DDL
+  // is pending, the restricted role will fail safely until DIRECT_URL is set.
+  const migrationDatabaseUrl =
+    process.env.DIRECT_URL?.trim() || process.env.DATABASE_URL?.trim();
   if (!migrationDatabaseUrl) {
-    throw new Error("DIRECT_URL is required for production migrations. Set it to the unpooled Neon owner connection; keep DATABASE_URL pooled for serverless runtime.");
+    throw new Error("DATABASE_URL or DIRECT_URL is required to check production Prisma migrations.");
   }
-  console.log("Applying pending Prisma migrations through the direct migration connection...");
+  console.log(
+    process.env.DIRECT_URL?.trim()
+      ? "Applying pending Prisma migrations through DIRECT_URL..."
+      : "DIRECT_URL is not set; checking pending migrations through DATABASE_URL. Any schema-changing migration still requires the unpooled owner connection.",
+  );
   run("npx", ["prisma", "migrate", "deploy"], {
     ...process.env,
     DATABASE_URL: migrationDatabaseUrl,
