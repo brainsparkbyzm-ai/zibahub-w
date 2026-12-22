@@ -7,3 +7,7 @@ export function hasIndexableCountryJobSupply(count: number): boolean {
 export function hasPublishedArticleHub(count: number): boolean {
   return Number.isSafeInteger(count) && count > 0;
 }
+
+export function hasPublishedDirectoryContent(count: number): boolean {
+  return Number.isSafeInteger(count) && count > 0;
+}
