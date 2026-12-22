@@ -69,11 +69,11 @@ function decodeDescriptionEntities(value: string): string {
 function cleanDescription(value: unknown): string {
   if (typeof value !== "string") return "";
   let decoded = value.slice(0, MAX_DESCRIPTION_CHARS * 2);
-  // Greenhouse may encode its already-escaped job-board HTML a second time.
-  decoded = decodeDescriptionEntities(decodeDescriptionEntities(decoded));
+  // Decode one entity layer only; decoding repeatedly can turn hostile text into markup.
+  decoded = decodeDescriptionEntities(decoded);
   return decoded
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, " ")
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, " ")
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style\b[^>]*>/gi, " ")
     .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ")
     .trim()
