@@ -8,16 +8,19 @@ import { pageMeta } from "@/lib/seo";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const item = await db.apprenticeship.findFirst({
-    where: { slug, status: "PUBLISHED" },
+    where: { slug, status: "PUBLISHED", isSeed: false },
     include: { trade: true },
   });
 
   if (!item) {
-    return pageMeta({
-      title: "Apprenticeship Not Found | ZibaHub",
-      description: "Explore skilled-trade apprenticeships and career opportunities on ZibaHub.",
-      path: `/apprenticeships/${slug}`,
-    });
+    return {
+      ...pageMeta({
+        title: "Apprenticeship Not Found | ZibaHub",
+        description: "Explore skilled-trade apprenticeships and career opportunities on ZibaHub.",
+        path: `/apprenticeships/${slug}`,
+      }),
+      robots: { index: false, follow: true },
+    };
   }
 
   const description = (item.description || `Explore the ${item.title} apprenticeship programme on ZibaHub.`)
@@ -34,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 export default async function ApprenticeshipPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const item = await db.apprenticeship.findFirst({ where: { slug, status: "PUBLISHED" }, include: { trade: true } });
+  const item = await db.apprenticeship.findFirst({ where: { slug, status: "PUBLISHED", isSeed: false }, include: { trade: true } });
   if (!item) notFound();
   return (
     <div className="shell page zh-detail-page zh-apprenticeship-detail">

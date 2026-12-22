@@ -9,16 +9,19 @@ import { pageMeta } from "@/lib/seo";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const trade = await db.trade.findFirst({
-    where: { slug, status: "PUBLISHED" },
-    include: { salaryBands: true },
+    where: { slug, status: "PUBLISHED", isSeed: false },
+    include: { salaryBands: { where: { isSeed: false } } },
   });
 
-  if (!trade) {
-    return pageMeta({
-      title: "Salary Guide Not Found | ZibaHub",
-      description: "Explore skilled-trade salary guides and pay estimates on ZibaHub.",
-      path: `/salaries/${slug}`,
-    });
+  if (!trade || trade.salaryBands.length === 0) {
+    return {
+      ...pageMeta({
+        title: "Salary Guide Not Found | ZibaHub",
+        description: "Explore skilled-trade salary guides and pay estimates on ZibaHub.",
+        path: `/salaries/${slug}`,
+      }),
+      robots: { index: false, follow: true },
+    };
   }
 
   const countries = [...new Set(trade.salaryBands.map((band) => band.country))];
@@ -32,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 export default async function TradeSalaryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const trade = await db.trade.findFirst({ where: { slug, status: "PUBLISHED" }, include: { salaryBands: true } });
+  const trade = await db.trade.findFirst({ where: { slug, status: "PUBLISHED", isSeed: false }, include: { salaryBands: { where: { isSeed: false } } } });
   if (!trade) notFound();
   return (
     <div className="shell page zh-detail-page zh-salary-detail">

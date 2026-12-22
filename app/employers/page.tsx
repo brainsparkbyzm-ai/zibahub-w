@@ -3,11 +3,16 @@ import { db } from "@/lib/db";
 import { load } from "@/lib/safe";
 import { DatabaseNotice, EmptyState, SampleBadge } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
+import { hasPublishedDirectoryContent } from "@/lib/site-indexability";
 
-export const metadata = pageMeta({ title: "Skilled Trades Employers & Hiring Companies | ZibaHub", description: "Find companies hiring skilled tradespeople. Explore employer profiles, vacancies and locations, or list your business on ZibaHub.", path: "/employers" });
+export async function generateMetadata() {
+  const metadata = pageMeta({ title: "Skilled Trades Employers & Hiring Companies | ZibaHub", description: "Find companies hiring skilled tradespeople. Explore employer profiles, vacancies and locations, or list your business on ZibaHub.", path: "/employers" });
+  const count = await db.company.count({ where: { status: "PUBLISHED", isSeed: false } }).catch(() => 0);
+  return hasPublishedDirectoryContent(count) ? metadata : { ...metadata, robots: { index: false, follow: true } };
+}
 
 export default async function EmployersPage() {
-  const result = await load(() => db.company.findMany({ where: { status: "PUBLISHED" }, include: { _count: { select: { jobs: true } } }, orderBy: [{ featuredUntil: { sort: "desc", nulls: "last" } }, { name: "asc" }] }));
+  const result = await load(() => db.company.findMany({ where: { status: "PUBLISHED", isSeed: false }, include: { _count: { select: { jobs: true } } }, orderBy: [{ featuredUntil: { sort: "desc", nulls: "last" } }, { name: "asc" }] }));
   return (
     <div className="shell page zh-directory-page zh-page-employers">
       <header className="jobs-hero">

@@ -20,12 +20,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/jobs",
     "/jobs-in-north-bay-ontario",
     "/industries",
-    "/trades",
     "/apprenticeships",
-    "/salaries",
     "/training",
-    "/tools",
-    "/employers",
     "/for-employers",
     "/about",
     "/help",
@@ -61,7 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           isSeed: false,
           AND: [
             { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
-            { OR: [{ companyId: null }, { company: { status: "PUBLISHED" } }] },
+            { OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] },
           ],
         },
         select: {
@@ -79,11 +75,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
       }),
       db.trade.findMany({
-        where: { status: "PUBLISHED" },
+        where: { status: "PUBLISHED", isSeed: false },
         select: { slug: true, updatedAt: true },
       }),
       db.trade.findMany({
-        where: { status: "PUBLISHED", salaryBands: { some: { isSeed: false } } },
+        where: { status: "PUBLISHED", isSeed: false, salaryBands: { some: { isSeed: false } } },
         select: { slug: true, updatedAt: true },
       }),
       db.guide.findMany({
@@ -132,6 +128,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     return [
       ...staticRoutes,
+      ...(trades.length ? [{ url: `${brand.url}/trades` }] : []),
+      ...(salaryTrades.length ? [{ url: `${brand.url}/salaries` }] : []),
+      ...(companies.length ? [{ url: `${brand.url}/employers` }] : []),
+      ...(products.length ? [{ url: `${brand.url}/tools` }] : []),
       ...countryLandingRoutes,
       ...(hasPublishedArticleHub(articles.length) ? [{ url: `${brand.url}/articles` }] : []),
       ...jobs.filter((row) => row.source !== "JOBIBA" && isIndexableJob(row)).map((row) => ({

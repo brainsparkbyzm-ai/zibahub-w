@@ -4,8 +4,14 @@ import { load } from "@/lib/safe";
 import { DatabaseNotice, EmptyState, SampleBadge } from "@/components/ui/States";
 import { productCategories } from "@/config/navigation";
 import { pageMeta } from "@/lib/seo";
+import { db } from "@/lib/db";
+import { hasPublishedDirectoryContent } from "@/lib/site-indexability";
 
-export const metadata = pageMeta({ title: "Trade Tools, Workwear & Equipment", description: "Explore trade tools, workwear and equipment by category. Review product details and check compatibility and safety before purchase.", path: "/tools" });
+export async function generateMetadata() {
+  const metadata = pageMeta({ title: "Trade Tools, Workwear & Equipment", description: "Explore trade tools, workwear and equipment by category. Review product details and check compatibility and safety before purchase.", path: "/tools" });
+  const count = await db.affiliateProduct.count({ where: { status: "PUBLISHED", isSeed: false } }).catch(() => 0);
+  return hasPublishedDirectoryContent(count) ? metadata : { ...metadata, robots: { index: false, follow: true } };
+}
 
 export default async function ToolsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;

@@ -4,8 +4,14 @@ import { load } from "@/lib/safe";
 import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { money } from "@/lib/format";
 import { pageMeta } from "@/lib/seo";
+import { db } from "@/lib/db";
+import { hasPublishedDirectoryContent } from "@/lib/site-indexability";
 
-export const metadata = pageMeta({ title: "Skilled Trade Salaries by Job & Country", description: "Compare skilled-trade pay estimates by occupation, country, region and experience. Check each source, currency, unit and reference period.", path: "/salaries" });
+export async function generateMetadata() {
+  const metadata = pageMeta({ title: "Skilled Trade Salaries by Job & Country", description: "Compare skilled-trade pay estimates by occupation, country, region and experience. Check each source, currency, unit and reference period.", path: "/salaries" });
+  const count = await db.salaryBand.count({ where: { isSeed: false, trade: { status: "PUBLISHED", isSeed: false } } }).catch(() => 0);
+  return hasPublishedDirectoryContent(count) ? metadata : { ...metadata, robots: { index: false, follow: true } };
+}
 
 export default async function SalariesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;

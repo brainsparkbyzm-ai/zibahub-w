@@ -8,15 +8,18 @@ import { pageMeta } from "@/lib/seo";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const company = await db.company.findFirst({
-    where: { slug, status: "PUBLISHED" },
+    where: { slug, status: "PUBLISHED", isSeed: false },
   });
 
   if (!company) {
-    return pageMeta({
-      title: "Employer Not Found | ZibaHub",
-      description: "Explore skilled-trade employers and career opportunities on ZibaHub.",
-      path: `/employers/${slug}`,
-    });
+    return {
+      ...pageMeta({
+        title: "Employer Not Found | ZibaHub",
+        description: "Explore skilled-trade employers and career opportunities on ZibaHub.",
+        path: `/employers/${slug}`,
+      }),
+      robots: { index: false, follow: true },
+    };
   }
 
   const description = (company.description || `Explore jobs and company information for ${company.name} on ZibaHub.`)
@@ -32,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 export default async function EmployerPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const company = await db.company.findFirst({ where: { slug, status: "PUBLISHED" }, include: { jobs: { where: { status: "ACTIVE" }, include: { company: true, trade: true } } } });
+  const company = await db.company.findFirst({ where: { slug, status: "PUBLISHED", isSeed: false }, include: { jobs: { where: { status: "ACTIVE" }, include: { company: true, trade: true } } } });
   if (!company) notFound();
   return (
     <div className="shell page zh-detail-page zh-employer-detail">

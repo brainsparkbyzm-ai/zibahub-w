@@ -8,15 +8,18 @@ import { pageMeta } from "@/lib/seo";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const product = await db.affiliateProduct.findFirst({
-    where: { slug, status: "PUBLISHED" },
+    where: { slug, status: "PUBLISHED", isSeed: false },
   });
 
   if (!product) {
-    return pageMeta({
-      title: "Product Guide Not Found | ZibaHub",
-      description: "Explore skilled-trade tools, equipment and product guides on ZibaHub.",
-      path: `/tools/${slug}`,
-    });
+    return {
+      ...pageMeta({
+        title: "Product Guide Not Found | ZibaHub",
+        description: "Explore skilled-trade tools, equipment and product guides on ZibaHub.",
+        path: `/tools/${slug}`,
+      }),
+      robots: { index: false, follow: true },
+    };
   }
 
   const description = (product.description || `Explore ${product.name} by ${product.brand} on ZibaHub.`)
@@ -32,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = await db.affiliateProduct.findFirst({ where: { slug, status: "PUBLISHED" }, include: { _count: { select: { clicks: true } } } });
+  const product = await db.affiliateProduct.findFirst({ where: { slug, status: "PUBLISHED", isSeed: false }, include: { _count: { select: { clicks: true } } } });
   if (!product) notFound();
   return (
     <div className="shell page zh-detail-page zh-product-detail">
