@@ -6,7 +6,7 @@ import { parseImportedSalary } from "@/lib/salary";
 import { jobFingerprint } from "@/lib/job-fingerprint";
 import { sourceUrlIdentity } from "@/lib/source-url-identity";
 import { matchYubHubSectorTitle } from "@/lib/yubhub-sector";
-import { isLikelyServiceRequestTitle, normalizeEmployerName } from "@/lib/job-quality";
+import { isLikelyNonTradeCommercialTitle, isLikelyServiceRequestTitle, normalizeEmployerName } from "@/lib/job-quality";
 import { selectYubHubPage } from "@/lib/yubhub-page";
 import { selectRotatingSourceTasks } from "@/lib/rotating-source-tasks";
 import { rateLimit } from "@/lib/rate-limit";
@@ -598,7 +598,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
       const key = `${market.code}:${facet}`;
       const facetCount = matchCountByFacet.get(key) || 0;
 
-      if (!title || !identifier || !link || !employer || isLikelyServiceRequestTitle(title) || (!tradeSlug && !sector)) {
+      if (!title || !identifier || !link || !employer || isLikelyServiceRequestTitle(title) || isLikelyNonTradeCommercialTitle(title) || (!tradeSlug && !sector)) {
         skipped++;
         continue;
       }
@@ -719,7 +719,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
       ? detail.description.slice(0, 20000)
       : typeof item.description === "string" ? item.description.slice(0, 20000) : "");
 
-    if (!title || isLikelyServiceRequestTitle(title) || !employer || !link || description.length < 120) {
+    if (!title || isLikelyServiceRequestTitle(title) || isLikelyNonTradeCommercialTitle(title) || !employer || !link || description.length < 120) {
       skipped++;
       continue;
     }

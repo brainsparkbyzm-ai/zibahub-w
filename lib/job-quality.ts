@@ -30,3 +30,15 @@ export const MIN_IMPORTED_JOB_DESCRIPTION_CHARS = 80;
 export function hasMinimumImportedJobDescription(value: string): boolean {
   return value.trim().length >= MIN_IMPORTED_JOB_DESCRIPTION_CHARS;
 }
+
+
+const NON_TRADE_COMMERCIAL_TITLE = /\\b(business development (?:executive|manager|representative)|account executive|account manager|key account (?:manager|executive)|sales (?:manager|executive|representative|rep|development representative|development executive)|marketing manager|customer marketing manager|commercial manager|revenue manager|partnership manager|hospitality sales)\\b/i;
+
+/**
+ * Rejects clearly commercial sales, account-management and marketing vacancies
+ * accidentally matched by trade/industry keywords. Technical roles such as
+ * HVAC technicians, sales engineers and hands-on hospitality maintenance stay eligible.
+ */
+export function isLikelyNonTradeCommercialTitle(title: string): boolean {
+  return NON_TRADE_COMMERCIAL_TITLE.test(title.trim().replace(/\\s+/g, " "));
+}
