@@ -12,9 +12,10 @@ export default function AffiliateDisclosurePage() {
     <div className="shell page prose" style={{ maxWidth: 860 }}>
       <p className="kicker jobs-kicker">ZibaHub transparency</p>
       <h1 className="page-title">Affiliate disclosure</h1>
-      <p><strong>Last updated: 20 December 2026</strong></p>
+      <p><strong>Last updated: 21 December 2026</strong></p>
+      <p><strong>As an Amazon Associate I earn from qualifying purchases.</strong></p>
       <p>Some links to tools, workwear, equipment, training or other products on ZibaHub may be affiliate links. If you follow one of these links and make a qualifying purchase or take another eligible action, ZibaHub may receive a commission or referral fee. This does not add to the price you pay.</p>
-      <p>When a product page includes an affiliate merchant link, we place a disclosure near that link. Paid or sponsored placements are identified separately as sponsored content or advertising.</p>
+      <p>When a product page includes an affiliate merchant link, we place a clear disclosure near that link. Paid or sponsored placements are identified separately as sponsored content or advertising.</p>
       <h2>Editorial independence</h2>
       <p>A commercial relationship does not guarantee a positive review or recommendation. Product descriptions, prices, availability, specifications and ratings may be supplied by merchants or other third parties and can change. Check the seller's current information and the manufacturer's specifications before purchasing.</p>
       <h2>Safety and suitability</h2>
