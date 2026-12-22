@@ -5,8 +5,10 @@ import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { brand } from "@/config/brand";
+import Script from "next/script";
 
 const noIndexSite = process.env.SITE_NOINDEX === "true";
+const shouldLoadAdSense = process.env.VERCEL_ENV === "production" && !noIndexSite;
 
 export const metadata: Metadata = {
   metadataBase: new URL(brand.url),
@@ -37,6 +39,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <body className="zh-app">
+        {shouldLoadAdSense ? (
+          <Script
+            id="google-adsense"
+            async
+            strategy="beforeInteractive"
+            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7163092460294347"
+            crossOrigin="anonymous"
+          />
+        ) : null}
         <a className="zh-skip-link" href="#main-content">Skip to main content</a>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} />
         <SiteHeader />
