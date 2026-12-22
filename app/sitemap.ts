@@ -21,8 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/jobs-in-north-bay-ontario",
     "/industries",
     "/apprenticeships",
-    "/training",
-    "/for-employers",
+      "/for-employers",
     "/about",
     "/help",
     "/pricing",
@@ -46,6 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       salaryTrades,
       guides,
       courses,
+      certificationCount,
       apprenticeships,
       companies,
       products,
@@ -90,6 +90,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         where: { status: "PUBLISHED", isSeed: false },
         select: { slug: true, updatedAt: true },
       }),
+      db.certification.count({ where: { status: "PUBLISHED", isSeed: false } }),
       db.apprenticeship.findMany({
         where: { status: "PUBLISHED", isSeed: false },
         select: { slug: true, updatedAt: true },
@@ -128,6 +129,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     return [
       ...staticRoutes,
+      ...(hasPublishedDirectoryContent(courses.length + certificationCount) ? [{ url: `${brand.url}/training` }] : []),
       ...(trades.length ? [{ url: `${brand.url}/trades` }] : []),
       ...(salaryTrades.length ? [{ url: `${brand.url}/salaries` }] : []),
       ...(companies.length ? [{ url: `${brand.url}/employers` }] : []),
