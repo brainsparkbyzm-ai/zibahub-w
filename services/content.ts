@@ -4,12 +4,12 @@ import { uniqueSlug } from "@/lib/format";
 import type { Prisma } from "@prisma/client";
 
 export async function publishedTrades() {
-  return db.trade.findMany({ where: { status: "PUBLISHED" }, orderBy: { name: "asc" } });
+  return db.trade.findMany({ where: { status: "PUBLISHED", isSeed: false }, orderBy: { name: "asc" } });
 }
 
 export async function tradeBySlug(slug: string) {
   return db.trade.findFirst({
-    where: { slug, status: "PUBLISHED" },
+    where: { slug, status: "PUBLISHED", isSeed: false },
     include: {
       jobs: { where: { status: "ACTIVE", isSeed: false, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }], AND: [{ OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] }] }, take: 50, include: { company: true }, orderBy: { postedAt: "desc" } },
       salaryBands: { where: { isSeed: false }, take: 6 },
@@ -114,7 +114,7 @@ export async function globalSearch(q: string, country?: string) {
       include: { company: true },
       take: 6,
     }),
-    db.trade.findMany({ where: { status: "PUBLISHED", name: contains }, take: 6 }),
+    db.trade.findMany({ where: { status: "PUBLISHED", isSeed: false, name: contains }, take: 6 }),
     db.apprenticeship.findMany({ where: { status: "PUBLISHED", isSeed: false, title: contains, ...(marketContains ? { country: marketContains } : {}) }, take: 6 }),
     db.course.findMany({ where: { status: "PUBLISHED", isSeed: false, title: contains, ...(marketContains ? { country: marketContains } : {}) }, include: { provider: true }, take: 6 }),
     db.guide.findMany({ where: { status: "PUBLISHED", isSeed: false, title: contains }, take: 6 }),
