@@ -13,11 +13,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const result = await load(() => tradeBySlug(slug));
 
   if (!result.ok || !result.data) {
-    return pageMeta({
-      title: "Trade Guide | ZibaHub",
-      description: "Explore skilled trades, career opportunities, salaries and apprenticeships on ZibaHub.",
-      path: `/trades/${slug}`,
-    });
+    return {
+      ...pageMeta({
+        title: "Trade Guide | ZibaHub",
+        description: "Explore skilled trades, career opportunities, salaries and apprenticeships on ZibaHub.",
+        path: `/trades/${slug}`,
+      }),
+      robots: { index: false, follow: true },
+    };
   }
 
   const trade = result.data;
