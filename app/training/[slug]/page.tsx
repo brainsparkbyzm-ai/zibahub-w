@@ -9,16 +9,19 @@ import { pageMeta } from "@/lib/seo";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const course = await db.course.findFirst({
-    where: { slug, status: "PUBLISHED" },
+    where: { slug, status: "PUBLISHED", isSeed: false },
     include: { provider: true, trade: true, company: true },
   });
 
   if (!course) {
-    return pageMeta({
-      title: "Training Course Not Found | ZibaHub",
-      description: "Explore skilled-trade training and career development courses on ZibaHub.",
-      path: `/training/${slug}`,
-    });
+    return {
+      ...pageMeta({
+        title: "Training Course Not Found | ZibaHub",
+        description: "Explore skilled-trade training and career development courses on ZibaHub.",
+        path: `/training/${slug}`,
+      }),
+      robots: { index: false, follow: true },
+    };
   }
 
   const description = course.description
@@ -35,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 export default async function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const course = await db.course.findFirst({ where: { slug, status: "PUBLISHED" }, include: { provider: true, trade: true, company: true } });
+  const course = await db.course.findFirst({ where: { slug, status: "PUBLISHED", isSeed: false }, include: { provider: true, trade: true, company: true } });
   if (!course) notFound();
   return (
     <div className="shell page zh-detail-page zh-course-detail">
