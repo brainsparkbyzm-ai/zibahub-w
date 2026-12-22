@@ -5,8 +5,23 @@ import { load } from "@/lib/safe";
 import { DatabaseNotice, EmptyState, SampleBadge } from "@/components/ui/States";
 import { money } from "@/lib/format";
 import { pageMeta } from "@/lib/seo";
+import { hasPublishedDirectoryContent } from "@/lib/site-indexability";
 
-export const metadata = pageMeta({ title: "Trade Training Courses & Certifications", description: "Compare skilled-trade courses and certifications by trade, country and delivery format. Check provider details, fees and qualification outcomes.", path: "/training" });
+const trainingMetadata = pageMeta({ title: "Trade Training Courses & Certifications", description: "Compare skilled-trade courses and certifications by trade, country and delivery format. Check provider details, fees and qualification outcomes.", path: "/training" });
+
+export async function generateMetadata() {
+  try {
+    const [courseCount, certificationCount] = await Promise.all([
+      db.course.count({ where: { status: "PUBLISHED", isSeed: false } }),
+      db.certification.count({ where: { status: "PUBLISHED", isSeed: false } }),
+    ]);
+    return hasPublishedDirectoryContent(courseCount + certificationCount)
+      ? trainingMetadata
+      : { ...trainingMetadata, robots: { index: false, follow: true } };
+  } catch {
+    return { ...trainingMetadata, robots: { index: false, follow: true } };
+  }
+}
 
 export default async function TrainingPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;
