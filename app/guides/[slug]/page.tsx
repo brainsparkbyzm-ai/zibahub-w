@@ -10,10 +10,17 @@ import { pageMeta } from "@/lib/seo";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const guide = await db.guide.findFirst({
-    where: { slug, status: "PUBLISHED" },
+    where: { slug, status: "PUBLISHED", isSeed: false },
   });
 
-  const title = guide?.seoTitle || guide?.title || "Guide | ZibaHub";
+  if (!guide) {
+    return {
+      ...pageMeta({ title: "Guide | ZibaHub", description: "Explore skilled-trade career guides on ZibaHub.", path: `/guides/${slug}` }),
+      robots: { index: false, follow: true },
+    };
+  }
+
+  const title = guide.seoTitle || guide.title;
   const description = (guide?.seoDescription || guide?.excerpt || brand.description)
     .replace(/\s+/g, " ")
     .trim()
@@ -27,9 +34,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const guide = await db.guide.findFirst({ where: { slug, status: "PUBLISHED" }, include: { author: true, trade: true } });
+  const guide = await db.guide.findFirst({ where: { slug, status: "PUBLISHED", isSeed: false }, include: { author: true, trade: true } });
   if (!guide) notFound();
-  const related = await db.guide.findMany({ where: { status: "PUBLISHED", category: guide.category, NOT: { id: guide.id } }, take: 3 });
+  const related = await db.guide.findMany({ where: { status: "PUBLISHED", isSeed: false, category: guide.category, NOT: { id: guide.id } }, take: 3 });
   const schema = guide.isSeed ? null : { "@context": "https://schema.org", "@type": "Article", headline: guide.title, datePublished: guide.publishedAt?.toISOString(), author: guide.author?.name || "ZibaHub" };
   return (
     <div className="shell page zh-detail-page zh-guide-detail">
