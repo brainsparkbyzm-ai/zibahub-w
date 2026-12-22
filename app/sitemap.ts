@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { brand } from "@/config/brand";
 import { db } from "@/lib/db";
 import { isIndexableJob } from "@/lib/job-indexability";
-import { hasIndexableCountryJobSupply, hasPublishedArticleHub } from "@/lib/site-indexability";
+import { hasIndexableCountryJobSupply, hasPublishedArticleHub, hasPublishedDirectoryContent } from "@/lib/site-indexability";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/jobs-in-north-bay-ontario",
     "/industries",
     "/apprenticeships",
-      "/for-employers",
+    "/for-employers",
     "/about",
     "/help",
     "/pricing",
