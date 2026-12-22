@@ -1,10 +1,16 @@
 import Link from "next/link";
 import { publishedTrades } from "@/services/content";
+import { db } from "@/lib/db";
+import { hasPublishedDirectoryContent } from "@/lib/site-indexability";
 import { load } from "@/lib/safe";
 import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Skilled Trades & Career Paths", description: "Explore electrician, HVAC, plumbing, welding and construction careers. Compare trade roles, live jobs, apprenticeship routes and pay context.", path: "/trades" });
+export async function generateMetadata() {
+  const metadata = pageMeta({ title: "Skilled Trades & Career Paths", description: "Explore electrician, HVAC, plumbing, welding and construction careers. Compare trade roles, live jobs, apprenticeship routes and pay context.", path: "/trades" });
+  const count = await db.trade.count({ where: { status: "PUBLISHED", isSeed: false } }).catch(() => 0);
+  return hasPublishedDirectoryContent(count) ? metadata : { ...metadata, robots: { index: false, follow: true } };
+}
 
 export default async function TradesPage() {
   const result = await load(publishedTrades);
