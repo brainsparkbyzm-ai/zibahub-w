@@ -1,9 +1,9 @@
 import { spawnSync } from "node:child_process";
 
-function run(command, args) {
+function run(command, args, env = process.env) {
   const result = spawnSync(command, args, {
     cwd: process.cwd(),
-    env: process.env,
+    env,
     stdio: "inherit",
     shell: process.platform === "win32",
   });
@@ -18,11 +18,15 @@ const isVercelProduction =
   process.env.VERCEL === "1" && process.env.VERCEL_ENV === "production";
 
 if (isVercelProduction) {
-  if (!process.env.DATABASE_URL) {
-    throw new Error("DATABASE_URL is required to apply production database migrations.");
+  const migrationDatabaseUrl = process.env.DIRECT_URL?.trim();
+  if (!migrationDatabaseUrl) {
+    throw new Error("DIRECT_URL is required for production migrations. Set it to the unpooled Neon owner connection; keep DATABASE_URL pooled for serverless runtime.");
   }
-  console.log("Applying pending Prisma migrations to the production database...");
-  run("npx", ["prisma", "migrate", "deploy"]);
+  console.log("Applying pending Prisma migrations through the direct migration connection...");
+  run("npx", ["prisma", "migrate", "deploy"], {
+    ...process.env,
+    DATABASE_URL: migrationDatabaseUrl,
+  });
 } else {
   console.log("Skipping automatic database migrations outside Vercel production.");
 }

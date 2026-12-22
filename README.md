@@ -40,6 +40,13 @@ npm run typecheck
 npm run build
 ```
 
+## Database connection URLs
+
+- `DATABASE_URL` is the pooled connection used by the application at runtime.
+- `DIRECT_URL` is the unpooled Neon owner connection used only by Prisma migrations during the production release build. Never point the application runtime at the owner URL.
+
+Production Vercel must define both variables separately. Preview/development environments should use isolated non-production database URLs.
+
 ## What is intentionally not faked
 
 - Email is not described as sent unless SMTP is configured.
