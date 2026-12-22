@@ -43,7 +43,8 @@ test("parses fresh Greenhouse jobs with secure employer application destination"
   assert.equal(result.jobs[0].employmentType, "APPRENTICESHIP");
   assert.equal(result.jobs[0].applyUrl, result.jobs[0].sourceUrl);
   assert.equal(result.jobs[0].description.includes("<p>"), false);
-  assert.match(result.jobs[0].description, /Join our electrical team/);
+  assert.match(result.jobs[0].description, /&lt;p&gt;Join our electrical team/);
+  assert.equal(result.jobs[0].description.includes("<script"), false);
 });
 
 test("rejects Greenhouse prospect posts that are not genuine vacancies", () => {

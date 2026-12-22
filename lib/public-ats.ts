@@ -48,30 +48,11 @@ function httpsUrl(value: unknown): string | null {
     return url.toString();
   } catch { return null; }
 }
-function decodeDescriptionEntities(value: string): string {
-  return value
-    .replace(/&nbsp;|&#160;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&#x([0-9a-f]+);/gi, (_match, code: string) => {
-      const point = Number.parseInt(code, 16);
-      return Number.isFinite(point) && point <= 0x10ffff ? String.fromCodePoint(point) : " ";
-    })
-    .replace(/&#(\d+);/g, (_match, code: string) => {
-      const point = Number(code);
-      return Number.isFinite(point) && point <= 0x10ffff ? String.fromCodePoint(point) : " ";
-    });
-}
-
 function cleanDescription(value: unknown): string {
   if (typeof value !== "string") return "";
-  let decoded = value.slice(0, MAX_DESCRIPTION_CHARS * 2);
-  // Decode one entity layer only; decoding repeatedly can turn hostile text into markup.
-  decoded = decodeDescriptionEntities(decoded);
-  return decoded
+  // Treat entity-encoded markup as text; never decode it into executable/parseable HTML.
+  const source = value.slice(0, MAX_DESCRIPTION_CHARS * 2);
+  return source
     .replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, " ")
     .replace(/<style\b[^>]*>[\s\S]*?<\/style\b[^>]*>/gi, " ")
     .replace(/<[^>]*>/g, " ")
