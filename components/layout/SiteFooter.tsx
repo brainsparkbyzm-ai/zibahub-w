@@ -11,6 +11,7 @@ const groups = [
       ["Germany Jobs", "/jobs-in-germany"], ["France Jobs", "/jobs-in-france"],
       ["Australia Jobs", "/jobs-in-australia"], ["New Zealand Jobs", "/jobs-in-new-zealand"],
       ["North Bay, Ontario Jobs", "/jobs-in-north-bay-ontario"],
+      ["Newfoundland and Labrador Jobs", "/jobs-in-newfoundland-labrador"],
     ],
   },
   {
