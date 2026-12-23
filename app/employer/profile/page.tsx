@@ -62,7 +62,8 @@ export default async function CompanyProfilePage({ searchParams }: { searchParam
                 country={company.country || pricing.country}
                 emailVerified={Boolean(user?.emailVerifiedAt)}
                 paymentsReady={paymentsConfigured()}
-                initialOpen={checkout === "company-listing"}
+                initialOpen={checkout === "company-listing" || payment === "cancelled"}
+                autoCheckout={checkout === "company-listing"}
               />
             </>
           ) : company.status === "PENDING" ? (

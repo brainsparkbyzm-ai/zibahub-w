@@ -40,6 +40,14 @@ export async function registerUser(input: z.infer<typeof registerSchema>, meta: 
     if (existing.role !== input.role || !(await verifyPassword(input.password, existing.passwordHash))) {
       throw new AppError(409, "account_pending", "A pending account already uses this email. Sign in or reset its password to continue.");
     }
+    if (existing.role === "EMPLOYER") {
+      const companyName = input.companyName?.trim() || (input.name + " Hiring");
+      await db.company.upsert({
+        where: { ownerId: existing.id },
+        create: { ownerId: existing.id, name: companyName, slug: uniqueSlug(companyName), country: input.companyCountry!, status: "PENDING", description: "Complete your company profile to start hiring." },
+        update: { country: input.companyCountry! },
+      });
+    }
     const verification = await issueVerification(existing.id, existing.email);
     await clearSession();
     await createSession(existing, meta);
@@ -53,7 +61,8 @@ export async function registerUser(input: z.infer<typeof registerSchema>, meta: 
       const created = await tx.user.create({ data: { email, name: input.name, role: input.role, passwordHash } });
       if (input.role === "EMPLOYER") {
         const name = input.companyName?.trim() || (input.name + " Hiring");
-        await tx.company.create({ data: { ownerId: created.id, name, slug: uniqueSlug(name), status: "PENDING", description: "Complete your company profile to start hiring." } });
+        if (!input.companyCountry) throw new AppError(400, "company_country_required", "Choose the country where your company is hiring.");
+        await tx.company.create({ data: { ownerId: created.id, name, slug: uniqueSlug(name), country: input.companyCountry, status: "PENDING", description: "Company listing activates after the one-time payment is confirmed." } });
       }
       return created;
     });

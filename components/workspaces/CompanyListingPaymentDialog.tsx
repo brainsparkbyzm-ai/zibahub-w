@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 type Props = {
@@ -9,6 +9,7 @@ type Props = {
   emailVerified: boolean;
   paymentsReady: boolean;
   initialOpen?: boolean;
+  autoCheckout?: boolean;
 };
 
 export function CompanyListingPaymentDialog({
@@ -17,8 +18,10 @@ export function CompanyListingPaymentDialog({
   emailVerified,
   paymentsReady,
   initialOpen = false,
+  autoCheckout = false,
 }: Props) {
   const [open, setOpen] = useState(initialOpen);
+  const autoCheckoutStarted = useRef(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,7 +43,7 @@ export function CompanyListingPaymentDialog({
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [open, pending]);
 
-  async function beginCheckout() {
+  const beginCheckout = useCallback(async () => {
     if (pending || !emailVerified || !paymentsReady) return;
     setPending(true);
     setError(null);
@@ -59,7 +62,13 @@ export function CompanyListingPaymentDialog({
       setError(checkoutError instanceof Error ? checkoutError.message : "Secure checkout could not be opened. Please try again.");
       setPending(false);
     }
-  }
+  }, [pending, emailVerified, paymentsReady]);
+
+  useEffect(() => {
+    if (!autoCheckout || !initialOpen || !emailVerified || !paymentsReady || autoCheckoutStarted.current) return;
+    autoCheckoutStarted.current = true;
+    void beginCheckout();
+  }, [autoCheckout, initialOpen, emailVerified, paymentsReady, beginCheckout]);
 
   return (
     <>

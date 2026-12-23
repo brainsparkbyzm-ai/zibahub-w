@@ -468,15 +468,17 @@ const employerRegistration = await get("/api/auth/register", {
     password: smokePassword,
     role: "EMPLOYER",
     companyName: "CI Smoke Trades Ltd",
+    companyCountry: "Canada",
   }),
 });
 assert.equal(employerRegistration.status, 200, "valid employer registration should create an account");
 assert.equal((await employerRegistration.json()).ok, true, "employer registration should return a successful result");
-const employerCookie = employerRegistration.headers.get("set-cookie")?.split(";")[0];
+let employerCookie = employerRegistration.headers.get("set-cookie")?.split(";")[0];
 assert.ok(employerCookie, "employer registration should create a session cookie");
 const employer = await prisma.user.findUnique({ where: { email: smokeEmployerEmail }, include: { company: true } });
 assert.ok(employer?.company, "employer registration should create a company profile");
 assert.equal(employer.company.status, "PENDING", "new employer company must remain unpublished until listing payment succeeds");
+assert.equal(employer.company.country, "Canada", "employer hiring country must be saved during sign-up so listing checkout needs no extra profile step");
 smokeAccounts.push(employer.id);
 
 const employerCode = "654321";
@@ -496,28 +498,7 @@ assert.equal(employerVerification.status, 200, "employer should be able to verif
 assert.equal((await employerVerification.json()).redirect, "/employer/profile?checkout=company-listing", "employer verification should open the direct company listing payment flow");
 assert.ok((await prisma.user.findUniqueOrThrow({ where: { id: employer.id } })).emailVerifiedAt, "employer email should be marked verified");
 
-// Saving an employer's pending company must send them straight to the direct
-// one-time listing payment modal, without routing them through Billing.
-const companyProfileSave = await get("/api/employer/company", {
-  method: "POST",
-  headers: { "content-type": "application/json", origin: baseUrl, cookie: employerCookie },
-  body: JSON.stringify({
-    name: "CI Smoke Trades Ltd",
-    website: "https://ci-smoke.example.invalid",
-    description: "CI fixture company profile used to verify the direct employer listing payment path.",
-    country: "Canada",
-    region: "Ontario",
-    city: "Toronto",
-    size: "2-10",
-  }),
-});
-assert.equal(companyProfileSave.status, 200, "verified employer should be able to save its company profile");
-const companyProfileSaveBody = await companyProfileSave.json();
-assert.equal(companyProfileSaveBody.ok, true, "company profile save should return success");
-assert.equal(companyProfileSaveBody.redirect, "/employer/profile?checkout=company-listing", "pending company save should open the listing payment modal");
-const pendingCompany = await prisma.company.findUniqueOrThrow({ where: { id: employer.company.id } });
-assert.equal(pendingCompany.status, "PENDING", "saving a company profile must not publish it before payment");
-
+// Email verification should open the payment window immediately; no extra company-profile save is required.
 const directListingProfile = await get("/employer/profile?checkout=company-listing", { headers: { cookie: employerCookie } });
 assert.equal(directListingProfile.status, 200, "employer should open the direct company listing profile route");
 const directListingHtml = await directListingProfile.text();
@@ -525,7 +506,18 @@ assert.match(directListingHtml, /role="dialog"/, "direct listing route should re
 assert.match(directListingHtml, /Activate your company page/, "payment dialog should explain the listing activation");
 assert.match(directListingHtml, /One-time payment/, "payment dialog should show a one-time fee");
 assert.match(directListingHtml, /No monthly subscription or automatic renewal/, "company listing must not imply a recurring payment");
-assert.match(directListingHtml, /Online payment is not enabled yet/, "checkout must stay unavailable in CI without Stripe production credentials");
+assert.match(directListingHtml, /Online payment is not enabled yet/, "CI without Stripe secrets should show a safe payment-readiness notice");
+
+const pendingEmployerLogin = await get("/api/auth/login", {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: baseUrl },
+  body: JSON.stringify({ email: smokeEmployerEmail, password: smokePassword }),
+});
+assert.equal(pendingEmployerLogin.status, 200, "pending employer should be able to sign in");
+const pendingEmployerLoginBody = await pendingEmployerLogin.json();
+assert.equal(pendingEmployerLoginBody.redirect, "/employer/profile?checkout=company-listing", "pending employer sign-in should return straight to the listing checkout");
+employerCookie = pendingEmployerLogin.headers.get("set-cookie")?.split(";")[0];
+assert.ok(employerCookie, "pending employer sign-in should establish a session cookie");
 
 const employerPaymentsBeforeCheckout = await prisma.payment.count({ where: { userId: employer.id } });
 const disabledCompanyCheckout = await fetch(new URL("/api/billing/checkout", baseUrl), {

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ApiForm } from "@/components/forms/ApiForm";
 import { pageMeta } from "@/lib/seo";
+import { employerMarketCountries } from "@/lib/employer-pricing";
 
 export const metadata = {
   ...pageMeta({ title: "Create account", description: "Create a ZibaHub candidate or employer account.", path: "/sign-up" }),
@@ -29,6 +30,13 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
             </select>
           </label>
           <label>Company name (employers)<input name="companyName" minLength={2} autoComplete="organization" placeholder="Enter if registering as an employer" /></label>
+          <label>
+            Hiring country (employers — required)
+            <select name="companyCountry" defaultValue="">
+              <option value="">Choose the country where your company hires</option>
+              {employerMarketCountries.map((country) => <option key={country} value={country}>{country}</option>)}
+            </select>
+          </label>
         </ApiForm>
         <p className="muted" style={{ marginTop: 14 }}>
           Password needs at least 10 characters, including a letter and a number. Admin accounts are not created from this form. Already registered? <Link href="/sign-in">Sign in</Link>.

@@ -83,6 +83,24 @@ export async function requestCompanyListing(userId: string) {
   requireSupportedBillingMarket(company.country, "company listing");
   if (company.status === "PUBLISHED") throw new AppError(409, "company_already_listed", "Your company listing is already active.");
   if (company.status === "REJECTED" || company.status === "ARCHIVED") throw new AppError(403, "company_inactive", "This company profile cannot be listed. Contact support.");
+  const stripe = getStripe();
+  if (!stripe || !paymentsConfigured()) {
+    throw new AppError(503, "payments_not_configured", "Secure online payments are not configured yet. No payment has been taken.");
+  }
+  const previousPayment = await db.payment.findFirst({
+    where: { userId, purpose: "company_listing", referenceId: company.id, status: { in: ["PENDING", "REQUIRES_ACTION"] }, stripeSessionId: { not: null } },
+    orderBy: { createdAt: "desc" },
+  });
+  if (previousPayment?.stripeSessionId) {
+    const previousSession = await stripe.checkout.sessions.retrieve(previousPayment.stripeSessionId);
+    if (previousSession.status === "open" && previousSession.url) {
+      return { configured: true as const, url: previousSession.url, paymentId: previousPayment.id };
+    }
+    if (previousSession.status === "complete") {
+      throw new AppError(409, "company_listing_confirmation_pending", "Stripe has completed this payment. Your company listing is awaiting payment confirmation; refresh this page shortly.");
+    }
+    await db.payment.updateMany({ where: { id: previousPayment.id, status: { in: ["PENDING", "REQUIRES_ACTION"] } }, data: { status: "CANCELED" } });
+  }
   const pricing = getEmployerMarketPricing(company.country);
   return startPayment({
     userId,
