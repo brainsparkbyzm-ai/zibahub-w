@@ -2,16 +2,35 @@ import { getCurrentUser } from "@/lib/session";
 import { db } from "@/lib/db";
 import { ApiForm } from "@/components/forms/ApiForm";
 import { EmployerDocuments } from "@/components/workspaces/EmployerDocuments";
-import { employerMarketCountries } from "@/lib/employer-pricing";
+import { CompanyListingPaymentDialog } from "@/components/workspaces/CompanyListingPaymentDialog";
+import { employerMarketCountries, getEmployerMarketPricing, isSupportedEmployerMarket } from "@/lib/employer-pricing";
+import { paymentsConfigured } from "@/lib/payments";
+import { money } from "@/lib/format";
 
-export default async function CompanyProfilePage() {
+export default async function CompanyProfilePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  const checkout = Array.isArray(params.checkout) ? params.checkout[0] : params.checkout;
+  const payment = Array.isArray(params.payment) ? params.payment[0] : params.payment;
   const user = await getCurrentUser();
   const company = user ? await db.company.findUnique({ where: { ownerId: user.id } }) : null;
   const documents = company ? await db.employerDocument.findMany({ where: { companyId: company.id, jobId: null }, orderBy: { createdAt: "desc" }, select: { id: true, title: true, category: true, originalName: true, sizeBytes: true, createdAt: true } }) : [];
+  const supportedMarket = Boolean(company && isSupportedEmployerMarket(company.country));
+  const pricing = supportedMarket ? getEmployerMarketPricing(company?.country) : null;
+
   return (
     <div>
       <h1 className="page-title">Company profile</h1>
-      <ApiForm action="/api/employer/company" submitLabel="Save company">
+      {payment === "success" ? (
+        <div className="notice" role="status" style={{ marginBottom: 16 }}>
+          Payment submitted. Your company listing will activate when Stripe confirms the payment.
+        </div>
+      ) : payment === "cancelled" ? (
+        <div className="notice" role="status" style={{ marginBottom: 16 }}>
+          Checkout was cancelled. No completed payment was recorded; you can reopen the direct payment window below.
+        </div>
+      ) : null}
+
+      <ApiForm action="/api/employer/company" submitLabel="Save company profile">
         <label>Name<input name="name" required defaultValue={company?.name || ""} /></label>
         <label>Website<input name="website" defaultValue={company?.website || ""} /></label>
         <label>Description<textarea name="description" defaultValue={company?.description || ""} /></label>
@@ -21,8 +40,44 @@ export default async function CompanyProfilePage() {
         <label>Size<input name="size" defaultValue={company?.size || ""} /></label>
         <label>Logo URL<input name="logoUrl" defaultValue={company?.logoUrl || ""} placeholder="https://… image under 2 MB, https only" /></label>
       </ApiForm>
-      {company ? <EmployerDocuments documents={documents} /> : <p>Save your company profile first, then upload certificates, licences, insurance and registration documents. Company listing activation is handled by secure payment confirmation.</p>}
-      <p>After email verification, pay the company listing fee under <a href="/employer/billing">Billing</a> to publish your company and all pending jobs automatically.</p>
+
+      {company ? (
+        <section className="card zh-company-listing-checkout" aria-labelledby="company-listing-heading">
+          <div>
+            <p className="kicker">Company listing</p>
+            <h2 id="company-listing-heading">{company.name}</h2>
+            <p className="muted">Listing status: <strong>{company.status.replaceAll("_", " ")}</strong></p>
+          </div>
+          {company.status === "PUBLISHED" ? (
+            <p>Your company page is live. Standard company job posts are included.</p>
+          ) : company.status === "PENDING" && pricing ? (
+            <>
+              <p>Activate your public company page with one secure, one-time payment for {company.country}. No monthly billing.</p>
+              <div className="zh-company-listing-price">
+                <span>One-time company listing fee</span>
+                <strong>{money(pricing.COMPANY, pricing.currency)}</strong>
+              </div>
+              <CompanyListingPaymentDialog
+                amountLabel={money(pricing.COMPANY, pricing.currency)}
+                country={company.country || pricing.country}
+                emailVerified={Boolean(user?.emailVerifiedAt)}
+                paymentsReady={paymentsConfigured()}
+                initialOpen={checkout === "company-listing"}
+              />
+            </>
+          ) : company.status === "PENDING" ? (
+            <p>Choose a supported hiring market and save your profile to unlock the direct payment window.</p>
+          ) : (
+            <p>This company listing is not eligible for payment activation. Contact ZibaHub support for help.</p>
+          )}
+        </section>
+      ) : null}
+
+      {company ? (
+        <EmployerDocuments documents={documents} />
+      ) : (
+        <p>Save your company profile first, then upload certificates, licences, insurance and registration documents. After you save a supported hiring market, the direct company listing payment window opens automatically.</p>
+      )}
     </div>
   );
 }
