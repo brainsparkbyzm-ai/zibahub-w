@@ -159,6 +159,13 @@ export default async function JobDetail({ params }: { params: Promise<{ slug: st
         <p>Use the employer-provided description and requirements to confirm any required licence or certification, relevant experience, shift pattern, travel, tools and safety expectations. These details vary by employer and local rules; ZibaHub does not infer qualifications that are not stated in the listing. Check the application destination and closing date before sharing personal information.</p>
         {job.sourceUrl ? <p><a href={job.sourceUrl} target="_blank" rel="nofollow noopener noreferrer">View original job listing</a></p> : null}
       </section>
+      {job.country === "Canada" && /newfoundland/i.test([job.city, job.region].filter(Boolean).join(" ")) ? (
+        <section className="card" aria-label="Regional skilled-trades jobs">
+          <h2>More skilled-trades jobs in Newfoundland and Labrador</h2>
+          <p>Browse current regional openings, including millwright and industrial maintenance roles when employers have active vacancies.</p>
+          <Link className="btn btn-ghost" href="/jobs-in-newfoundland-labrador">Explore Newfoundland and Labrador jobs</Link>
+        </section>
+      ) : null}
       {job.isSeed ? <div className="notice">Sample listing for development. Do not treat the employer, pay, or requirements as a verified opening.</div> : null}
       <div className="grid-2">
         <article className="prose card" dangerouslySetInnerHTML={{ __html: renderMarkdown(job.description) }} />
