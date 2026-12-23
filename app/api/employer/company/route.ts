@@ -24,8 +24,15 @@ export async function POST(request: Request) {
     }
     const data = { name: parsed.data.name, website: parsed.data.website || null, description: parsed.data.description || null, country: parsed.data.country || null, region: parsed.data.region || null, city: parsed.data.city || null, size: parsed.data.size || null, logoUrl: logoUrl || null };
     const existing = await db.company.findUnique({ where: { ownerId: user.id } });
-    if (existing) await db.company.update({ where: { id: existing.id }, data });
-    else await db.company.create({ data: { ...data, ownerId: user.id, slug: uniqueSlug(parsed.data.name), status: "PENDING" } });
-    return ok(request, { message: "Company saved. Pay the one-time company listing fee to publish your page and any pending jobs automatically." }, "/employer/profile");
+    const saved = existing
+      ? await db.company.update({ where: { id: existing.id }, data, select: { status: true } })
+      : await db.company.create({ data: { ...data, ownerId: user.id, slug: uniqueSlug(parsed.data.name), status: "PENDING" }, select: { status: true } });
+    const redirect = saved.status === "PENDING"
+      ? "/employer/profile?checkout=company-listing"
+      : "/employer/profile";
+    const message = saved.status === "PENDING"
+      ? "Company profile saved. Review the one-time listing fee to activate your company page."
+      : "Company profile saved.";
+    return ok(request, { message }, redirect);
   } catch (error) { return fail(error); }
 }
