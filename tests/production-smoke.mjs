@@ -493,7 +493,52 @@ const employerVerification = await get("/api/auth/verify", {
   body: JSON.stringify({ code: employerCode }),
 });
 assert.equal(employerVerification.status, 200, "employer should be able to verify its email using a six-digit code");
-assert.equal((await employerVerification.json()).redirect, "/employer", "employer verification should return to the hiring workspace");
+assert.equal((await employerVerification.json()).redirect, "/employer/profile?checkout=company-listing", "employer verification should open the direct company listing payment flow");
+assert.ok((await prisma.user.findUniqueOrThrow({ where: { id: employer.id } })).emailVerifiedAt, "employer email should be marked verified");
+
+// Saving an employer's pending company must send them straight to the direct
+// one-time listing payment modal, without routing them through Billing.
+const companyProfileSave = await get("/api/employer/company", {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: baseUrl, cookie: employerCookie },
+  body: JSON.stringify({
+    name: "CI Smoke Trades Ltd",
+    website: "https://ci-smoke.example.invalid",
+    description: "CI fixture company profile used to verify the direct employer listing payment path.",
+    country: "Canada",
+    region: "Ontario",
+    city: "Toronto",
+    size: "2-10",
+  }),
+});
+assert.equal(companyProfileSave.status, 200, "verified employer should be able to save its company profile");
+const companyProfileSaveBody = await companyProfileSave.json();
+assert.equal(companyProfileSaveBody.ok, true, "company profile save should return success");
+assert.equal(companyProfileSaveBody.redirect, "/employer/profile?checkout=company-listing", "pending company save should open the listing payment modal");
+const pendingCompany = await prisma.company.findUniqueOrThrow({ where: { id: employer.company.id } });
+assert.equal(pendingCompany.status, "PENDING", "saving a company profile must not publish it before payment");
+
+const directListingProfile = await get("/employer/profile?checkout=company-listing", { headers: { cookie: employerCookie } });
+assert.equal(directListingProfile.status, 200, "employer should open the direct company listing profile route");
+const directListingHtml = await directListingProfile.text();
+assert.match(directListingHtml, /role="dialog"/, "direct listing route should render its payment dialog");
+assert.match(directListingHtml, /Activate your company page/, "payment dialog should explain the listing activation");
+assert.match(directListingHtml, /One-time payment/, "payment dialog should show a one-time fee");
+assert.match(directListingHtml, /No monthly subscription or automatic renewal/, "company listing must not imply a recurring payment");
+assert.match(directListingHtml, /Online payment is not enabled yet/, "checkout must stay unavailable in CI without Stripe production credentials");
+
+const employerPaymentsBeforeCheckout = await prisma.payment.count({ where: { userId: employer.id } });
+const disabledCompanyCheckout = await fetch(new URL("/api/billing/checkout", baseUrl), {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: baseUrl, cookie: employerCookie },
+  body: JSON.stringify({ product: "COMPANY_LISTING" }),
+});
+assert.equal(disabledCompanyCheckout.status, 503, "company checkout must refuse to charge while Stripe is not configured");
+const disabledCompanyCheckoutBody = await disabledCompanyCheckout.json();
+assert.equal(disabledCompanyCheckoutBody.error?.code, "payments_not_configured", "disabled checkout should return a safe Stripe readiness error");
+assert.equal(await prisma.payment.count({ where: { userId: employer.id } }), employerPaymentsBeforeCheckout, "disabled checkout must not create a payment record or charge");
+
+
 assert.ok((await prisma.user.findUniqueOrThrow({ where: { id: employer.id } })).emailVerifiedAt, "employer email should be marked verified");
 
 // Simulate the state reached only after the signed Stripe webhook confirms the company listing payment.
@@ -513,6 +558,9 @@ const employerLoginCookie = employerLogin.headers.get("set-cookie")?.split(";")[
 assert.ok(employerLoginCookie, "employer login should establish a session cookie");
 const employerWorkspace = await get("/employer", { headers: { cookie: employerLoginCookie } });
 assert.equal(employerWorkspace.status, 200, "registered employer should be able to open the hiring workspace");
+const employerWorkspaceHtml = await employerWorkspace.text();
+assert.doesNotMatch(employerWorkspaceHtml, /href="\\/employer\\/billing"/, "separate Billing navigation must be hidden from the employer workspace");
+assert.match(employerWorkspaceHtml, /Activate company listing/, "pending employers should have a direct company listing action");
 const jobSubmission = await get("/api/employer/jobs", {
   method: "POST",
   headers: { "content-type": "application/json", origin: baseUrl, cookie: employerCookie },
