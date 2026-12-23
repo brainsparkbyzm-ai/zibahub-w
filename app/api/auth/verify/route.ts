@@ -23,9 +23,9 @@ export async function POST(request: Request) {
     if (typeof body.code === "string") {
       const user = await requireUser();
       const verified = await verifyEmailCode(user.id, body.code);
-      return Response.json({ ok: true, message: "Email verified.", redirect: verified.role === "EMPLOYER" ? "/employer" : verified.role === "ADMIN" ? "/admin" : "/dashboard" });
+      return Response.json({ ok: true, message: "Email verified.", redirect: verified.role === "EMPLOYER" ? "/employer/profile?checkout=company-listing" : verified.role === "ADMIN" ? "/admin" : "/dashboard" });
     }
     const verified = await verifyEmail(String(body.token || ""));
-    return Response.json({ ok: true, message: "Email verified.", redirect: verified.role === "EMPLOYER" ? "/employer" : verified.role === "ADMIN" ? "/admin" : "/dashboard" });
+    return Response.json({ ok: true, message: "Email verified.", redirect: verified.role === "EMPLOYER" ? "/employer/profile?checkout=company-listing" : verified.role === "ADMIN" ? "/admin" : "/dashboard" });
   } catch (error) { return fail(error); }
 }
