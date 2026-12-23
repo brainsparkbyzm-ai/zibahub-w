@@ -247,6 +247,7 @@ export function HomeSections({ data }: { data?: HomeData }) {
           <Link className="chip" href="/articles">Skilled-trades career articles</Link>
           <Link className="chip" href="/guides">Trade career guides</Link>
           <Link className="chip" href="/jobs">Current skilled-trades jobs</Link>
+          <Link className="chip" href="/jobs-in-newfoundland-labrador">Newfoundland and Labrador skilled-trades jobs</Link>
         </div>
       </section>
 
