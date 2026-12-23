@@ -560,7 +560,7 @@ const employerWorkspace = await get("/employer", { headers: { cookie: employerLo
 assert.equal(employerWorkspace.status, 200, "registered employer should be able to open the hiring workspace");
 const employerWorkspaceHtml = await employerWorkspace.text();
 assert.ok(!employerWorkspaceHtml.includes('href="/employer/billing"'), "separate Billing navigation must be hidden from the employer workspace");
-assert.match(employerWorkspaceHtml, /Activate company listing/, "pending employers should have a direct company listing action");
+assert.match(employerWorkspaceHtml, /Manage company profile/, "published employers should be able to manage their company profile");
 const jobSubmission = await get("/api/employer/jobs", {
   method: "POST",
   headers: { "content-type": "application/json", origin: baseUrl, cookie: employerCookie },
