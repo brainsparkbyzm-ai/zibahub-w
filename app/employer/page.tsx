@@ -32,7 +32,7 @@ export default async function EmployerHome() {
           </div>
           <p className="muted" style={{ marginTop: 14 }}>
             {company.status !== "PUBLISHED"
-              ? "Pay the company listing fee to publish your company and pending jobs automatically."
+              ? "Complete your company profile and activate it with the direct one-time payment window."
               : "Your company listing is live; standard jobs can publish automatically."}
           </p>
         </>
@@ -40,7 +40,9 @@ export default async function EmployerHome() {
       <div className="row" style={{ marginTop: 18 }}>
         <Link className="btn btn-amber" href="/employer/jobs/new">Post a job</Link>
         <Link className="btn btn-ghost" href="/employer/jobs">Manage jobs</Link>
-        <Link className="btn-line" href="/employer/billing">Company listing &amp; promotions</Link>
+        {company.status !== "PUBLISHED"
+          ? <Link className="btn btn-amber" href="/employer/profile?checkout=company-listing">Activate company listing</Link>
+          : <Link className="btn-line" href="/employer/profile">Manage company profile</Link>}
       </div>
     </div>
   );
