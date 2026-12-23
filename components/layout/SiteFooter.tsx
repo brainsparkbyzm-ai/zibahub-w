@@ -10,6 +10,7 @@ const groups = [
       ["USA Jobs", "/jobs-in-usa"], ["UK Jobs", "/jobs-in-uk"], ["Canada Jobs", "/jobs-in-canada"],
       ["Germany Jobs", "/jobs-in-germany"], ["France Jobs", "/jobs-in-france"],
       ["Australia Jobs", "/jobs-in-australia"], ["New Zealand Jobs", "/jobs-in-new-zealand"],
+      ["North Bay, Ontario Jobs", "/jobs-in-north-bay-ontario"],
     ],
   },
   {
