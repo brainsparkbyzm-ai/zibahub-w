@@ -30,6 +30,23 @@ export default async function CompanyProfilePage({ searchParams }: { searchParam
         </div>
       ) : null}
 
+      {company?.status === "PENDING" && !pricing ? (
+        <section className="card" aria-labelledby="company-market-heading">
+          <p className="kicker">Continue to payment</p>
+          <h2 id="company-market-heading">Choose your hiring market</h2>
+          <p className="muted">Select where your company hires so ZibaHub can show the correct one-time listing fee and open secure checkout.</p>
+          <ApiForm action="/api/employer/company" submitLabel="Continue to secure payment">
+            <input type="hidden" name="name" value={company.name} />
+            <label>
+              Hiring country
+              <select name="country" required defaultValue="">
+                <option value="">Choose a hiring market</option>
+                {employerMarketCountries.map((country) => <option key={country} value={country}>{country}</option>)}
+              </select>
+            </label>
+          </ApiForm>
+        </section>
+      ) : (
       <ApiForm action="/api/employer/company" submitLabel="Save company profile">
         <label>Name<input name="name" required defaultValue={company?.name || ""} /></label>
         <label>Website<input name="website" defaultValue={company?.website || ""} /></label>
@@ -40,8 +57,9 @@ export default async function CompanyProfilePage({ searchParams }: { searchParam
         <label>Size<input name="size" defaultValue={company?.size || ""} /></label>
         <label>Logo URL<input name="logoUrl" defaultValue={company?.logoUrl || ""} placeholder="https://… image under 2 MB, https only" /></label>
       </ApiForm>
+      )}
 
-      {company ? (
+      {company && !(company.status === "PENDING" && !pricing) ? (
         <section className="card zh-company-listing-checkout" aria-labelledby="company-listing-heading">
           <div>
             <p className="kicker">Company listing</p>
