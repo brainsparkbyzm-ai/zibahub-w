@@ -40,9 +40,13 @@ export default async function EmployerHome() {
       <div className="row" style={{ marginTop: 18 }}>
         <Link className="btn btn-amber" href="/employer/jobs/new">Post a job</Link>
         <Link className="btn btn-ghost" href="/employer/jobs">Manage jobs</Link>
-        {company.status !== "PUBLISHED"
-          ? <Link className="btn btn-amber" href="/employer/profile?checkout=company-listing">Activate company listing</Link>
-          : <Link className="btn-line" href="/employer/profile">Manage company profile</Link>}
+        {company ? (
+          company.status !== "PUBLISHED"
+            ? <Link className="btn btn-amber" href="/employer/profile?checkout=company-listing">Activate company listing</Link>
+            : <Link className="btn-line" href="/employer/profile">Manage company profile</Link>
+        ) : (
+          <Link className="btn btn-amber" href="/employer/profile">Create company profile</Link>
+        )}
       </div>
     </div>
   );
