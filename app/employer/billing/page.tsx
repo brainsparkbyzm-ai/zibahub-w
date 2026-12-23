@@ -29,38 +29,14 @@ export default async function BillingPage() {
 
   return (
     <div>
-      <h1 className="page-title">Employer billing &amp; promotions</h1>
-      <p>Pay once for individual company/job promotions, or use a monthly recruiter membership for repeat hiring. Standard candidate job search stays free.</p>
+      <h1 className="page-title">Employer promotions &amp; payment history</h1>
+      <p>Manage optional employer profile, job and training promotions here. Company listing activation is handled directly from your company profile.</p>
       {!ready ? (
         <div className="notice">
           Live checkout is locked until the Stripe account owner completes Stripe onboarding and sets the production readiness flag. No customer payment can be taken while this gate is off.
         </div>
       ) : (
         <p className="notice">Checkout is available. Company listings, job upgrades and recruiter credits activate only after Stripe confirms payment by webhook.</p>
-      )}
-
-      {company ? (
-        <section className="card" style={{ display: "grid", gap: 10, marginTop: 16, marginBottom: 16 }}>
-          <h2>Company listing</h2>
-          <p className="row" style={{ alignItems: "center" }}>
-            <strong>{company.name}</strong>
-            <span className="badge">{titleCaseEnum(company.status)}</span>
-          </p>
-          {company.status === "PUBLISHED" ? (
-            <p>Your company listing is active in {company.country || "your selected market"}. Standard job posts are included.</p>
-          ) : (
-            <>
-              <p>One-time local price: {money(pricing.COMPANY, pricing.currency)}. Payment activates your company page and publishes valid pending jobs.</p>
-              {ready ? (
-                <ApiForm action="/api/billing/checkout" submitLabel="Pay & publish company">
-                  <input type="hidden" name="product" value="COMPANY_LISTING" />
-                </ApiForm>
-              ) : <Link className="btn btn-line" href="/employer/profile">Complete company profile</Link>}
-            </>
-          )}
-        </section>
-      ) : (
-        <div className="notice" style={{ marginTop: 16 }}>Complete your <Link href="/employer/profile">company profile</Link> before checkout.</div>
       )}
 
       {company?.status === "PUBLISHED" ? (
