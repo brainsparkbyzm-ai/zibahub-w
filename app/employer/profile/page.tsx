@@ -37,6 +37,12 @@ export default async function CompanyProfilePage({ searchParams }: { searchParam
           <p className="muted">Select where your company hires so ZibaHub can show the correct one-time listing fee and open secure checkout.</p>
           <ApiForm action="/api/employer/company" submitLabel="Continue to secure payment">
             <input type="hidden" name="name" value={company.name} />
+            <input type="hidden" name="website" value={company.website || ""} />
+            <input type="hidden" name="description" value={company.description || ""} />
+            <input type="hidden" name="region" value={company.region || ""} />
+            <input type="hidden" name="city" value={company.city || ""} />
+            <input type="hidden" name="size" value={company.size || ""} />
+            <input type="hidden" name="logoUrl" value={company.logoUrl || ""} />
             <label>
               Hiring country
               <select name="country" required defaultValue="">
