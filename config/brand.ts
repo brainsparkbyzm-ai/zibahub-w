@@ -4,7 +4,7 @@ export const brand = {
   tagline: "Skilled trades. Brighter futures.",
   description:
     "Find skilled-trade jobs, apprenticeships, training, salary information and career resources across the United States, United Kingdom, Canada, Germany, France, Australia and New Zealand.",
-  url: process.env.APP_URL || "https://www.zibahub.site",
+  url: "https://www.zibahub.site",
   colors: {
     paper: "#F7F5EF",
     ink: "#20231F",
