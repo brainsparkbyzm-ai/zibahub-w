@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 const JOB_INDEXABILITY_POLICY_UPDATED_AT = new Date("2026-12-15T00:00:00.000Z");
 
-function useQueryResult<T>(
+function readQueryResult<T>(
   result: PromiseSettledResult<T>,
   fallback: T,
   label: string,
@@ -126,16 +126,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     articlesResult,
   ] = results;
 
-  const jobs = useQueryResult(jobsResult, [], "active jobs");
-  const trades = useQueryResult(tradesResult, [], "trades");
-  const salaryTrades = useQueryResult(salaryTradesResult, [], "salary trades");
-  const guides = useQueryResult(guidesResult, [], "guides");
-  const courses = useQueryResult(coursesResult, [], "courses");
-  const certificationCount = useQueryResult(certificationCountResult, 0, "certifications");
-  const apprenticeships = useQueryResult(apprenticeshipsResult, [], "apprenticeships");
-  const companies = useQueryResult(companiesResult, [], "companies");
-  const products = useQueryResult(productsResult, [], "affiliate products");
-  const articles = useQueryResult(articlesResult, [], "articles");
+  const jobs = readQueryResult(jobsResult, [], "active jobs");
+  const trades = readQueryResult(tradesResult, [], "trades");
+  const salaryTrades = readQueryResult(salaryTradesResult, [], "salary trades");
+  const guides = readQueryResult(guidesResult, [], "guides");
+  const courses = readQueryResult(coursesResult, [], "courses");
+  const certificationCount = readQueryResult(certificationCountResult, 0, "certifications");
+  const apprenticeships = readQueryResult(apprenticeshipsResult, [], "apprenticeships");
+  const companies = readQueryResult(companiesResult, [], "companies");
+  const products = readQueryResult(productsResult, [], "affiliate products");
+  const articles = readQueryResult(articlesResult, [], "articles");
 
   const countryLandingRoutes = [
     { country: "United States", path: "/jobs-in-usa" },
