@@ -235,6 +235,21 @@ export function HomeSections({ data }: { data?: HomeData }) {
         )}
       </section>
 
+      <section className="zh-v2-section" aria-label="Skilled-trades articles and career insights">
+        <SectionHeading
+          eyebrow="CAREER INSIGHTS"
+          title="Practical advice for skilled-trades careers"
+          description="Read original guidance for evaluating vacancies, starting a new role safely and hiring skilled tradespeople."
+          href="/articles"
+          linkLabel="Explore all articles"
+        />
+        <div className="chips">
+          <Link className="chip" href="/articles">Skilled-trades career articles</Link>
+          <Link className="chip" href="/guides">Trade career guides</Link>
+          <Link className="chip" href="/jobs">Current skilled-trades jobs</Link>
+        </div>
+      </section>
+
       <section className="zh-v2-affiliate" aria-labelledby="zh-v2-affiliate-title">
         <div className="zh-v2-affiliate-heading">
           <div><span className="zh-v2-eyebrow">EQUIPMENT & CAREER RESOURCES</span><h2 id="zh-v2-affiliate-title">Tools & affiliate resources</h2><p>Explore trade tools, workwear and equipment resources published in the ZibaHub directory.</p></div>
