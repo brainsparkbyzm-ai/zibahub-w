@@ -74,7 +74,7 @@ export function HomeSections({ data }: { data?: HomeData }) {
           </form>
           <div className="zh-v2-popular">
             <span>Popular searches</span>
-            {["Electrician", "Plumber", "HVAC", "Welder", "Carpenter"].map((term) => (
+            {["Electrician", "Plumber", "HVAC", "Welder", "Carpenter", "Millwright"].map((term) => (
               <Link href={"/jobs?q=" + encodeURIComponent(term)} key={term}>{term}</Link>
             ))}
           </div>
