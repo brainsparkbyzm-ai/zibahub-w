@@ -6,8 +6,20 @@ import { hasIndexableCountryJobSupply, hasPublishedArticleHub, hasPublishedDirec
 
 export const dynamic = "force-dynamic";
 
-// The indexing policy changed on 15 Dec 2026; sitemap lastmod reflects the page-level robots update.
 const JOB_INDEXABILITY_POLICY_UPDATED_AT = new Date("2026-12-15T00:00:00.000Z");
+
+function useQueryResult<T>(
+  result: PromiseSettledResult<T>,
+  fallback: T,
+  label: string,
+): T {
+  if (result.status === "fulfilled") return result.value;
+
+  // Keep the public XML valid, but make partial database failures visible in
+  // Netlify function logs instead of silently discarding every dynamic URL.
+  console.error(`[sitemap] Could not load ${label}; those URLs were omitted.`);
+  return fallback;
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Staging is deliberately excluded from search discovery.
@@ -23,6 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/industries",
     "/apprenticeships",
     "/for-employers",
+    "/post-job",
     "/about",
     "/help",
     "/pricing",
@@ -39,144 +52,158 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${brand.url}${path}`,
   }));
 
-  try {
-    const [
-      jobs,
-      trades,
-      salaryTrades,
-      guides,
-      courses,
-      certificationCount,
-      apprenticeships,
-      companies,
-      products,
-      articles,
-    ] = await Promise.all([
-      db.job.findMany({
-        where: {
-          status: "ACTIVE",
-          isSeed: false,
-          AND: [
-            { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
-            { OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] },
-          ],
-        },
-        select: {
-          slug: true,
-          source: true,
-          updatedAt: true,
-          description: true,
-          country: true,
-          companyId: true,
-          externalCompanyName: true,
-          sourceUrl: true,
-          applicationTarget: true,
-          city: true,
-          region: true,
-        },
-      }),
-      db.trade.findMany({
-        where: { status: "PUBLISHED", isSeed: false },
-        select: { slug: true, updatedAt: true },
-      }),
-      db.trade.findMany({
-        where: { status: "PUBLISHED", isSeed: false, salaryBands: { some: { isSeed: false } } },
-        select: { slug: true, updatedAt: true },
-      }),
-      db.guide.findMany({
-        where: { status: "PUBLISHED", isSeed: false },
-        select: { slug: true, updatedAt: true },
-      }),
-      db.course.findMany({
-        where: { status: "PUBLISHED", isSeed: false },
-        select: { slug: true, updatedAt: true },
-      }),
-      db.certification.count({ where: { status: "PUBLISHED", isSeed: false } }),
-      db.apprenticeship.findMany({
-        where: { status: "PUBLISHED", isSeed: false },
-        select: { slug: true, updatedAt: true },
-      }),
-      db.company.findMany({
-        where: { status: "PUBLISHED", isSeed: false },
-        select: { slug: true, updatedAt: true },
-      }),
-      db.affiliateProduct.findMany({
-        where: { status: "PUBLISHED", isSeed: false },
-        select: { slug: true, updatedAt: true },
-      }),
-      db.article.findMany({
-        where: { status: "PUBLISHED", isSeed: false },
-        select: { slug: true, updatedAt: true },
-      }),
-    ]);
+  // A single unavailable/temporarily failing content table must not remove
+  // valid job URLs (or other directory URLs) from the entire sitemap.
+  const results = await Promise.allSettled([
+    db.job.findMany({
+      where: {
+        status: "ACTIVE",
+        isSeed: false,
+        AND: [
+          { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+          { OR: [{ companyId: null }, { company: { status: "PUBLISHED", isSeed: false } }] },
+        ],
+      },
+      select: {
+        slug: true,
+        source: true,
+        updatedAt: true,
+        description: true,
+        country: true,
+        companyId: true,
+        externalCompanyName: true,
+        sourceUrl: true,
+        applicationTarget: true,
+        city: true,
+        region: true,
+      },
+    }),
+    db.trade.findMany({
+      where: { status: "PUBLISHED", isSeed: false },
+      select: { slug: true, updatedAt: true },
+    }),
+    db.trade.findMany({
+      where: { status: "PUBLISHED", isSeed: false, salaryBands: { some: { isSeed: false } } },
+      select: { slug: true, updatedAt: true },
+    }),
+    db.guide.findMany({
+      where: { status: "PUBLISHED", isSeed: false },
+      select: { slug: true, updatedAt: true },
+    }),
+    db.course.findMany({
+      where: { status: "PUBLISHED", isSeed: false },
+      select: { slug: true, updatedAt: true },
+    }),
+    db.certification.count({ where: { status: "PUBLISHED", isSeed: false } }),
+    db.apprenticeship.findMany({
+      where: { status: "PUBLISHED", isSeed: false },
+      select: { slug: true, updatedAt: true },
+    }),
+    db.company.findMany({
+      where: { status: "PUBLISHED", isSeed: false },
+      select: { slug: true, updatedAt: true },
+    }),
+    db.affiliateProduct.findMany({
+      where: { status: "PUBLISHED", isSeed: false },
+      select: { slug: true, updatedAt: true },
+    }),
+    db.article.findMany({
+      where: { status: "PUBLISHED", isSeed: false },
+      select: { slug: true, updatedAt: true },
+    }),
+  ] as const);
 
-    const countryLandingRoutes = [
-      { country: "United States", path: "/jobs-in-usa" },
-      { country: "United Kingdom", path: "/jobs-in-uk" },
-      { country: "Canada", path: "/jobs-in-canada" },
-      { country: "Germany", path: "/jobs-in-germany" },
-      { country: "France", path: "/jobs-in-france" },
-      { country: "Australia", path: "/jobs-in-australia" },
-      { country: "New Zealand", path: "/jobs-in-new-zealand" },
-      { country: "Netherlands", path: "/jobs-in-netherlands" },
-      { country: "Ireland", path: "/jobs-in-ireland" },
-      { country: "Spain", path: "/jobs-in-spain" },
-      { country: "Italy", path: "/jobs-in-italy" },
-    ]
-      .filter(({ country }) => hasIndexableCountryJobSupply(
-        jobs.filter((job) => job.country === country && isIndexableJob(job)).length,
-      ))
-      .map(({ path }) => ({ url: `${brand.url}${path}` }));
+  const [
+    jobsResult,
+    tradesResult,
+    salaryTradesResult,
+    guidesResult,
+    coursesResult,
+    certificationCountResult,
+    apprenticeshipsResult,
+    companiesResult,
+    productsResult,
+    articlesResult,
+  ] = results;
 
-    return [
-      ...staticRoutes,
-      ...(hasPublishedDirectoryContent(courses.length + certificationCount) ? [{ url: `${brand.url}/training` }] : []),
-      ...(trades.length ? [{ url: `${brand.url}/trades` }] : []),
-      ...(salaryTrades.length ? [{ url: `${brand.url}/salaries` }] : []),
-      ...(companies.length ? [{ url: `${brand.url}/employers` }] : []),
-      ...(products.length ? [{ url: `${brand.url}/tools` }] : []),
-      ...countryLandingRoutes,
-      ...(hasPublishedArticleHub(articles.length) ? [{ url: `${brand.url}/articles` }] : []),
-      ...jobs.filter((row) => row.source !== "JOBIBA" && isIndexableJob(row)).map((row) => ({
-        url: `${brand.url}/jobs/${row.slug}`,
-        lastModified: row.updatedAt > JOB_INDEXABILITY_POLICY_UPDATED_AT
-          ? row.updatedAt
-          : JOB_INDEXABILITY_POLICY_UPDATED_AT,
-      })),
-      ...trades.map((row) => ({
-        url: `${brand.url}/trades/${row.slug}`,
-        lastModified: row.updatedAt,
-      })),
-      ...salaryTrades.map((row) => ({
-        url: `${brand.url}/salaries/${row.slug}`,
-        lastModified: row.updatedAt,
-      })),
-      ...guides.map((row) => ({
-        url: `${brand.url}/guides/${row.slug}`,
-        lastModified: row.updatedAt,
-      })),
-      ...courses.map((row) => ({
-        url: `${brand.url}/training/${row.slug}`,
-        lastModified: row.updatedAt,
-      })),
-      ...apprenticeships.map((row) => ({
-        url: `${brand.url}/apprenticeships/${row.slug}`,
-        lastModified: row.updatedAt,
-      })),
-      ...companies.map((row) => ({
-        url: `${brand.url}/employers/${row.slug}`,
-        lastModified: row.updatedAt,
-      })),
-      ...products.map((row) => ({
-        url: `${brand.url}/tools/${row.slug}`,
-        lastModified: row.updatedAt,
-      })),
-      ...articles.map((row) => ({
-        url: `${brand.url}/articles/${row.slug}`,
-        lastModified: row.updatedAt,
-      })),
-    ];
-  } catch {
-    return staticRoutes;
-  }
+  const jobs = useQueryResult(jobsResult, [], "active jobs");
+  const trades = useQueryResult(tradesResult, [], "trades");
+  const salaryTrades = useQueryResult(salaryTradesResult, [], "salary trades");
+  const guides = useQueryResult(guidesResult, [], "guides");
+  const courses = useQueryResult(coursesResult, [], "courses");
+  const certificationCount = useQueryResult(certificationCountResult, 0, "certifications");
+  const apprenticeships = useQueryResult(apprenticeshipsResult, [], "apprenticeships");
+  const companies = useQueryResult(companiesResult, [], "companies");
+  const products = useQueryResult(productsResult, [], "affiliate products");
+  const articles = useQueryResult(articlesResult, [], "articles");
+
+  const countryLandingRoutes = [
+    { country: "United States", path: "/jobs-in-usa" },
+    { country: "United Kingdom", path: "/jobs-in-uk" },
+    { country: "Canada", path: "/jobs-in-canada" },
+    { country: "Germany", path: "/jobs-in-germany" },
+    { country: "France", path: "/jobs-in-france" },
+    { country: "Australia", path: "/jobs-in-australia" },
+    { country: "New Zealand", path: "/jobs-in-new-zealand" },
+    { country: "Netherlands", path: "/jobs-in-netherlands" },
+    { country: "Ireland", path: "/jobs-in-ireland" },
+    { country: "Spain", path: "/jobs-in-spain" },
+    { country: "Italy", path: "/jobs-in-italy" },
+  ]
+    .filter(({ country }) => hasIndexableCountryJobSupply(
+      jobs.filter((job) => job.country === country && isIndexableJob(job)).length,
+    ))
+    .map(({ path }) => ({ url: `${brand.url}${path}` }));
+
+  const entries: MetadataRoute.Sitemap = [
+    ...staticRoutes,
+    ...(hasPublishedDirectoryContent(courses.length + certificationCount) ? [{ url: `${brand.url}/training` }] : []),
+    ...(trades.length ? [{ url: `${brand.url}/trades` }] : []),
+    ...(salaryTrades.length ? [{ url: `${brand.url}/salaries` }] : []),
+    ...(companies.length ? [{ url: `${brand.url}/employers` }] : []),
+    ...(products.length ? [{ url: `${brand.url}/tools` }] : []),
+    ...countryLandingRoutes,
+    ...(hasPublishedArticleHub(articles.length) ? [{ url: `${brand.url}/articles` }] : []),
+    ...jobs.filter((row) => row.source !== "JOBIBA" && isIndexableJob(row)).map((row) => ({
+      url: `${brand.url}/jobs/${row.slug}`,
+      lastModified: row.updatedAt > JOB_INDEXABILITY_POLICY_UPDATED_AT
+        ? row.updatedAt
+        : JOB_INDEXABILITY_POLICY_UPDATED_AT,
+    })),
+    ...trades.map((row) => ({
+      url: `${brand.url}/trades/${row.slug}`,
+      lastModified: row.updatedAt,
+    })),
+    ...salaryTrades.map((row) => ({
+      url: `${brand.url}/salaries/${row.slug}`,
+      lastModified: row.updatedAt,
+    })),
+    ...guides.map((row) => ({
+      url: `${brand.url}/guides/${row.slug}`,
+      lastModified: row.updatedAt,
+    })),
+    ...courses.map((row) => ({
+      url: `${brand.url}/training/${row.slug}`,
+      lastModified: row.updatedAt,
+    })),
+    ...apprenticeships.map((row) => ({
+      url: `${brand.url}/apprenticeships/${row.slug}`,
+      lastModified: row.updatedAt,
+    })),
+    ...companies.map((row) => ({
+      url: `${brand.url}/employers/${row.slug}`,
+      lastModified: row.updatedAt,
+    })),
+    ...products.map((row) => ({
+      url: `${brand.url}/tools/${row.slug}`,
+      lastModified: row.updatedAt,
+    })),
+    ...articles.map((row) => ({
+      url: `${brand.url}/articles/${row.slug}`,
+      lastModified: row.updatedAt,
+    })),
+  ];
+
+  // Avoid duplicate <loc> entries when a content record shares a route.
+  return Array.from(new Map(entries.map((entry) => [entry.url, entry])).values());
 }
