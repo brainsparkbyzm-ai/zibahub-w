@@ -664,3 +664,149 @@
     padding: 13px 11px;
   }
 }
+
+
+/* Direct company-listing payment dialog */
+.zh-company-listing-checkout {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.zh-company-listing-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--zh-border);
+  border-radius: var(--zh-radius-card);
+  background: var(--zh-sage-soft);
+}
+
+.zh-company-listing-price span {
+  color: var(--zh-muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.zh-company-listing-price strong {
+  color: var(--zh-ink);
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.zh-payment-modal-backdrop {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 18px;
+  background: rgba(17, 24, 18, 0.68);
+  backdrop-filter: blur(4px);
+}
+
+.zh-payment-modal {
+  position: relative;
+  width: min(100%, 500px);
+  max-height: min(90dvh, 760px);
+  overflow-y: auto;
+  display: grid;
+  gap: 14px;
+  padding: clamp(22px, 5vw, 34px);
+  border: 1px solid var(--zh-border);
+  border-radius: var(--zh-radius-card);
+  color: var(--zh-ink);
+  background: var(--zh-surface);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+}
+
+.zh-payment-modal h2 {
+  margin: 0;
+  color: var(--zh-ink);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(25px, 4vw, 32px);
+  line-height: 1.1;
+}
+
+.zh-payment-modal > p {
+  margin: 0;
+}
+
+.zh-payment-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--zh-border);
+  border-radius: 50%;
+  color: var(--zh-ink);
+  background: var(--zh-surface-alt);
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.zh-payment-modal-price {
+  display: grid;
+  gap: 5px;
+  padding: 18px;
+  border: 1px solid var(--zh-border);
+  border-radius: var(--zh-radius-card);
+  background: var(--zh-sage);
+}
+
+.zh-payment-modal-price span {
+  color: var(--zh-ink);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.zh-payment-modal-price strong {
+  color: var(--zh-ink);
+  font-size: 34px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+
+.zh-payment-modal-price small,
+.zh-payment-modal-footnote {
+  color: var(--zh-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.zh-payment-modal-pay,
+.zh-payment-modal-cancel {
+  width: 100%;
+}
+
+.zh-payment-modal button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+@media (max-width: 540px) {
+  .zh-payment-modal-backdrop {
+    align-items: end;
+    padding: 8px;
+  }
+
+  .zh-payment-modal {
+    width: 100%;
+    max-height: 92dvh;
+    padding: 24px 18px 18px;
+    border-radius: 18px 18px 10px 10px;
+  }
+
+  .zh-payment-modal-price strong {
+    font-size: 30px;
+  }
+}
