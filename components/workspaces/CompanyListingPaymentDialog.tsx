@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 type Props = {
   amountLabel: string;
@@ -69,7 +70,7 @@ export function CompanyListingPaymentDialog({
         <div
           className="zh-payment-modal-backdrop"
           role="presentation"
-          onMouseDown={(event) => {
+          onClick={(event) => {
             if (event.target === event.currentTarget && !pending) setOpen(false);
           }}
         >
@@ -94,7 +95,7 @@ export function CompanyListingPaymentDialog({
             {error ? <div className="error-box" role="alert">{error}</div> : null}
             {!emailVerified ? (
               <div className="notice" role="status">
-                Verify your employer email before paying. <a href="/verify-email">Open email verification</a>.
+                Verify your employer email before paying. <Link href="/verify-email">Open email verification</Link>.
               </div>
             ) : !paymentsReady ? (
               <div className="notice" role="status">
