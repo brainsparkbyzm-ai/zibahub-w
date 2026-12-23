@@ -19,7 +19,6 @@ const groups = [
     links: [
       { href: "/employer/profile", label: "Company profile" },
       { href: "/employer/analytics", label: "Analytics" },
-      { href: "/employer/billing", label: "Billing" },
       { href: "/employer/settings", label: "Settings" },
     ],
   },
