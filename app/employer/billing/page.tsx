@@ -36,7 +36,7 @@ export default async function BillingPage() {
           Live checkout is locked until the Stripe account owner completes Stripe onboarding and sets the production readiness flag. No customer payment can be taken while this gate is off.
         </div>
       ) : (
-        <p className="notice">Checkout is available. Company listings, job upgrades and recruiter credits activate only after Stripe confirms payment by webhook.</p>
+        <p className="notice">Checkout is available. Paid promotions and recruiter credits activate only after Stripe confirms payment by webhook.</p>
       )}
 
       {company?.status === "PUBLISHED" ? (
