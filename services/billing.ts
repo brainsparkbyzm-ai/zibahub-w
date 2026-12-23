@@ -19,6 +19,8 @@ async function startPayment(input: {
   referenceId: string;
   productName: string;
   metadata: Record<string, string>;
+  successUrl?: string;
+  cancelUrl?: string;
 }) {
   const stripe = getStripe();
   if (!stripe || !paymentsConfigured()) {
@@ -40,8 +42,8 @@ async function startPayment(input: {
   try {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      success_url: `${brand.url}/employer/billing?payment=success`,
-      cancel_url: `${brand.url}/employer/billing?payment=cancelled`,
+      success_url: input.successUrl || `${brand.url}/employer/billing?payment=success`,
+      cancel_url: input.cancelUrl || `${brand.url}/employer/billing?payment=cancelled`,
       line_items: [{
         quantity: 1,
         price_data: {
@@ -90,6 +92,8 @@ export async function requestCompanyListing(userId: string) {
     referenceId: company.id,
     productName: "ZibaHub company listing",
     metadata: { purchaseType: "company_listing", companyId: company.id },
+    successUrl: `${brand.url}/employer/profile?payment=success`,
+    cancelUrl: `${brand.url}/employer/profile?payment=cancelled`,
   });
 }
 
