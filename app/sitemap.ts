@@ -19,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "",
     "/jobs",
     "/jobs-in-north-bay-ontario",
+    "/jobs-in-newfoundland-labrador",
     "/industries",
     "/apprenticeships",
     "/for-employers",
