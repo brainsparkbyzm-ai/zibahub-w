@@ -67,13 +67,7 @@ export function CompanyListingPaymentDialog({
         Open direct payment
       </button>
       {open ? (
-        <div
-          className="zh-payment-modal-backdrop"
-          role="presentation"
-          onClick={(event) => {
-            if (event.target === event.currentTarget && !pending) setOpen(false);
-          }}
-        >
+        <div className="zh-payment-modal-backdrop" role="presentation">
           <section className="zh-payment-modal" role="dialog" aria-modal="true" aria-labelledby="zh-company-payment-title">
             <button
               className="zh-payment-modal-close"
