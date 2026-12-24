@@ -8,7 +8,7 @@ import { brand } from "@/config/brand";
 import Script from "next/script";
 
 const noIndexSite = process.env.SITE_NOINDEX === "true";
-const shouldLoadAdSense = process.env.VERCEL_ENV === "production" && !noIndexSite;
+const shouldLoadAdSense = process.env.NODE_ENV === "production" && !noIndexSite;
 
 export const metadata: Metadata = {
   metadataBase: new URL(brand.url),
