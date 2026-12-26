@@ -23,10 +23,10 @@ test("candidate upload is private and employer download checks job-company owner
   assert.match(upload, /requireUser\(\)/);
   assert.match(upload, /rateLimit\(/);
   assert.match(upload, /isValidResumeFile\(/);
-  assert.match(upload, /resumeBytes:\s*bytes/);
+  assert.match(upload, /candidateResume\.upsert/);
   assert.match(employer, /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/);
   assert.match(employer, /job:\s*\{\s*company:\s*\{\s*ownerId:\s*user\.id/);
-  assert.match(employer, /resumeBytes/);
+  assert.match(employer, /resumeFile:\s*\{\s*select:\s*\{\s*contentBytes/);
 });
 
 test("candidate and employer pages expose controlled resume download links without loading file bytes in the listing", () => {
