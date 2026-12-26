@@ -568,6 +568,7 @@ model EmployerDocument {
   pathname     String   @unique
   contentType  String
   sizeBytes    Int
+  contentBytes Bytes?
   createdAt    DateTime @default(now())
 
   @@index([companyId, createdAt])

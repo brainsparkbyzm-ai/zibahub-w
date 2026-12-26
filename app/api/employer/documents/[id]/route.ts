@@ -12,9 +12,20 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       where: user.role === "ADMIN" ? { id } : { id, company: { ownerId: user.id } },
     });
     if (!document) throw new AppError(404, "not_found", "Document not found.");
-    const blob = await getPrivateDocument(document.pathname);
+    // New uploads are stored in PostgreSQL. Keep the Vercel Blob read fallback for documents uploaded before this migration.
+    let body: BodyInit;
+    if (document.contentBytes) {
+      // Copy Prisma's Uint8Array into a standalone ArrayBuffer for BlobPart compatibility.
+      const buffer = new ArrayBuffer(document.contentBytes.byteLength);
+      new Uint8Array(buffer).set(document.contentBytes);
+      body = new Blob([buffer], { type: document.contentType });
+    } else {
+      const legacyDocument = await getPrivateDocument(document.pathname);
+      if (!legacyDocument.body) throw new AppError(502, "document_unavailable", "The private document could not be retrieved.");
+      body = legacyDocument.body;
+    }
     const filename = document.originalName.replace(/[\\r\\n"]/g, "_");
-    return new Response(blob.body, {
+    return new Response(body, {
       headers: {
         "Content-Type": document.contentType,
         "Content-Length": String(document.sizeBytes),
