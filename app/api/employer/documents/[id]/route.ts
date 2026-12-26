@@ -12,9 +12,12 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       where: user.role === "ADMIN" ? { id } : { id, company: { ownerId: user.id } },
     });
     if (!document) throw new AppError(404, "not_found", "Document not found.");
-    const blob = await getPrivateDocument(document.pathname);
+    // New uploads are stored in PostgreSQL. Keep the Vercel Blob read fallback for documents uploaded before this migration.
+    const body = document.contentBytes
+      ? new Blob([document.contentBytes], { type: document.contentType })
+      : (await getPrivateDocument(document.pathname)).body;
     const filename = document.originalName.replace(/[\\r\\n"]/g, "_");
-    return new Response(blob.body, {
+    return new Response(body, {
       headers: {
         "Content-Type": document.contentType,
         "Content-Length": String(document.sizeBytes),
