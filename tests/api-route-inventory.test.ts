@@ -39,6 +39,7 @@ const EXPECTED_API_ROUTES = [
   "cron/yubhub/batch-8/route.ts",
   "cron/yubhub/batch-9/route.ts",
   "employer/applications/[id]/route.ts",
+  "employer/applications/[id]/resume/route.ts",
   "employer/candidates/route.ts",
   "employer/company/route.ts",
   "employer/documents/[id]/route.ts",
@@ -59,6 +60,7 @@ const EXPECTED_API_ROUTES = [
   "partner/jobs/import/route.ts",
   "partner/jobs/route.ts",
   "notifications/read/route.ts",
+  "profile/resume/route.ts",
   "profile/route.ts",
   "search/route.ts",
   "support/route.ts",
@@ -127,6 +129,7 @@ const REQUIRED_ROUTE_GUARDS: Record<string, RegExp> = {
   "cron/yubhub/batch-8/route.ts": /requireCronAuthorization\(request\)/,
   "cron/yubhub/batch-9/route.ts": /requireCronAuthorization\(request\)/,
   "employer/applications/[id]/route.ts": /requireRole\(\["EMPLOYER"\]\)/,
+  "employer/applications/[id]/resume/route.ts": /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/,
   "employer/candidates/route.ts": /requireRole\(\["EMPLOYER"\]\)/,
   "employer/company/route.ts": /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/,
   "employer/documents/[id]/route.ts": /requireRole\(\["EMPLOYER",\s*"ADMIN"\]\)/,
@@ -138,6 +141,7 @@ const REQUIRED_ROUTE_GUARDS: Record<string, RegExp> = {
   "jobs/[slug]/save/route.ts": /requireUser\(\)/,
   "notifications/read/route.ts": /requireUser\(\)/,
   "profile/route.ts": /requireUser\(\)/,
+  "profile/resume/route.ts": /requireRole\(\["USER"\]\)/,
   "auth/verify/route.ts": /requireUser\(\)/,
 };
 

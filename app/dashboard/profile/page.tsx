@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { publishedTrades } from "@/services/content";
 import { ApiForm } from "@/components/forms/ApiForm";
+import { ResumeUpload } from "@/components/workspaces/ResumeUpload";
 
 export default async function ProfilePage() {
   const user = await getCurrentUser();
@@ -23,6 +24,7 @@ export default async function ProfilePage() {
         <label>Skills, comma separated<input name="skills" defaultValue={user.skills.join(", ")} /></label>
         <label>Resume URL<input name="resumeUrl" defaultValue={user.resumeUrl || ""} /></label>
       </ApiForm>
+      <ResumeUpload fileName={user.resumeFileName} />
     </div>
   );
 }
