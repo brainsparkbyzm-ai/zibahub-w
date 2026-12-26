@@ -141,7 +141,7 @@ const REQUIRED_ROUTE_GUARDS: Record<string, RegExp> = {
   "jobs/[slug]/save/route.ts": /requireUser\(\)/,
   "notifications/read/route.ts": /requireUser\(\)/,
   "profile/route.ts": /requireUser\(\)/,
-  "profile/resume/route.ts": /requireUser\(\)/,
+  "profile/resume/route.ts": /requireRole\(\["USER"\]\)/,
   "auth/verify/route.ts": /requireUser\(\)/,
 };
 
