@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/session";
+import { requireRole } from "@/lib/session";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { fail, readBody } from "@/lib/http";
@@ -7,7 +7,7 @@ import { isValidResumeFile, MAX_RESUME_BYTES, RESUME_CONTENT_TYPE, safeResumeFil
 
 export async function POST(request: Request) {
   try {
-    const user = await requireUser();
+    const user = await requireRole(["USER"]);
     await rateLimit(`profile:resume-upload:${user.id}`, 10, 60 * 60 * 1000);
     const body = await readBody(request);
     const file = body.file;
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
 
 export async function GET() {
   try {
-    const user = await requireUser();
+    const user = await requireRole(["USER"]);
     await rateLimit(`profile:resume-download:${user.id}`, 60, 60 * 60 * 1000);
     const profile = await db.user.findUnique({
       where: { id: user.id },
@@ -65,7 +65,7 @@ export async function GET() {
 
 export async function DELETE(request: Request) {
   try {
-    const user = await requireUser();
+    const user = await requireRole(["USER"]);
     await rateLimit(`profile:resume-delete:${user.id}`, 10, 60 * 60 * 1000);
     await readBody(request);
     await db.$transaction([
