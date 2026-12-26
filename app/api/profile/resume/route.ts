@@ -17,11 +17,18 @@ export async function POST(request: Request) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (!isValidResumeFile(bytes, file.type)) throw new AppError(400, "file_content", "The file contents are not a valid PDF resume.");
     const resumeFileName = safeResumeFileName(file.name);
-    await db.user.update({
-      where: { id: user.id },
-      data: { resumeBytes: bytes, resumeFileName, resumeContentType: RESUME_CONTENT_TYPE },
-      select: { id: true },
-    });
+    await db.$transaction([
+      db.candidateResume.upsert({
+        where: { userId: user.id },
+        update: { contentBytes: bytes },
+        create: { userId: user.id, contentBytes: bytes },
+      }),
+      db.user.update({
+        where: { id: user.id },
+        data: { resumeFileName, resumeContentType: RESUME_CONTENT_TYPE },
+        select: { id: true },
+      }),
+    ]);
     return Response.json({ ok: true, message: "Resume uploaded privately.", resumeFileName });
   } catch (error) {
     return fail(error);
@@ -34,17 +41,18 @@ export async function GET() {
     await rateLimit(`profile:resume-download:${user.id}`, 60, 60 * 60 * 1000);
     const profile = await db.user.findUnique({
       where: { id: user.id },
-      select: { resumeBytes: true, resumeFileName: true, resumeContentType: true },
+      select: { resumeFileName: true, resumeContentType: true, resumeFile: { select: { contentBytes: true } } },
     });
-    if (!profile?.resumeBytes || !profile.resumeFileName) {
+    if (!profile?.resumeFile?.contentBytes || !profile.resumeFileName) {
       throw new AppError(404, "resume_not_found", "No uploaded resume was found.");
     }
-    const buffer = new ArrayBuffer(profile.resumeBytes.byteLength);
-    new Uint8Array(buffer).set(profile.resumeBytes);
+    const bytes = profile.resumeFile.contentBytes;
+    const buffer = new ArrayBuffer(bytes.byteLength);
+    new Uint8Array(buffer).set(bytes);
     return new Response(buffer, {
       headers: {
         "Content-Type": profile.resumeContentType || RESUME_CONTENT_TYPE,
-        "Content-Length": String(profile.resumeBytes.byteLength),
+        "Content-Length": String(bytes.byteLength),
         "Content-Disposition": `attachment; filename="${safeResumeFileName(profile.resumeFileName)}"`,
         "Cache-Control": "private, no-store, max-age=0",
         "X-Content-Type-Options": "nosniff",
@@ -60,11 +68,14 @@ export async function DELETE(request: Request) {
     const user = await requireUser();
     await rateLimit(`profile:resume-delete:${user.id}`, 10, 60 * 60 * 1000);
     await readBody(request);
-    await db.user.update({
-      where: { id: user.id },
-      data: { resumeBytes: null, resumeFileName: null, resumeContentType: null },
-      select: { id: true },
-    });
+    await db.$transaction([
+      db.candidateResume.deleteMany({ where: { userId: user.id } }),
+      db.user.update({
+        where: { id: user.id },
+        data: { resumeFileName: null, resumeContentType: null },
+        select: { id: true },
+      }),
+    ]);
     return Response.json({ ok: true, message: "Uploaded resume removed." });
   } catch (error) {
     return fail(error);
