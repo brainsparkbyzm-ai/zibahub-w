@@ -80,6 +80,7 @@ export async function getCurrentUser() {
         select: {
           id: true,
           email: true,
+          passwordHash: true,
           name: true,
           role: true,
           status: true,
