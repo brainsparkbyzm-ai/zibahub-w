@@ -13,13 +13,13 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     const application = await db.application.findFirst({
       where: user.role === "ADMIN" ? { id } : { id, job: { company: { ownerId: user.id } } },
       select: {
-        user: { select: { resumeBytes: true, resumeFileName: true, resumeContentType: true } },
+        user: { select: { resumeFileName: true, resumeContentType: true, resumeFile: { select: { contentBytes: true } } } },
       },
     });
-    if (!application?.user.resumeBytes || !application.user.resumeFileName) {
+    if (!application?.user.resumeFile?.contentBytes || !application.user.resumeFileName) {
       throw new AppError(404, "resume_not_found", "This candidate has not uploaded a PDF resume.");
     }
-    const bytes = application.user.resumeBytes;
+    const bytes = application.user.resumeFile.contentBytes;
     const buffer = new ArrayBuffer(bytes.byteLength);
     new Uint8Array(buffer).set(bytes);
     return new Response(buffer, {
