@@ -9,6 +9,7 @@ export function isValidResumeFile(bytes: Uint8Array, type: string) {
 }
 
 export function safeResumeFileName(name: string) {
-  const cleaned = name.replace(/[\\/\r\n\0"]/g, "_").slice(0, 160);
-  return cleaned.toLowerCase().endsWith(".pdf") ? cleaned : "resume.pdf";
+  const cleaned = name.replace(/[\\/\r\n\0"]/g, "_").slice(0, 156);
+  const base = cleaned.replace(/\.pdf$/i, "") || "resume";
+  return `${base}.pdf`;
 }
