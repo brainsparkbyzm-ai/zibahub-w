@@ -3,21 +3,11 @@ import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { fail, readBody } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
-import { putPrivateDocument } from "@/lib/blob";
 import { randomToken } from "@/lib/password";
+import { isValidEmployerDocumentFile, MAX_EMPLOYER_DOCUMENT_BYTES, safeEmployerDocumentFileName } from "@/lib/employer-document";
 
 const categories = new Set(["CERTIFICATE", "LICENSE", "INSURANCE", "BUSINESS_REGISTRATION", "SAFETY", "OTHER"]);
 const allowedTypes = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
-const MAX_FILE_SIZE = 3_500_000;
-
-function validFileSignature(bytes: Uint8Array, type: string) {
-  if (type === "application/pdf") return new TextDecoder().decode(bytes.slice(0, 5)) === "%PDF-";
-  if (type === "image/jpeg") return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  if (type === "image/png") return bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
-  if (type === "image/webp") return new TextDecoder().decode(bytes.slice(0, 4)) === "RIFF" && new TextDecoder().decode(bytes.slice(8, 12)) === "WEBP";
-  return false;
-}
-
 export async function POST(request: Request) {
   try {
     const user = await requireRole(["EMPLOYER", "ADMIN"]);
@@ -26,7 +16,7 @@ export async function POST(request: Request) {
     const body = await readBody(request);
     const file = body.file;
     if (!(file instanceof File)) throw new AppError(400, "file_required", "Choose a PDF, JPG, PNG or WebP file.");
-    if (file.size < 8 || file.size > MAX_FILE_SIZE) throw new AppError(413, "file_size", "Documents must be no larger than 3.5 MB.");
+    if (file.size < 8 || file.size > MAX_EMPLOYER_DOCUMENT_BYTES) throw new AppError(413, "file_size", "Documents must be no larger than 3.5 MB.");
     if (!allowedTypes.has(file.type)) throw new AppError(400, "file_type", "Only PDF, JPG, PNG and WebP files are accepted.");
     const title = typeof body.title === "string" ? body.title.trim() : "";
     const category = typeof body.category === "string" ? body.category : "OTHER";
@@ -40,12 +30,11 @@ export async function POST(request: Request) {
       if (!job) throw new AppError(404, "job_not_found", "That job does not belong to your company.");
     }
     const bytes = new Uint8Array(await file.arrayBuffer());
-    if (!validFileSignature(bytes, file.type)) throw new AppError(400, "file_content", "The file contents do not match the selected file type.");
-    const originalName = file.name.replace(/[\\/\\r\\n\\0]/g, "_").slice(0, 180) || "document";
-    const pathname = `employers/${company.id}/${jobId || "company"}/${randomToken().slice(0, 18)}-${originalName}`;
-    const stored = await putPrivateDocument(pathname, bytes, file.type);
+    if (!isValidEmployerDocumentFile(bytes, file.type)) throw new AppError(400, "file_content", "The file contents do not match the selected file type.");
+    const originalName = safeEmployerDocumentFileName(file.name);
+    const pathname = `db/employers/${company.id}/${jobId || "company"}/${randomToken().slice(0, 18)}`;
     const document = await db.employerDocument.create({
-      data: { companyId: company.id, jobId, title, category, originalName, pathname: stored.pathname, contentType: file.type, sizeBytes: file.size },
+      data: { companyId: company.id, jobId, title, category, originalName, pathname, contentType: file.type, sizeBytes: file.size, contentBytes: bytes },
       select: { id: true, title: true, category: true, originalName: true, sizeBytes: true, createdAt: true },
     });
     return Response.json({ ok: true, message: "Private document uploaded.", document });
