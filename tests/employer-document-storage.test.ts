@@ -16,14 +16,14 @@ test("accepts only matching PDF, JPEG, PNG and WebP file signatures", () => {
 
 test("keeps upload size limit and sanitizes original filenames", () => {
   assert.equal(MAX_EMPLOYER_DOCUMENT_BYTES, 3_500_000);
-  assert.equal(safeEmployerDocumentFileName("../company\\nlicense.pdf"), ".._company_license.pdf");
+  assert.equal(safeEmployerDocumentFileName("../company\nlicense.pdf"), ".._company_license.pdf");
   assert.equal(safeEmployerDocumentFileName(""), "document");
 });
 
 test("new employer uploads use database bytes; legacy Vercel documents keep read-only fallback", () => {
   const upload = readFileSync(join(process.cwd(), "app", "api", "employer", "documents", "route.ts"), "utf8");
   const download = readFileSync(join(process.cwd(), "app", "api", "employer", "documents", "[id]", "route.ts"), "utf8");
-  assert.match(upload, /contentBytes:\\s*bytes/);
+  assert.match(upload, /contentBytes:.*bytes/);
   assert.doesNotMatch(upload, /putPrivateDocument/);
   assert.match(download, /document\\.contentBytes/);
   assert.match(download, /getPrivateDocument/);
