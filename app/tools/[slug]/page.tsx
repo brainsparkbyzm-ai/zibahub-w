@@ -48,7 +48,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         {product.affiliateUrl ? (
           <>
             <p className="notice">
-              Affiliate disclosure: ZibaHub may earn a commission if you purchase through this link, at no extra cost to you. Read our{" "}
+              Paid link: ZibaHub may earn a commission if you purchase through this link, at no extra cost to you. Read our{" "}
               <Link href="/affiliate-disclosure">affiliate disclosure</Link>.
             </p>
             <a className="btn btn-amber" href={`/api/affiliate/go/${product.slug}`} rel="sponsored nofollow">Open merchant link</a>

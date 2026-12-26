@@ -6,11 +6,12 @@ import { parseImportedSalary } from "@/lib/salary";
 import { jobFingerprint } from "@/lib/job-fingerprint";
 import { sourceUrlIdentity } from "@/lib/source-url-identity";
 import { matchYubHubSectorTitle } from "@/lib/yubhub-sector";
-import { isLikelyServiceRequestTitle, normalizeEmployerName } from "@/lib/job-quality";
+import { isLikelyNonTradeCommercialTitle, isLikelyServiceRequestTitle, normalizeEmployerName } from "@/lib/job-quality";
 import { selectYubHubPage } from "@/lib/yubhub-page";
 import { selectRotatingSourceTasks } from "@/lib/rotating-source-tasks";
 import { rateLimit } from "@/lib/rate-limit";
 import { AppError } from "@/lib/errors";
+import { parseYubHubPublicCountryFeed } from "@/lib/yubhub-public-feed";
 
 const COUNTRIES = [
   { country: "Canada", code: "CA", slug: "canada", currency: "CAD" },
@@ -35,12 +36,12 @@ const CATEGORY_FACETS = [
 
 const MAX_SOURCE_RESPONSE_BYTES = 4 * 1024 * 1024;
 const MAX_EMPLOYER_PAGE_BYTES = 256 * 1024;
-// YubHub documents 30 API requests/minute. Share 24/minute across all
-// overlapping cron runs and reserve at most 18 list pages + 6 detail lookups.
+// YubHub documents a 30 requests/minute ceiling. Share a 24-request
+// rolling budget: up to 14 stats pages, one country feed and 9 detail lookups.
 const MAX_YUBHUB_REQUESTS_PER_MINUTE = 24;
-const MAX_SOURCE_PAGES_PER_RUN = 18;
-const MAX_SOURCE_TASKS_PER_RUN = 15;
-const MAX_DETAIL_FETCHES_PER_RUN = 6;
+const MAX_SOURCE_PAGES_PER_RUN = 14;
+const MAX_SOURCE_TASKS_PER_RUN = 7;
+const MAX_DETAIL_FETCHES_PER_RUN = 9;
 // Nine offset batches plus the daily base run rotate through all core markets.
 const MAX_MATCHED_JOBS_PER_RUN = 1_750;
 const MAX_MATCHES_PER_FACET = 60;
@@ -321,6 +322,32 @@ async function reserveYubHubRequest(): Promise<boolean> {
   }
 }
 
+async function fetchYubHubPublicCountryFeed(market: Market, deadline: number): Promise<{task:SourceTask;jobs:YubHubJob[];rawCount:number;rejected:number}|null> {
+  const remaining=deadline-Date.now();
+  if(remaining<=100 || !await reserveYubHubRequest()) return null;
+  const url=new URL("https://feeds.yubhub.co/facet/country/"+market.slug+".json");
+  const response=await fetch(url,{
+    headers:{Accept:"application/json","User-Agent":"ZibaHub Job Aggregator (https://www.zibahub.site)"},
+    signal:AbortSignal.timeout(Math.max(1,Math.min(8000,remaining-25))),
+    cache:"no-store",
+  });
+  if(!response.ok) throw new Error("YubHub public "+market.country+" feed: HTTP "+response.status);
+  const payload=await readBoundedJson(response,MAX_SOURCE_RESPONSE_BYTES,"YubHub public country feed");
+  const parsed=parseYubHubPublicCountryFeed(payload,market);
+  if(!parsed.authorized) throw new Error("YubHub public "+market.country+" feed was not accepted: "+(parsed.error||"rights validation failed"));
+  const jobs=parsed.jobs.map(job=>({
+    id:job.id,title:job.title,company:job.company,location:job.location,salary_range:job.salaryRange,
+    work_arrangement:job.workArrangement,experience_level:job.experienceLevel,category:job.category,
+    source_url:job.sourceUrl,enriched_at:job.postedAt,job_type:job.jobType,description:job.description,
+    skills:job.skills,posted_at:job.postedAt,expires_at:job.expiresAt,salary_min:job.salaryMin,
+    salary_max:job.salaryMax,salary_currency:job.salaryCurrency,salary_period:job.salaryPeriod,
+    address_locality:job.city,address_region:job.region,address_country:market.code,city_display:job.city,
+    benefits:job.benefits,licences:job.licences,visa_sponsorship_text:job.visaSponsorshipText,
+    work_authorisation_text:job.workAuthorisationText,
+  }) as unknown as YubHubJob);
+  return {task:{market,facet:"country"},jobs,rawCount:parsed.rawCount,rejected:parsed.rejected};
+}
+
 async function fetchYubHubJobDetail(
   id: string,
   deadline: number,
@@ -525,12 +552,31 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
     }
   });
 
+  const publicFeedMarket = COUNTRIES[pageOffset % COUNTRIES.length];
+  let publicFeedResult: Awaited<ReturnType<typeof fetchYubHubPublicCountryFeed>> = null;
+  let publicFeedFetched = 0, publicFeedRejected = 0, publicFeedRequests = 0;
+  try {
+    if (Date.now() < deadline - 500) {
+      publicFeedResult = await fetchYubHubPublicCountryFeed(publicFeedMarket, deadline);
+      if (publicFeedResult) {
+        publicFeedRequests = 1;
+        publicFeedFetched = publicFeedResult.rawCount;
+        publicFeedRejected = publicFeedResult.rejected;
+        fetched += publicFeedResult.rawCount;
+      } else budgetReached = true;
+    }
+  } catch (error) {
+    errors.push("YubHub public "+publicFeedMarket.country+" feed: "+(error instanceof Error?error.message:"Unknown error"));
+  }
   const candidates: SourceCandidate[] = [];
   const seenIds = new Set<string>();
   const matchCountByMarket = new Map<string, number>();
   const matchCountByFacet = new Map<string, number>();
-
-  for (const result of sourceResults) {
+  let publicFeedMatched = 0;
+  // Full-description feed entries precede compact facet summaries for deduplication.
+  const candidateResults = publicFeedResult ? [publicFeedResult,...sourceResults] : sourceResults;
+  for (const result of candidateResults) {
+    const fromPublicFeed = result === publicFeedResult;
     const { market, facet } = result.task;
     const marketCount = matchCountByMarket.get(market.code) || 0;
     if (marketCount >= MAX_MATCHES_PER_MARKET) continue;
@@ -552,7 +598,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
       const key = `${market.code}:${facet}`;
       const facetCount = matchCountByFacet.get(key) || 0;
 
-      if (!title || !identifier || !link || !employer || isLikelyServiceRequestTitle(title) || (!tradeSlug && !sector)) {
+      if (!title || !identifier || !link || !employer || isLikelyServiceRequestTitle(title) || isLikelyNonTradeCommercialTitle(title) || (!tradeSlug && !sector)) {
         skipped++;
         continue;
       }
@@ -571,6 +617,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
 
       seenIds.add(identifier);
       candidates.push({ market, facet, item, tradeSlug });
+      if (fromPublicFeed) publicFeedMatched++;
       matchCountByFacet.set(key, facetCount + 1);
       matchCountByMarket.set(market.code, (matchCountByMarket.get(market.code) || 0) + 1);
     }
@@ -672,7 +719,7 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
       ? detail.description.slice(0, 20000)
       : typeof item.description === "string" ? item.description.slice(0, 20000) : "");
 
-    if (!title || isLikelyServiceRequestTitle(title) || !employer || !link || description.length < 120) {
+    if (!title || isLikelyServiceRequestTitle(title) || isLikelyNonTradeCommercialTitle(title) || !employer || !link || description.length < 120) {
       skipped++;
       continue;
     }
@@ -858,6 +905,11 @@ export async function importYubHubJobs(options: { dryRun?: boolean; pageOffset?:
     detailFetches,
     detailFailures,
     listDetailHits,
+    publicFeedMarket: publicFeedMarket.country,
+    publicFeedRequests,
+    publicFeedFetched,
+    publicFeedMatched,
+    publicFeedRejected,
     imported,
     updated,
     skipped,

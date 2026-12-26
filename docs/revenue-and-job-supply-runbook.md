@@ -50,7 +50,7 @@ The target is at least 1,000 current, unique, relevant vacancies in each core ma
 
 ### Current authorized / configured sources
 
-- **YubHub public feeds:** read endpoints are available publicly; its published licence is CC BY 4.0 and permits commercial reuse with attribution. ZibaHub includes the required "Data by YubHub (https://yubhub.co)" attribution. The API documents a 30 requests/minute limit; the importer now shares a distributed/PostgreSQL rolling-window budget capped below that limit and rotates market/facet requests over scheduled batches. Source inventory varies by country and is not guaranteed to include 1,000 roles in every market.
+- **YubHub public feeds:** read endpoints are available publicly; its published licence is CC BY 4.0 and permits commercial reuse with attribution. ZibaHub includes the required "Data by YubHub (https://yubhub.co)" attribution. The API documents a 30 requests/minute limit; the importer now shares a distributed/PostgreSQL rolling-window budget capped below that limit and rotates market/facet requests over scheduled batches. Source inventory varies by country and is not guaranteed to include 1,000 roles in every market. The public country JSON feed provides up to 100 most-recently enriched records per country with full descriptions; the importer validates its x-rights attribution, country facet, employer identity, direct-apply URL, description and posting date, then rotates one country feed per scheduled batch. This feed is a full-description supplement, not a 1,000-job-per-country source on its own.
 - **Jooble:** regional API keys are country-specific and the free API documentation states a 100 requests/day limit per country key. Configured in Vercel production at last audit: US, UK and Canada only. Australia, New Zealand, Germany and France still need their own issued keys before those Jooble feeds can run. Do not reuse one country's key against another regional host.
 - **USAJOBS:** an official federal vacancy API can supplement United States supply. It requires a registered API key and User-Agent email; both production values were not present in the environment inventory at last audit.
 - **Jobiba public job feeds:** Jobiba publishes feeds for the US, UK, Canada, Australia, Germany, France and New Zealand. Its 21 Dec 2026 rules say job sites/aggregators can use the feeds only after approval to read every page; unapproved readers are limited to a first page/few later pages and may be blocked. Approved sites must show "Source: Jobiba.com" linked beside every listing and send job/apply clicks directly to the original Jobiba job page unchanged; no ZibaHub registration wall can appear before that click. ZibaHub has not yet received written feed approval, so do not import or list these jobs until approval is granted. Request approval with the ZibaHub site URL and crawler User-Agent at Jobiba's published contact page.
@@ -86,3 +86,46 @@ Report per market: provider requests, records fetched, records validated, new re
 - At least 1,000 genuine eligible jobs per market and 10,000 overall: must be reached through real provider availability and employer submissions, not guaranteed by code.
 - Training-provider and sponsored-placement inventory requires real contracted providers/customers. Do not publish placeholder sponsors or affiliate links without a valid partner approval/link.
 - Authenticated mobile/browser QA, live payment rehearsal, and deployment approval.
+
+
+### Public employer career-board feeds
+
+ZibaHub supports an optional importer for employer-owned Greenhouse, Lever and Ashby job boards. Each board is configured manually; no credentials are needed for the public read endpoints. Official technical references:
+- Greenhouse Job Board API: https://docs.greenhouse.io/job-board
+- Lever public postings API: https://github.com/lever/postings-api
+- Ashby public job postings API: https://developers.ashbyhq.com/docs/public-job-posting-api
+
+**Public API visibility is not blanket permission to republish third-party jobs.** Add a board only after obtaining written permission or another applicable syndication licence from that employer / rights holder. Each configured board must include an HTTPS `rightsReference` document URL. This field records the permission evidence location; the owner must review that it actually authorizes syndication and keep it current.
+
+Set the Vercel Production environment variable `PUBLIC_ATS_JOB_BOARDS` to a JSON array. Example format (the values below are placeholders, not configured employers):
+
+```json
+[
+  {
+    "provider": "greenhouse",
+    "board": "employer-board-token",
+    "company": "Employer Legal Name",
+    "country": "Canada",
+    "rightsReference": "https://employer.example/partner-authorization"
+  },
+  {
+    "provider": "lever",
+    "board": "employer-site-name",
+    "company": "Employer Legal Name",
+    "country": "United Kingdom",
+    "region": "eu",
+    "rightsReference": "https://employer.example/partner-authorization"
+  },
+  {
+    "provider": "ashby",
+    "board": "employer-jobs-page",
+    "company": "Employer Legal Name",
+    "country": "Australia",
+    "rightsReference": "https://employer.example/partner-authorization"
+  }
+]
+```
+
+The cron at `/api/cron/public-ats` runs daily at 17:30 UTC (22:30 Pakistan time). It uses the same 32-byte `CRON_SECRET` authorization requirement as other scheduled imports. GET runs the scheduled import; POST defaults to dry-run. Use `?dryRun=true` for a non-mutating scheduled-run preview. The importer caps each run at 20 boards and 1,500 matched listings, validates country, listed status, posting freshness (45 days), complete job description and HTTPS employer application URLs, and deduplicates by source URL and job fingerprint. It only retains explicit trade/industry-title matches.
+
+This adds a provider option, not guaranteed inventory. The owner must curate authorised board slugs and written permission references. No employer board is active until the environment variable is populated with verified consent.

@@ -28,6 +28,11 @@ export async function runYubHubCron(
       detailFetches: result.detailFetches,
       detailFailures: result.detailFailures,
       listDetailHits: result.listDetailHits,
+      publicFeedMarket: result.publicFeedMarket,
+      publicFeedRequests: result.publicFeedRequests,
+      publicFeedFetched: result.publicFeedFetched,
+      publicFeedMatched: result.publicFeedMatched,
+      publicFeedRejected: result.publicFeedRejected,
       countryStats: result.countryStats,
     });
 
