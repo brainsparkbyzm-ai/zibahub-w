@@ -37,3 +37,9 @@ test("candidate and employer pages expose controlled resume download links witho
   assert.match(applications, /resumeFileName/);
   assert.doesNotMatch(applications, /include:\s*\{\s*job:\s*true,\s*user:\s*true\s*\}/);
 });
+
+test("authenticated session lookups do not fetch PDF binary data", () => {
+  const session = readFileSync(join(process.cwd(), "lib", "session.ts"), "utf8");
+  assert.match(session, /resumeFileName:\\s*true/);
+  assert.doesNotMatch(session, /resumeBytes:\\s*true/);
+});
