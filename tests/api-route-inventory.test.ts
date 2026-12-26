@@ -59,6 +59,7 @@ const EXPECTED_API_ROUTES = [
   "partner/jobs/import/route.ts",
   "partner/jobs/route.ts",
   "notifications/read/route.ts",
+  "profile/resume/route.ts",
   "profile/route.ts",
   "search/route.ts",
   "support/route.ts",
@@ -138,6 +139,7 @@ const REQUIRED_ROUTE_GUARDS: Record<string, RegExp> = {
   "jobs/[slug]/save/route.ts": /requireUser\(\)/,
   "notifications/read/route.ts": /requireUser\(\)/,
   "profile/route.ts": /requireUser\(\)/,
+  "profile/resume/route.ts": /requireUser\(\)/,
   "auth/verify/route.ts": /requireUser\(\)/,
 };
 
