@@ -1,0 +1,2 @@
+email,company,suppression_type,reason,date_recorded,recontact_rule
+enquiries@studleyltd.com,Studley Ltd,Hard bounce / delivery suppression,SMTP 550 5.7.1 rejection reported as spam; do not retry the same address.,2026-12-01,Do not send again unless the company publishes a different verified business contact and the reason for rejection is resolved. This is not recorded as an opt-out.
