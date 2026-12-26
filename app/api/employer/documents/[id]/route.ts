@@ -20,7 +20,9 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       new Uint8Array(buffer).set(document.contentBytes);
       body = new Blob([buffer], { type: document.contentType });
     } else {
-      body = (await getPrivateDocument(document.pathname)).body;
+      const legacyDocument = await getPrivateDocument(document.pathname);
+      if (!legacyDocument.body) throw new AppError(502, "document_unavailable", "The private document could not be retrieved.");
+      body = legacyDocument.body;
     }
     const filename = document.originalName.replace(/[\\r\\n"]/g, "_");
     return new Response(body, {
