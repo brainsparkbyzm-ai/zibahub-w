@@ -134,6 +134,9 @@ model User {
   experienceYears Int?
   skills          String[]      @default([])
   resumeUrl       String?
+  resumeFileName  String?
+  resumeContentType String?
+  resumeBytes     Bytes?
   tradeId         String?
   trade           Trade?        @relation(fields: [tradeId], references: [id])
   createdAt       DateTime      @default(now())
