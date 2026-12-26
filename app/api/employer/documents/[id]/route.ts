@@ -13,9 +13,15 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     });
     if (!document) throw new AppError(404, "not_found", "Document not found.");
     // New uploads are stored in PostgreSQL. Keep the Vercel Blob read fallback for documents uploaded before this migration.
-    const body = document.contentBytes
-      ? new Blob([document.contentBytes], { type: document.contentType })
-      : (await getPrivateDocument(document.pathname)).body;
+    let body: BodyInit;
+    if (document.contentBytes) {
+      // Copy Prisma's Uint8Array into a standalone ArrayBuffer for BlobPart compatibility.
+      const buffer = new ArrayBuffer(document.contentBytes.byteLength);
+      new Uint8Array(buffer).set(document.contentBytes);
+      body = new Blob([buffer], { type: document.contentType });
+    } else {
+      body = (await getPrivateDocument(document.pathname)).body;
+    }
     const filename = document.originalName.replace(/[\\r\\n"]/g, "_");
     return new Response(body, {
       headers: {
