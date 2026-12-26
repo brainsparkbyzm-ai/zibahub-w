@@ -75,7 +75,32 @@ export async function getCurrentUser() {
   if (!claims) return null;
   const session = await db.session.findUnique({
     where: { id: claims.sid },
-    include: { user: true },
+    include: {
+      user: {
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          role: true,
+          status: true,
+          emailVerifiedAt: true,
+          phone: true,
+          headline: true,
+          bio: true,
+          country: true,
+          region: true,
+          city: true,
+          experienceYears: true,
+          skills: true,
+          resumeUrl: true,
+          resumeFileName: true,
+          resumeContentType: true,
+          tradeId: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      },
+    },
   });
   if (!session || session.expiresAt < new Date() || session.user.status !== "ACTIVE") return null;
   return session.user;
