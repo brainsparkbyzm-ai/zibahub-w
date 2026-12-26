@@ -25,6 +25,6 @@ test("new employer uploads use database bytes; legacy Vercel documents keep read
   const download = readFileSync(join(process.cwd(), "app", "api", "employer", "documents", "[id]", "route.ts"), "utf8");
   assert.match(upload, /contentBytes:.*bytes/);
   assert.doesNotMatch(upload, /putPrivateDocument/);
-  assert.match(download, /document\\.contentBytes/);
+  assert.match(download, /document\.contentBytes/);
   assert.match(download, /getPrivateDocument/);
 });
