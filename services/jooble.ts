@@ -5,7 +5,7 @@ import { uniqueSlug } from "@/lib/format";
 import { readBoundedJson } from "@/lib/bounded-response";
 import { parseImportedSalary } from "@/lib/salary";
 import { jobFingerprint } from "@/lib/job-fingerprint";
-import { hasMinimumImportedJobDescription, isLikelyServiceRequestTitle, normalizeEmployerName } from "@/lib/job-quality";
+import { hasMinimumImportedJobDescription, isLikelyNonTradeCommercialTitle, isLikelyServiceRequestTitle, normalizeEmployerName } from "@/lib/job-quality";
 
 const TRADES = [
   { slug: "electrician", keyword: "electrician" },
@@ -279,7 +279,7 @@ export async function importJoobleJobs(options: { dryRun?: boolean } = {}) {
         const link = safeJobUrl(item.link);
 
         const employerName = normalizeEmployerName(typeof item.company === "string" ? cleanText(item.company.slice(0, 160)) : "");
-        if (!title || !link || !employerName || isLikelyServiceRequestTitle(title)) {
+        if (!title || !link || !employerName || isLikelyServiceRequestTitle(title) || isLikelyNonTradeCommercialTitle(title)) {
           skipped++;
           continue;
         }
