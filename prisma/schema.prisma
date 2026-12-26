@@ -136,13 +136,13 @@ model User {
   resumeUrl       String?
   resumeFileName  String?
   resumeContentType String?
-  resumeBytes     Bytes?
   tradeId         String?
   trade           Trade?        @relation(fields: [tradeId], references: [id])
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
   company         Company?
+  resumeFile      CandidateResume?
   applications    Application[]
   savedJobs       SavedJob[]
   alerts          JobAlert[]
@@ -162,6 +162,14 @@ model User {
   verifyTokens    EmailVerificationToken[]
 
   @@index([role, status])
+}
+
+model CandidateResume {
+  userId       String   @id
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contentBytes Bytes
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 model Session {
