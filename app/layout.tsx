@@ -37,8 +37,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "ZibaHub",
+    alternateName: "ZibaHub Skilled Trades",
+    slogan: brand.tagline,
     url: brand.url,
     description: brand.description,
+    knowsAbout: [
+      "Skilled trades jobs and careers",
+      "Electrician, HVAC and plumbing careers",
+      "Welding, carpentry and construction jobs",
+      "Millwright and industrial maintenance careers",
+      "Skilled-trade apprenticeships and career guidance",
+      "Recruitment for skilled-trade employers",
+    ],
   };
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
