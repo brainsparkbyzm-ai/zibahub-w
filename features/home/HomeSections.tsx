@@ -58,7 +58,7 @@ export function HomeSections({ data }: { data?: HomeData }) {
     <div className="zh-home-v2">
       <section className="zh-v2-hero">
         <div className="zh-v2-hero-copy">
-          <span className="zh-v2-eyebrow"><i aria-hidden="true" /> Skilled trades · Careers · Opportunities</span>
+          <span className="zh-v2-eyebrow"><i aria-hidden="true" /> ZibaHub · Skilled trades · Careers · Opportunities</span>
           <h1>Find skilled trade jobs <em>near you.</em></h1>
           <p>Discover real job opportunities, apprenticeships and career resources across seven supported markets.</p>
           <form className="zh-v2-search" action="/jobs" method="get">
