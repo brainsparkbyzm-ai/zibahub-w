@@ -2,6 +2,24 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { databaseUrlWithPoolSettings } from "../lib/db";
 
+test("prefers Prisma Postgres pooled URL for runtime over the direct DATABASE_URL", () => {
+  const previousDatabaseUrl = process.env.DATABASE_URL;
+  const previousPooledUrl = process.env.DATABASE_URL_POOLED;
+  try {
+    process.env.DATABASE_URL = "postgresql://user:pass@db.prisma.io:5432/postgres?sslmode=require";
+    process.env.DATABASE_URL_POOLED = "postgresql://user:pass@pooled.db.prisma.io:5432/postgres?sslmode=require";
+    const result = new URL(databaseUrlWithPoolSettings()!);
+    assert.equal(result.hostname, "pooled.db.prisma.io");
+    assert.equal(result.searchParams.get("connection_limit"), "1");
+    assert.equal(result.searchParams.get("pool_timeout"), "20");
+  } finally {
+    if (previousDatabaseUrl === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = previousDatabaseUrl;
+    if (previousPooledUrl === undefined) delete process.env.DATABASE_URL_POOLED;
+    else process.env.DATABASE_URL_POOLED = previousPooledUrl;
+  }
+});
+
 test("serverless Prisma URL applies conservative defaults and preserves existing URL options", () => {
   const keys = ["DATABASE_POOL_CONNECTION_LIMIT", "DATABASE_POOL_TIMEOUT_SECONDS"] as const;
   const previous = new Map(keys.map((key) => [key, process.env[key]]));
