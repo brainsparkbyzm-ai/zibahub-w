@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 function positiveInteger(value: string | undefined, fallback: number, maximum: number) {
-  if (!value || !/^\d+$/.test(value)) return fallback;
+  if (!value || !/^\\d+$/.test(value)) return fallback;
   const parsed = Number(value);
   return Number.isSafeInteger(parsed) && parsed >= 1 && parsed <= maximum ? parsed : fallback;
 }
@@ -13,7 +13,9 @@ function positiveInteger(value: string | undefined, fallback: number, maximum: n
  * Without this, DATABASE_POOL_* in Vercel/.env are silently ignored and
  * Prisma falls back to its CPU-derived connection limit per function instance.
  */
-export function databaseUrlWithPoolSettings(databaseUrl = process.env.DATABASE_URL) {
+export function databaseUrlWithPoolSettings(
+  databaseUrl = process.env.DATABASE_URL_POOLED ?? process.env.DATABASE_URL,
+) {
   if (!databaseUrl) return undefined;
 
   const connectionLimit = positiveInteger(process.env.DATABASE_POOL_CONNECTION_LIMIT, 1, 20);
