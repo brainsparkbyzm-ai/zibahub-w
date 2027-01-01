@@ -6,13 +6,10 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { brand } from "@/config/brand";
 import Script from "next/script";
+import { isNoIndexDeployment, isProductionDeployment } from "@/lib/deployment";
 
-const noIndexSite = process.env.SITE_NOINDEX === "true";
-const isProductionDeployment =
-  process.env.NETLIFY === "true"
-    ? process.env.CONTEXT === "production"
-    : process.env.VERCEL_ENV === "production" || process.env.NODE_ENV === "production";
-const shouldLoadAdSense = isProductionDeployment && !noIndexSite;
+const noIndexSite = isNoIndexDeployment();
+const shouldLoadAdSense = isProductionDeployment() && !noIndexSite;
 
 export const metadata: Metadata = {
   metadataBase: new URL(brand.url),
