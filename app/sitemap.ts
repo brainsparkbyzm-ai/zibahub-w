@@ -7,6 +7,7 @@ import { hasIndexableCountryJobSupply, hasPublishedArticleHub, hasPublishedDirec
 export const dynamic = "force-dynamic";
 
 const JOB_INDEXABILITY_POLICY_UPDATED_AT = new Date("2026-12-15T00:00:00.000Z");
+const CANONICAL_METADATA_UPDATED_AT = new Date("2027-01-01T00:00:00.000Z");
 
 function readQueryResult<T>(
   result: PromiseSettledResult<T>,
@@ -21,36 +22,18 @@ function readQueryResult<T>(
   return fallback;
 }
 
+function latestUpdatedAt(rows: { updatedAt: Date }[]): Date | undefined {
+  return rows.reduce<Date | undefined>(
+    (latest, row) => (!latest || row.updatedAt > latest ? row.updatedAt : latest),
+    undefined,
+  );
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Staging is deliberately excluded from search discovery.
   if (process.env.SITE_NOINDEX === "true") return [];
 
   const now = new Date();
-
-  const staticRoutes = [
-    "",
-    "/jobs",
-    "/jobs-in-north-bay-ontario",
-    "/jobs-in-newfoundland-labrador",
-    "/industries",
-    "/apprenticeships",
-    "/for-employers",
-    "/post-job",
-    "/about",
-    "/help",
-    "/pricing",
-    "/guides",
-    "/calculators",
-    "/sponsored",
-    "/affiliate-disclosure",
-    "/privacy",
-    "/terms",
-    "/contact",
-  ].map((path) => ({
-    // Static routes do not change on every sitemap request. Omitting
-    // lastModified avoids sending Google a false "updated now" signal.
-    url: `${brand.url}${path}`,
-  }));
 
   // A single unavailable/temporarily failing content table must not remove
   // valid job URLs (or other directory URLs) from the entire sitemap.
@@ -137,6 +120,53 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = readQueryResult(productsResult, [], "affiliate products");
   const articles = readQueryResult(articlesResult, [], "articles");
 
+  const staticPaths = [
+    "",
+    "/jobs",
+    "/jobs-in-north-bay-ontario",
+    "/jobs-in-newfoundland-labrador",
+    "/industries",
+    "/apprenticeships",
+    "/for-employers",
+    "/post-job",
+    "/about",
+    "/help",
+    "/pricing",
+    "/guides",
+    "/calculators",
+    "/sponsored",
+    "/affiliate-disclosure",
+    "/privacy",
+    "/terms",
+    "/contact",
+  ];
+
+  const staticRoutes = staticPaths.map((path) => {
+    let lastModified: Date | undefined;
+
+    // These two pages were corrected to the canonical www domain after
+    // Google's previous crawl; signal that their canonical metadata changed.
+    if (path === "/guides" || path === "/privacy") {
+      lastModified = CANONICAL_METADATA_UPDATED_AT;
+    }
+
+    // Keep the regional landing page fresh when its real, indexable job supply changes.
+    if (path === "/jobs-in-newfoundland-labrador") {
+      lastModified = latestUpdatedAt(
+        jobs.filter((job) =>
+          job.country === "Canada" &&
+          /newfoundland|labrador/i.test(`${job.region ?? ""} ${job.city ?? ""}`) &&
+          isIndexableJob(job),
+        ),
+      );
+    }
+
+    return {
+      url: `${brand.url}${path}`,
+      ...(lastModified ? { lastModified } : {}),
+    };
+  });
+
   const countryLandingRoutes = [
     { country: "United States", path: "/jobs-in-usa" },
     { country: "United Kingdom", path: "/jobs-in-uk" },
@@ -150,10 +180,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { country: "Spain", path: "/jobs-in-spain" },
     { country: "Italy", path: "/jobs-in-italy" },
   ]
-    .filter(({ country }) => hasIndexableCountryJobSupply(
-      jobs.filter((job) => job.country === country && isIndexableJob(job)).length,
-    ))
-    .map(({ path }) => ({ url: `${brand.url}${path}` }));
+    .map(({ country, path }) => {
+      const indexableJobs = jobs.filter(
+        (job) => job.country === country && isIndexableJob(job),
+      );
+      if (!hasIndexableCountryJobSupply(indexableJobs.length)) return null;
+
+      const lastModified = latestUpdatedAt(indexableJobs);
+      return {
+        url: `${brand.url}${path}`,
+        ...(lastModified ? { lastModified } : {}),
+      };
+    })
+    .filter((route): route is NonNullable<typeof route> => route !== null);
 
   const entries: MetadataRoute.Sitemap = [
     ...staticRoutes,
