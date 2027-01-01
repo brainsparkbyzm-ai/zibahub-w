@@ -26,9 +26,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const titleLocation = [job.city, job.region].filter(Boolean).join(", ") || job.country;
   const roleTitle = job.title.replace(/\s+/g, " ").trim();
   const titleParts = roleTitle.split(/\s*[-–—]\s*/).filter(Boolean);
-  // When a feed appends a specialism after a dash (for example,
-  // "Maintenance Technician - Millwright"), lead with that trade term.
-  const focusRole = titleParts.length > 1 ? titleParts[titleParts.length - 1] : roleTitle;
+  const tradeName = job.trade?.name?.trim();
+  // Keep the full title when it already contains the trade classification.
+  // If a feed appends a more specific trade (for example,
+  // "Maintenance Technician - Millwright"), use that final trade term.
+  const tradeAppearsInTitle = Boolean(
+    tradeName && roleTitle.toLocaleLowerCase().includes(tradeName.toLocaleLowerCase()),
+  );
+  const focusRole = tradeAppearsInTitle || titleParts.length < 2
+    ? roleTitle
+    : titleParts[titleParts.length - 1];
   const titleSuffix = titleLocation ? ` Jobs in ${titleLocation}` : " Jobs";
   const maxRoleLength = Math.max(16, 58 - titleSuffix.length);
   const conciseRole = focusRole.length > maxRoleLength
