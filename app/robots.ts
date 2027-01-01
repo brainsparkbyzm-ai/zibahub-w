@@ -22,13 +22,28 @@ const privateRoutes = [
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      // Keep page crawling enabled so search engines can read noindex metadata
-      // on staging. Private account and utility routes remain disallowed.
-      disallow: privateRoutes,
-    },
+    rules: [
+      {
+        userAgent: "*",
+        allow: "/",
+        // Keep page crawling enabled so search engines can read noindex metadata
+        // on staging. Private account and utility routes remain disallowed.
+        disallow: privateRoutes,
+      },
+      {
+        // Explicitly permit Google's ad-content and site-verification crawlers.
+        // Keep private account, API and utility routes excluded for these bots too.
+        userAgent: ["Mediapartners-Google", "Google-Display-Ads-Bot"],
+        allow: "/",
+        disallow: privateRoutes,
+      },
+      {
+        // AdsBot checks ad landing-page quality; it should only reach public pages.
+        userAgent: ["AdsBot-Google", "AdsBot-Google-Mobile"],
+        allow: "/",
+        disallow: privateRoutes,
+      },
+    ],
     ...(process.env.SITE_NOINDEX === "true" ? {} : { sitemap: `${brand.url}/sitemap.xml` }),
   };
 }
