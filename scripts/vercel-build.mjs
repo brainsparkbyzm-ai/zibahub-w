@@ -25,11 +25,15 @@ if (isProductionDeployment(process.env)) {
     );
   }
 
-  // One-time recovery for the failed EmployerDocument bytes migration on Neon.
+  // One-time recovery for the two known failed Neon migrations.
   // The allowlist prevents arbitrary migration names from being resolved.
+  const recoverableMigrations = new Set([
+    "20261226180000_employer_document_bytes",
+    "20261226190000_candidate_private_resumes",
+  ]);
   const failedMigrationToRecover = process.env.PRISMA_RECOVER_FAILED_MIGRATION;
-  if (failedMigrationToRecover === "20261226180000_employer_document_bytes") {
-    console.log("Resolving the failed EmployerDocument migration before retrying...");
+  if (recoverableMigrations.has(failedMigrationToRecover)) {
+    console.log("Resolving the known failed Neon migration before retrying...");
     run("npx", ["prisma", "migrate", "resolve", "--rolled-back", failedMigrationToRecover], {
       ...process.env,
       DATABASE_URL: migrationDatabaseUrl,
