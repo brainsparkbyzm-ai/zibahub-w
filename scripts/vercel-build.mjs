@@ -17,12 +17,23 @@ function run(command, args, env = process.env) {
 
 if (isProductionDeployment(process.env)) {
   // DATABASE_URL remains the pooled runtime connection. Prisma migrations
-  // always run through DIRECT_URL so Netlify/Vercel never migrate via a pooler.
+  // always run through DIRECT_URL so production migrations avoid a pooler.
   const migrationDatabaseUrl = getDirectMigrationUrl(process.env);
   if (!migrationDatabaseUrl) {
     throw new Error(
-      "DIRECT_URL is required for production migrations. Set it to the direct, unpooled Prisma Postgres connection; keep DATABASE_URL pooled for application traffic.",
+      "DIRECT_URL is required for production migrations. Set it to the direct, unpooled Neon connection; keep DATABASE_URL pooled for application traffic.",
     );
+  }
+
+  // One-time recovery for the failed EmployerDocument bytes migration on Neon.
+  // The allowlist prevents arbitrary migration names from being resolved.
+  const failedMigrationToRecover = process.env.PRISMA_RECOVER_FAILED_MIGRATION;
+  if (failedMigrationToRecover === "20261226180000_employer_document_bytes") {
+    console.log("Resolving the failed EmployerDocument migration before retrying...");
+    run("npx", ["prisma", "migrate", "resolve", "--rolled-back", failedMigrationToRecover], {
+      ...process.env,
+      DATABASE_URL: migrationDatabaseUrl,
+    });
   }
 
   console.log("Applying pending Prisma migrations through DIRECT_URL...");
