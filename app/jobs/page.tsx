@@ -6,7 +6,7 @@ import { JobList } from "@/components/jobs/JobList";
 import { DatabaseNotice, EmptyState } from "@/components/ui/States";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: "Skilled Trades, Engineering & Warehouse Jobs Worldwide | ZibaHub", description: "Find skilled trades, engineering, manufacturing, maintenance, warehouse, retail and hospitality jobs across the USA, UK, Canada, Germany, France, Australia and New Zealand.", path: "/jobs" });
+export const metadata = pageMeta({ title: "Skilled Trades Jobs | Electrician, Plumber & Welder | ZibaHub", description: "Find electrician, plumbing, welding, HVAC, millwright and construction jobs across the USA, UK, Canada, Europe, Australia and New Zealand.", path: "/jobs" });
 
 export default async function JobsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;
@@ -22,7 +22,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       <header className="jobs-hero">
         <div className="jobs-hero-copy">
           <p className="kicker jobs-kicker">Skilled-trade marketplace</p>
-          <h1 className="page-title">{sectorLabel ? `${sectorLabel} jobs` : query.country ? `Skilled Trade Jobs in ${query.country}` : "Find your next trade role"}</h1>
+          <h1 className="page-title">{sectorLabel ? `${sectorLabel} jobs` : query.country ? `Skilled Trade Jobs in ${query.country}` : "Find your next skilled-trades job"}</h1>
           <p className="jobs-intro">{sectorLabel ? `Explore live ${sectorLabel.toLowerCase()} opportunities. Refine by location, work type and experience.` : query.country ? `Browse active skilled-trade opportunities in ${query.country}. Filter electrician, HVAC, plumbing, welding, carpentry, construction and mechanic roles by city, experience, pay and work type.` : "Discover skilled-trade, engineering, manufacturing, warehouse, retail and hospitality opportunities across the USA, UK, Canada, Europe, Australia and New Zealand. Filter by country, location, experience and work type."}</p>
           <nav className="jobs-country-link" aria-label="Browse jobs by country"><Link href="/jobs-in-usa">USA</Link><Link href="/jobs-in-uk">UK</Link><Link href="/jobs-in-canada">Canada</Link><Link href="/jobs-in-germany">Germany</Link><Link href="/jobs-in-france">France</Link><Link href="/jobs-in-netherlands">Netherlands</Link><Link href="/jobs-in-ireland">Ireland</Link><Link href="/jobs-in-spain">Spain</Link><Link href="/jobs-in-italy">Italy</Link><Link href="/jobs-in-australia">Australia</Link><Link href="/jobs-in-new-zealand">New Zealand</Link></nav>
         </div>
