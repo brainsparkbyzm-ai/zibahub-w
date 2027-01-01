@@ -8,7 +8,7 @@ import { countIndexableCountryJobs } from "@/services/indexability";
 import { hasIndexableCountryJobSupply } from "@/lib/site-indexability";
 
 export async function generateMetadata() {
-  const metadata = pageMeta({ title: "Skilled Trades Jobs in UK", description: "Find skilled trades jobs across the United Kingdom. Explore electrician, HVAC, plumbing, welding, carpentry and construction opportunities.", path: "/jobs-in-uk" });
+  const metadata = pageMeta({ title: "Skilled Trades Jobs in the UK | Electrician & Welder", description: "Find UK trade jobs for electricians, plumbers, welders, HVAC technicians and construction workers. Compare locations, pay, qualifications and application details.", path: "/jobs-in-uk" });
   try {
     const count = await countIndexableCountryJobs("United Kingdom");
     return hasIndexableCountryJobSupply(count)
@@ -36,7 +36,7 @@ export default async function CountryJobsPage() {
     <div className="shell page">
       <header className="jobs-hero"><div className="jobs-hero-copy">
         <p className="kicker jobs-kicker">ZibaHub · United Kingdom careers</p>
-        <h1 className="page-title">Skilled Trades Jobs in United Kingdom</h1>
+        <h1 className="page-title">Skilled Trades Jobs Across the UK</h1>
         <p className="jobs-intro">Find skilled trades jobs across the United Kingdom. Explore electrician, HVAC, plumbing, welding, carpentry and construction opportunities. Browse opportunities across England, Scotland, Wales and Northern Ireland.</p>
       </div></header>
       <section aria-labelledby="country-trades">
@@ -50,7 +50,7 @@ export default async function CountryJobsPage() {
       <section className="jobs-results" aria-labelledby="country-latest-jobs">
         <div className="jobs-results-heading"><div>
           <span className="jobs-section-eyebrow">UNITED KINGDOM OPPORTUNITIES</span>
-          <h2 id="country-latest-jobs">Latest jobs in United Kingdom</h2>
+          <h2 id="country-latest-jobs">Latest skilled-trades jobs in the UK</h2>
           <p><strong>{total}</strong> active listings currently available on ZibaHub</p>
         </div>
         <Link className="btn btn-ghost" href={"/jobs?country=" + encodeURIComponent("United Kingdom")}>View all United Kingdom jobs</Link>
