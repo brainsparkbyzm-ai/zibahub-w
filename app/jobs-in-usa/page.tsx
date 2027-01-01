@@ -8,7 +8,7 @@ import { countIndexableCountryJobs } from "@/services/indexability";
 import { hasIndexableCountryJobSupply } from "@/lib/site-indexability";
 
 export async function generateMetadata() {
-  const metadata = pageMeta({ title: "Skilled Trades Jobs in USA", description: "Find skilled trades jobs across the United States. Explore electrician, HVAC, plumbing, welding, carpentry and construction opportunities.", path: "/jobs-in-usa" });
+  const metadata = pageMeta({ title: "Skilled Trades Jobs in the USA | Electrician & Welder", description: "Find US trade jobs for electricians, plumbers, welders, HVAC technicians and construction workers. Compare locations, pay, licensing and application details.", path: "/jobs-in-usa" });
   try {
     const count = await countIndexableCountryJobs("United States");
     return hasIndexableCountryJobSupply(count)
@@ -36,7 +36,7 @@ export default async function CountryJobsPage() {
     <div className="shell page">
       <header className="jobs-hero"><div className="jobs-hero-copy">
         <p className="kicker jobs-kicker">ZibaHub · USA careers</p>
-        <h1 className="page-title">Skilled Trades Jobs in USA</h1>
+        <h1 className="page-title">Skilled Trades Jobs Across the USA</h1>
         <p className="jobs-intro">Find skilled trades jobs across the United States. Explore electrician, HVAC, plumbing, welding, carpentry and construction opportunities. Browse opportunities across US states and cities.</p>
       </div></header>
       <section aria-labelledby="country-trades">
@@ -50,7 +50,7 @@ export default async function CountryJobsPage() {
       <section className="jobs-results" aria-labelledby="country-latest-jobs">
         <div className="jobs-results-heading"><div>
           <span className="jobs-section-eyebrow">USA OPPORTUNITIES</span>
-          <h2 id="country-latest-jobs">Latest jobs in USA</h2>
+          <h2 id="country-latest-jobs">Latest skilled-trades jobs in the USA</h2>
           <p><strong>{total}</strong> active listings currently available on ZibaHub</p>
         </div>
         <Link className="btn btn-ghost" href={"/jobs?country=" + encodeURIComponent("United States")}>View all USA jobs</Link>
