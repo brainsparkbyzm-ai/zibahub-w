@@ -23,24 +23,35 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const job = result.data;
   const location = [job.city, job.region, job.country].filter(Boolean).join(", ");
-  const description = (job.description || `Explore this ${job.title} opportunity with the employer.`)
-    .replace(/[#*_`>\[\]()]/g, " ")
+  const titleLocation = [job.city, job.region].filter(Boolean).join(", ") || job.country;
+  const roleTitle = job.title.replace(/\s+/g, " ").trim();
+  const titleParts = roleTitle.split(/\s*[-–—]\s*/).filter(Boolean);
+  // When a feed appends a specialism after a dash (for example,
+  // "Maintenance Technician - Millwright"), lead with that trade term.
+  const focusRole = titleParts.length > 1 ? titleParts[titleParts.length - 1] : roleTitle;
+  const titleSuffix = titleLocation ? ` Jobs in ${titleLocation}` : " Jobs";
+  const maxRoleLength = Math.max(16, 58 - titleSuffix.length);
+  const conciseRole = focusRole.length > maxRoleLength
+    ? `${focusRole.slice(0, maxRoleLength - 1).trimEnd()}…`
+    : focusRole;
+  const conciseTitle = `${conciseRole}${titleSuffix}`;
+
+  const descriptionSnippet = (job.description || "")
+    .replace(/[#*_\x60>\[\]()]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 160);
-
-  const roleTitle = job.title.replace(/\s+/g, " ").trim();
-  const localContext = [job.city, job.region, job.country].filter(Boolean).join(", ");
-  const locationSuffix = localContext ? ` in ${localContext}` : "";
-  const maxRoleLength = Math.max(18, 66 - locationSuffix.length);
-  const conciseRole = roleTitle.length > maxRoleLength
-    ? `${roleTitle.slice(0, maxRoleLength - 1).trimEnd()}…`
-    : roleTitle;
-  const conciseTitle = `${conciseRole}${locationSuffix}`;
+    .replace(/^[.\s…]+/, "")
+    .slice(0, 88);
+  const employer = job.externalCompanyName || job.company?.name;
+  const description = [
+    `${job.title} job${location ? ` in ${location}` : ""}`,
+    employer ? `at ${employer}` : "",
+    descriptionSnippet,
+  ].filter(Boolean).join(". ").slice(0, 160);
 
   const metadata = pageMeta({
     title: conciseTitle,
-    description: `${location ? `${location}. ` : ""}${description}`.slice(0, 160),
+    description,
     path: `/jobs/${slug}`,
   });
 
