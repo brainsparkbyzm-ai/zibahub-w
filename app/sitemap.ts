@@ -3,6 +3,7 @@ import { brand } from "@/config/brand";
 import { db } from "@/lib/db";
 import { isIndexableJob } from "@/lib/job-indexability";
 import { hasIndexableCountryJobSupply, hasPublishedArticleHub, hasPublishedDirectoryContent } from "@/lib/site-indexability";
+import { isNoIndexDeployment } from "@/lib/deployment";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ function latestUpdatedAt(rows: { updatedAt: Date }[]): Date | undefined {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Staging is deliberately excluded from search discovery.
-  if (process.env.SITE_NOINDEX === "true") return [];
+  if (isNoIndexDeployment()) return [];
 
   const now = new Date();
 
